@@ -1,8 +1,7 @@
 <?php
 
 require_once __DIR__ . '/config.php';
-require_once __DIR__ . '/repositories/FormationRepository.php';
-require_once __DIR__ . '/controllers/FormationController.php';
+require_once __DIR__ . '/controllers/HomeController.php';
 
 // Enregistrer la connexion dans Flight.
 // Flight::db() permettra ensuite de récupérer cette connexion.
@@ -39,4 +38,4 @@ Flight::map('notFound', function () {
     ], 404);
 });
 
-require_once __DIR__ . '/routes.php';   
+require_once __DIR__ . '/routes.php';
