@@ -5,15 +5,15 @@
 
 ## Identité du binôme
 
-| Champ                                       | Valeur |
-| ------------------------------------------- | ------ |
-| Membre 1 (usergit)                          | MickaElla     |
-| ETU 1 (numéro étudiant du membre 1)       | ETU004346     |
-| Membre 2 (usergit)                          | BollyOlf     |
-| ETU 2 (numéro étudiant du membre 2)       | ETU003956     |
-| Contexte choisi (gargote, papeterie, autre) | Gargote     |
-| Nom du projet                               | Gargote-4346-3956     |
-| Adresse du dépôt Git                      | https://github.com/mickaellaandriamarondraibe-bit/Gargote-4346-3956     |
+| Champ                                       | Valeur                                                              |
+| ------------------------------------------- | ------------------------------------------------------------------- |
+| Membre 1 (usergit)                          | MickaElla                                                           |
+| ETU 1 (numéro étudiant du membre 1)       | ETU004346                                                           |
+| Membre 2 (usergit)                          | BollyOlf                                                            |
+| ETU 2 (numéro étudiant du membre 2)       | ETU003956                                                           |
+| Contexte choisi (gargote, papeterie, autre) | Gargote                                                             |
+| Nom du projet                               | Gargote-4346-3956                                                   |
+| Adresse du dépôt Git                      | https://github.com/mickaellaandriamarondraibe-bit/Gargote-4346-3956 |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -21,17 +21,17 @@
 
 ## Vue d'ensemble
 
-| # | Étape                                                | Statut   | Date de fin |
-| - | ----------------------------------------------------- | -------- | ----------- |
-| 1 | Organisation du binôme                               | Terminé | 08/12/26 à 9:03          |
-| 2 | Environnement installé                               | Terminé | 08/12/26 à 9:50          |
-| 3 | Premier « Hello » avec Flight                       | À faire | …          |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | …          |
-| 5 | Modèle de données et base SQLite                    | À faire | …          |
-| 6 | Première entité de bout en bout (clients)           | À faire | …          |
-| 7 | Authentification et rôles                            | À faire | …          |
-| 8 | Maquettes et retours visuels                          | À faire | …          |
-| 9 | Jalon de fin de séance                               | À faire | …          |
+| # | Étape                                                | Statut   | Date de fin      |
+| - | ----------------------------------------------------- | -------- | ---------------- |
+| 1 | Organisation du binôme                               | Terminé | 08/12/26 à 9:03 |
+| 2 | Environnement installé                               | Terminé | 08/12/26 à 9:50 |
+| 3 | Premier « Hello » avec Flight                       | En cours | …               |
+| 4 | Cahier des charges lu et note de recherche commencée | À faire | …               |
+| 5 | Modèle de données et base SQLite                    | À faire | …               |
+| 6 | Première entité de bout en bout (clients)           | À faire | …               |
+| 7 | Authentification et rôles                            | À faire | …               |
+| 8 | Maquettes et retours visuels                          | À faire | …               |
+| 9 | Jalon de fin de séance                               | À faire | …               |
 
 ---
 
@@ -67,14 +67,16 @@ Pas de difficulté
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [X] FlightPHP installé
+- [X] Une première route répond dans le navigateur
+- [X] Choix de départ : ~~minimal~~ / squelette (barrer la mention inutile)
 - [ ] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+Le navigateur envoie une requête `GET /` au point d'entrée `public/index.php`, qui démarre FlightPHP.
+La route `/` appelle la méthode `index()` de `HomeController`, qui transmet le message à la vue `home.php`.
+La vue construit le HTML et FlightPHP renvoie cette réponse au navigateur.
 
 ---
 
