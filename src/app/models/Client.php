@@ -60,9 +60,97 @@ class Client
         return $client === false ? null : $client;
     }
 
+    /** @param array{nom: string, e_mail: string, num_tel: string} $donnees */
+    public function creer(array $donnees): int
+    {
+        if ($this->db === null) {
+            $clients = $this->donneesDemo();
+            $nouvelId = $clients === []
+                ? 1
+                : max(array_column($clients, 'id_client')) + 1;
+            $donnees['id_client'] = $nouvelId;
+            $clients[] = $donnees;
+            $this->enregistrerDonneesDemo($clients);
+
+            return $nouvelId;
+        }
+
+        $requete = $this->db->prepare(
+            'INSERT INTO client (nom, e_mail, num_tel)
+             VALUES (:nom, :e_mail, :num_tel)'
+        );
+        $requete->execute($donnees);
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    /** @param array{nom: string, e_mail: string, num_tel: string} $donnees */
+    public function modifier(int $id, array $donnees): bool
+    {
+        if ($this->db === null) {
+            $clients = $this->donneesDemo();
+            foreach ($clients as &$client) {
+                if ($client['id_client'] === $id) {
+                    $client['nom'] = $donnees['nom'];
+                    $client['e_mail'] = $donnees['e_mail'];
+                    $client['num_tel'] = $donnees['num_tel'];
+                    unset($client);
+                    $this->enregistrerDonneesDemo($clients);
+
+                    return true;
+                }
+            }
+            unset($client);
+
+            return false;
+        }
+
+        $requete = $this->db->prepare(
+            'UPDATE client
+             SET nom = :nom, e_mail = :e_mail, num_tel = :num_tel
+             WHERE id_client = :id_client'
+        );
+        $requete->execute([
+            'nom' => $donnees['nom'],
+            'e_mail' => $donnees['e_mail'],
+            'num_tel' => $donnees['num_tel'],
+            'id_client' => $id,
+        ]);
+
+        return $requete->rowCount() > 0 || $this->trouverParId($id) !== null;
+    }
+
+    public function supprimer(int $id): bool
+    {
+        if ($this->db === null) {
+            $clients = $this->donneesDemo();
+            $clientsFiltres = array_values(array_filter(
+                $clients,
+                static fn (array $client): bool => $client['id_client'] !== $id
+            ));
+            if (count($clientsFiltres) === count($clients)) {
+                return false;
+            }
+            $this->enregistrerDonneesDemo($clientsFiltres);
+
+            return true;
+        }
+
+        $requete = $this->db->prepare('DELETE FROM client WHERE id_client = :id_client');
+        $requete->bindValue(':id_client', $id, PDO::PARAM_INT);
+        $requete->execute();
+
+        return $requete->rowCount() > 0;
+    }
+
     /** @return array<int, array{id_client: int, nom: string, e_mail: string, num_tel: string}> */
     private function donneesDemo(): array
     {
+        $this->demarrerSession();
+        if (isset($_SESSION['clients_demo']) && is_array($_SESSION['clients_demo'])) {
+            return $_SESSION['clients_demo'];
+        }
+
         $clients = [
             ['id_client' => 1, 'nom' => 'Aina Rakoto', 'e_mail' => 'aina.rakoto@example.test', 'num_tel' => '+261 32 01 234 56'],
             ['id_client' => 2, 'nom' => 'Andry Rabe', 'e_mail' => 'andry.rabe@example.test', 'num_tel' => '+261 33 12 345 67'],
@@ -90,7 +178,22 @@ class Client
         ];
 
         usort($clients, static fn (array $a, array $b): int => strcasecmp($a['nom'], $b['nom']));
+        $_SESSION['clients_demo'] = $clients;
 
         return $clients;
+    }
+
+    /** @param array<int, array<string, int|string>> $clients */
+    private function enregistrerDonneesDemo(array $clients): void
+    {
+        $this->demarrerSession();
+        $_SESSION['clients_demo'] = $clients;
+    }
+
+    private function demarrerSession(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
     }
 }

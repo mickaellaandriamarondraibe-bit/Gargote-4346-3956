@@ -35,8 +35,16 @@
                 <h1 id="page-title"><?= htmlspecialchars((string) $client['nom'], ENT_QUOTES, 'UTF-8') ?></h1>
                 <p class="subtitle">Coordonnées et informations de contact.</p>
             </div>
-            <a class="back-link" href="/clients">← <span>Retour à la liste</span></a>
+            <div class="heading-actions">
+                <a class="back-link" href="/clients">← <span>Retour à la liste</span></a>
+                <a class="primary-link" href="/clients/<?= (int) $client['id_client'] ?>/modifier">Modifier</a>
+                <a class="delete-link" href="/clients/<?= (int) $client['id_client'] ?>/supprimer">Supprimer</a>
+            </div>
         </section>
+
+        <?php if ($flash !== null): ?>
+            <div class="flash-message" role="status"><?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?></div>
+        <?php endif; ?>
 
         <?php if ($modeDemo): ?>
             <div class="demo-notice" role="status">

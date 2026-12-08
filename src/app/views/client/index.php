@@ -33,8 +33,15 @@
                 <h1 id="page-title">Clients</h1>
                 <p class="subtitle">Retrouvez les coordonnées de votre clientèle.</p>
             </div>
-            <span class="count-badge"><?= (int) $nombreClients ?> client<?= $nombreClients === 1 ? '' : 's' ?></span>
+            <div class="heading-actions">
+                <span class="count-badge"><?= (int) $nombreClients ?> client<?= $nombreClients === 1 ? '' : 's' ?></span>
+                <a class="primary-link" href="/clients/nouveau">+ <span>Nouveau client</span></a>
+            </div>
         </section>
+
+        <?php if ($flash !== null): ?>
+            <div class="flash-message" role="status"><?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?></div>
+        <?php endif; ?>
 
         <?php if ($modeDemo): ?>
             <div class="demo-notice" role="status">
@@ -65,6 +72,7 @@
                                 <th scope="col">Nom</th>
                                 <th scope="col">Adresse e-mail</th>
                                 <th scope="col">Téléphone</th>
+                                <th scope="col">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -84,6 +92,10 @@
                                         <?php else: ?>
                                             <span class="muted">Non renseigné</span>
                                         <?php endif; ?>
+                                    </td>
+                                    <td class="row-actions">
+                                        <a class="text-action" href="/clients/<?= (int) $client['id_client'] ?>/modifier">Modifier</a>
+                                        <a class="text-action danger-action" href="/clients/<?= (int) $client['id_client'] ?>/supprimer">Supprimer</a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
