@@ -1,9 +1,7 @@
 <?php
 
 require_once __DIR__ . '/config.php';
-require_once __DIR__ . '/models/Client.php';
 require_once __DIR__ . '/controllers/HomeController.php';
-require_once __DIR__ . '/controllers/ClientController.php';
 
 // Enregistrer la connexion dans Flight.
 // Flight::db() permettra ensuite de récupérer cette connexion.
@@ -16,12 +14,12 @@ Flight::register('db', 'PDO', [
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
     ]
 ], function ($db) {
-    // Charger le schéma au premier lancement si la table principale est absente.
+    // Créer les tables et les données au premier lancement.
     $tableExiste = $db->query(
         "SELECT name
          FROM sqlite_master
          WHERE type = 'table'
-         AND name = 'client'"
+         AND name = 'formations'"
     )->fetch();
 
     if (!$tableExiste) {
