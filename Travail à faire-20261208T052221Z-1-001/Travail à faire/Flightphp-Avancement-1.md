@@ -80,23 +80,57 @@ Pas de difficulté
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [X] Cahier des charges lu par les deux membres
+- [X] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [X] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 | ------ | -------- | ----------- | ------------ | -------------- |
-| …     | …       | …          | …           | …             |
+| Accéder aux pages publiques (accueil, page 404) | Oui | Oui | Oui | Oui |
+| S'inscrire, se connecter et réinitialiser son mot de passe oublié | Oui | Non | Non | Non |
+| Se déconnecter de son compte | Non | Oui | Oui | Oui |
+| Consulter la liste et le détail des clients (`Customer`) | Non | Oui | Oui | Oui |
+| Créer et modifier une fiche client (`Customer`) | Non | Oui | Oui | Oui |
+| Supprimer un client (`Customer`) avec confirmation | Non | Non | Oui | Oui |
+| Consulter la liste et le détail des produits et catégories (`Product`, `Category`) | Non | Oui | Oui | Oui |
+| Créer, modifier et supprimer un produit ou une catégorie (`Product`, `Category`) | Non | Non | Oui | Oui |
+| Saisir une nouvelle commande (`Order`, `OrderLine`) | Non | Oui | Oui | Non |
+| Consulter la liste et le détail de ses propres commandes (`Order`) | Non | Oui | Oui | Oui |
+| Consulter la liste et le détail de toutes les commandes (`Order`) | Non | Non | Oui | Oui |
+| Modifier une commande tant qu'elle est en cours de saisie | Non | Oui | Oui | Non |
+| Valider, changer le statut ou supprimer/annuler une commande (`Order`) | Non | Non | Oui | Oui |
+| Consulter le tableau de bord (indicateurs clés et graphique d'activité) | Non | Non | Oui | Oui |
+| Modifier ses informations personnelles, préférences, e-mail (avec confirmation) et mot de passe (avec ancien mot de passe) | Non | Oui | Oui | Oui |
+| Modifier son propre rôle depuis son profil | Non | Non | Non | Non |
+| Créer, activer/désactiver les comptes utilisateurs et attribuer les rôles (`User`) | Non | Non | Non | Oui |
+| Consulter l'historique et restaurer des éléments depuis la corbeille *(niveau avancé)* | Non | Non | Oui | Oui |
+| Consulter le journal complet des actions (`AuditLog`) *(niveau avancé)* | Non | Non | Non | Oui |
 
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 | ----- | ------------------------- | ----------------- |
-| …    | …                        | …                |
-
----
+| Comment stocker un mot de passe en sécurité ? | Un mot de passe ne doit jamais être enregistré en clair en base de données. Il doit être haché avec un algorithme sécurisé comme `bcrypt` ou `argon2`. Le secret servant aux jetons doit aussi être placé dans une variable d'environnement, hors du dépôt Git. | *Les besoins fondamentaux d'une application* (ITUniversity, V2, p. 1) |
+| Session ou jeton : quelle différence ? | La session garde l'état côté serveur tandis que le jeton (JWT) est transmis signé côté client *(détails d'architecture à compléter par une source externe)*. Dans les deux cas, il faut fixer une date d'expiration, limiter les tentatives de connexion et protéger le secret dans une variable d'environnement. | *Les besoins fondamentaux d'une application* (ITUniversity, V2, p. 1) |
+| Authentification et autorisation : quelle différence ? | L'authentification permet de vérifier l'identité de la personne connectée. L'autorisation définit ensuite les pages, routes et actions permises selon son rôle et la propriété des données, car être connecté ne donne pas tous les droits. | *Les besoins fondamentaux d'une application* (ITUniversity, V2, p. 1-2) |
+| Où vérifier les droits ? | Les droits doivent toujours être vérifiés côté serveur (pages, routes d'API et propriété des données). Masquer un bouton côté interface ou faire confiance à un rôle envoyé par le client ne protège aucune action. | *Les besoins fondamentaux d'une application* (ITUniversity, V2, p. 2) |
+| Que désigne une route ? | Une route associe une adresse URL unique et partageable à un écran précis. Elle permet à l'utilisateur de se repérer (menu, fil d'Ariane), d'utiliser le bouton retour et de garder un état cohérent au rafraîchissement. | *Les besoins fondamentaux d'une application*  p. 2) |
+| Comment traiter une adresse inexistante ? | Toute adresse URL inexistante doit rediriger vers une page 404 dédiée. Cela évite les liens morts et permet à l'utilisateur de revenir facilement vers l'accueil ou le menu principal. | *Les besoins fondamentaux d'une application*  p. 2) |
+| Pagination côté client ou côté serveur ? | Dès que le volume de données augmente (ex. 100 000 lignes), la pagination doit se faire côté serveur. Charger toutes les données d'un coup côté client ralentit fortement l'application et la rend inutilisable. | *Les besoins fondamentaux d'une application*  p. 2) |
+| Comment trier et filtrer sans tout charger ? | Le tri, la recherche et les filtres doivent être exécutés côté serveur pour ne pas se limiter à la page courante. Côté interface, il faut temporiser la recherche à la frappe, conserver les filtres au retour et afficher un message si la liste est vide. | *Les besoins fondamentaux d'une application*  p. 2) |
+| En quoi consiste le problème N+1 ? | Le problème N+1 survient lorsqu'un écran exécute une requête principale puis une requête supplémentaire pour chacune des N données liées. Il faut regrouper ces appels pour préserver les performances et ne jamais exposer de données sensibles (comme le hash du mot de passe). | *Les besoins fondamentaux d'une application*  p. 3) |
+| Comment réagir à un identifiant inexistant ? | L'existence de l'identifiant doit être contrôlée côté serveur afin d'éviter toute erreur technique non gérée. Il faut renvoyer une réponse propre (page introuvable ou message clair) et tester ce cas avant livraison. | *Les besoins fondamentaux d'une application*  p. 3) |
+| Où valider les données ? | La validation se fait côté client pour le confort utilisateur (champs typés, valeurs par défaut), puis obligatoirement côté serveur pour la sécurité. En cas d'erreur, il faut afficher un message précis et conserver la saisie. | *Les besoins fondamentaux d'une application*  p. 3) |
+| Comment éviter le double envoi ? | Il faut désactiver le bouton de soumission dès le premier clic pendant l'envoi de la requête. Cela empêche l'enregistrement de doublons en cas de double-clic ou de latence réseau. | *Les besoins fondamentaux d'une application*  p. 3) |
+| Suppression logique ou définitive ? | Il est préférable d'utiliser la suppression logique (corbeille et journal d'action) afin de permettre une restauration en cas d'erreur. La suppression définitive doit rester encadrée par un contrôle des droits et une confirmation explicite. | *Les besoins fondamentaux d'une application*  p. 3) |
+| Que devient une donnée liée ? | Il faut définir une règle métier claire avant suppression : bloquer l'action, propager en cascade ou mettre la référence à `NULL`. Une cascade mal maîtrisée risque d'effacer des milliers de lignes ou de créer des données orphelines. | *Les besoins fondamentaux d'une application*  p. 3) |
+| Quels indicateurs pour ce métier ? | Il faut afficher trois indicateurs clés maximum adaptés au métier, avec leur période, leur source et des totaux cohérents avec les listes. Les calculs lourds doivent s'appuyer sur des index, un cache ou un traitement planifié. | *Les besoins fondamentaux d'une application*  p. 4) |
+| Quel graphique pour quelle donnée ? | Le graphique doit être adapté à la nature des données représentées et accompagné d'une date et d'une source précises *(le choix exact du type de graphique selon le métier est à compléter par une source externe)*. | *Les besoins fondamentaux d'une application*  p. 4) |
+| Quelles modifications demandent une vérification supplémentaire ? | Changer le mot de passe exige de saisir l'ancien mot de passe, et modifier l'e-mail demande une confirmation. De plus, le champ « rôle » ne doit jamais être accepté dans une requête de mise à jour du profil. | *Les besoins fondamentaux d'une application*  p. 4) |
+| Quels états prévoir pour chaque écran ? | Chaque écran doit gérer quatre états : chargement, succès, erreur et vide. Les notifications doivent rester visibles assez longtemps et associer un texte ou une icône à la couleur. | *Les besoins fondamentaux d'une application*  p. 4) |
+| Comment présenter une erreur sans détail technique ? | Il ne faut jamais afficher une trace d'erreur brute à l'utilisateur, mais un message clair et compréhensible. Pour la sécurité (ex. mot de passe oublié), le message doit rester neutre sans révéler si l'e-mail existe. | *Les besoins fondamentaux d'une application*  p. 1 et 4) |
 
 ## Étape 5 : Modèle de données et base SQLite
 
