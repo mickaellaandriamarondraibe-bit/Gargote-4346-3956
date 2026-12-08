@@ -157,13 +157,13 @@ Les mots de passe sont uniquement hachés et les rôles et statuts sont limités
 
 | Fonction                                               | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ------------------------------------------------------ | ---- | ---- | ---------------------------------------- |
-| Liste                                                  | [ ]  | …   | …                                       |
-| Pagination                                             | [ ]  | …   | …                                       |
-| Détail                                                | [ ]  | …   | …                                       |
-| Page 404 pour un identifiant inexistant                | [ ]  | …   | …                                       |
-| Formulaire de création avec validation côté serveur | [ ]  | …   | …                                       |
-| Modification                                           | [ ]  | …   | …                                       |
-| Suppression avec confirmation                          | [ ]  | …   | …                                       |
+| Liste                                                  | [X]  | 08/12/26 à 13:30   | Florencia                                       |
+| Pagination                                             | [X]  | 08/12/26 à 13:50   | Florencia                                       |
+| Détail                                                | [X]  | 08/12/26 à 14:34   | Florencia                                       |
+| Page 404 pour un identifiant inexistant                | [X]  | 08/12/26 à 14:40   | Florencia                                       |
+| Formulaire de création avec validation côté serveur | [X]  | 08/12/26 à 15:40   | Florencia                                       |
+| Modification                                           | [X]  | 08/12/26 à 15:45   | les deux                                       |
+| Suppression avec confirmation                          | [X]  | 08/12/26 à 15:56   | les deux                                       |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
