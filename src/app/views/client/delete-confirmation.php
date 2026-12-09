@@ -33,14 +33,7 @@
             <span class="confirm-icon" aria-hidden="true">!</span>
             <p class="eyebrow">ACTION À CONFIRMER</p>
             <h1 id="page-title">Supprimer ce client ?</h1>
-            <p>Le client <strong><?= htmlspecialchars((string) $client['nom'], ENT_QUOTES, 'UTF-8') ?></strong> sera retiré de la liste. Cette action ne peut pas être annulée.</p>
-
-            <?php if ($modeDemo): ?>
-                <div class="demo-notice" role="status">
-                    <span class="notice-icon" aria-hidden="true">i</span>
-                    <p>La suppression ne concerne que la session de démonstration en cours.</p>
-                </div>
-            <?php endif; ?>
+            <p>Le client <strong><?= htmlspecialchars((string) $client['nom'], ENT_QUOTES, 'UTF-8') ?></strong> sera retiré des listes actives. Ses données resteront archivées dans la base.</p>
 
             <form class="confirm-actions" action="/clients/<?= (int) $client['id_client'] ?>/supprimer" method="post">
                 <input type="hidden" name="_csrf" value="<?= htmlspecialchars($jetonCsrf, ENT_QUOTES, 'UTF-8') ?>">

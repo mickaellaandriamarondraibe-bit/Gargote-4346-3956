@@ -44,13 +44,6 @@ $echapper = static fn (string $valeur): string => htmlspecialchars($valeur, ENT_
             </div>
         </section>
 
-        <?php if ($modeDemo): ?>
-            <div class="demo-notice" role="status">
-                <span class="notice-icon" aria-hidden="true">i</span>
-                <p><strong>Mode démonstration</strong> — les changements sont conservés dans cette session de navigateur.</p>
-            </div>
-        <?php endif; ?>
-
         <?php if ($erreurs !== []): ?>
             <div class="form-errors" role="alert" aria-labelledby="error-title">
                 <h2 id="error-title">Le formulaire contient des erreurs</h2>
@@ -112,13 +105,14 @@ $echapper = static fn (string $valeur): string => htmlspecialchars($valeur, ENT_
                     autocomplete="tel"
                     maxlength="30"
                     value="<?= $echapper((string) ($client['num_tel'] ?? '')) ?>"
+                    required
                     aria-invalid="<?= isset($erreurs['num_tel']) ? 'true' : 'false' ?>"
                     <?= isset($erreurs['num_tel']) ? 'aria-describedby="telephone-error"' : '' ?>
                 >
                 <?php if (isset($erreurs['num_tel'])): ?>
                     <span class="field-error" id="telephone-error"><?= $echapper($erreurs['num_tel']) ?></span>
                 <?php else: ?>
-                    <span class="field-hint">Facultatif. Les chiffres, espaces et signes + ( ) - sont acceptés.</span>
+                    <span class="field-hint">Obligatoire. Les chiffres, espaces et signes + ( ) - sont acceptés.</span>
                 <?php endif; ?>
             </div>
 

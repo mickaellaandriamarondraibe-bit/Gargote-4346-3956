@@ -24,7 +24,6 @@ class ClientController
             'nombreClients' => $nombreClients,
             'premierResultat' => $nombreClients === 0 ? 0 : $decalage + 1,
             'dernierResultat' => min($decalage + self::CLIENTS_PAR_PAGE, $nombreClients),
-            'modeDemo' => !is_file($this->cheminSchema()),
             'flash' => $this->lireFlash(),
         ]);
     }
@@ -37,7 +36,6 @@ class ClientController
             return;
         }
 
-        $schemaDisponible = is_file($this->cheminSchema());
         $client = $this->creerModele()->trouverParId($idClient);
 
         if ($client === null) {
@@ -47,7 +45,6 @@ class ClientController
 
         Flight::render('client/show', [
             'client' => $client,
-            'modeDemo' => !$schemaDisponible,
             'flash' => $this->lireFlash(),
         ]);
     }
@@ -67,7 +64,14 @@ class ClientController
             return;
         }
         $donnees = $this->donneesSoumises();
+        $clientModel = $this->creerModele();
         $erreurs = $this->valider($donnees);
+        if ($erreurs === []) {
+            $erreurs = $clientModel->coordonneesDejaUtilisees(
+                $donnees['num_tel'],
+                $donnees['e_mail']
+            );
+        }
 
         if ($erreurs !== []) {
             Flight::response()->status(422);
@@ -75,7 +79,7 @@ class ClientController
             return;
         }
 
-        $idClient = $this->creerModele()->creer($donnees);
+        $idClient = $clientModel->creer($donnees);
         $this->definirFlash('Le client a été créé.');
         Flight::redirect('/clients/' . $idClient);
     }
@@ -109,6 +113,13 @@ class ClientController
 
         $donnees = $this->donneesSoumises();
         $erreurs = $this->valider($donnees);
+        if ($erreurs === []) {
+            $erreurs = $clientModel->coordonneesDejaUtilisees(
+                $donnees['num_tel'],
+                $donnees['e_mail'],
+                $idClient
+            );
+        }
         if ($erreurs !== []) {
             Flight::response()->status(422);
             $this->afficherFormulaire('modification', $donnees, $erreurs, $idClient);
@@ -137,7 +148,6 @@ class ClientController
         Flight::render('client/delete-confirmation', [
             'client' => $client,
             'jetonCsrf' => $this->jetonCsrf(),
-            'modeDemo' => !is_file($this->cheminSchema()),
         ]);
     }
 
@@ -168,7 +178,6 @@ class ClientController
             'erreurs' => $erreurs,
             'idClient' => $idClient,
             'jetonCsrf' => $this->jetonCsrf(),
-            'modeDemo' => !is_file($this->cheminSchema()),
         ]);
     }
 
@@ -189,8 +198,8 @@ class ClientController
     {
         $erreurs = [];
 
-        if ($donnees['nom'] === '') {
-            $erreurs['nom'] = 'Le nom est obligatoire.';
+        if (strlen($donnees['nom']) < 2) {
+            $erreurs['nom'] = 'Le nom doit contenir au moins deux caractères.';
         } elseif (strlen($donnees['nom']) > 100) {
             $erreurs['nom'] = 'Le nom ne doit pas dépasser 100 caractères.';
         }
@@ -201,7 +210,9 @@ class ClientController
             $erreurs['e_mail'] = 'L’adresse e-mail ne doit pas dépasser 254 caractères.';
         }
 
-        if (strlen($donnees['num_tel']) > 30) {
+        if ($donnees['num_tel'] === '') {
+            $erreurs['num_tel'] = 'Le numéro de téléphone est obligatoire.';
+        } elseif (strlen($donnees['num_tel']) > 30) {
             $erreurs['num_tel'] = 'Le numéro ne doit pas dépasser 30 caractères.';
         } elseif ($donnees['num_tel'] !== '' && preg_match('/^[0-9+().\s-]+$/', $donnees['num_tel']) !== 1) {
             $erreurs['num_tel'] = 'Utilisez uniquement des chiffres, espaces et signes + ( ) -.';
@@ -249,12 +260,7 @@ class ClientController
 
     private function creerModele(): Client
     {
-        return is_file($this->cheminSchema()) ? new Client(Flight::db()) : new Client();
-    }
-
-    private function cheminSchema(): string
-    {
-        return __DIR__ . '/../../database/schema.sql';
+        return new Client(Flight::db());
     }
 
     private function demarrerSession(): void

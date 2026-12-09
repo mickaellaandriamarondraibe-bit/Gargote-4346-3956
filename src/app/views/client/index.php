@@ -43,13 +43,6 @@
             <div class="flash-message" role="status"><?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?></div>
         <?php endif; ?>
 
-        <?php if ($modeDemo): ?>
-            <div class="demo-notice" role="status">
-                <span class="notice-icon" aria-hidden="true">i</span>
-                <p><strong>Mode démonstration</strong> — ces données sont temporaires et ne sont pas enregistrées.</p>
-            </div>
-        <?php endif; ?>
-
         <section class="panel" aria-labelledby="list-title">
             <div class="panel-heading">
                 <div>

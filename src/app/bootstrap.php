@@ -1,32 +1,10 @@
 <?php
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/config/services.php';
+require_once __DIR__ . '/models/Client.php';
 require_once __DIR__ . '/controllers/HomeController.php';
-
-// Enregistrer la connexion dans Flight.
-// Flight::db() permettra ensuite de récupérer cette connexion.
-Flight::register('db', 'PDO', [
-    'sqlite:' . DB_PATH,
-    null,
-    null,
-    [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-    ]
-], function ($db) {
-    // Créer les tables et les données au premier lancement.
-    $tableExiste = $db->query(
-        "SELECT name
-         FROM sqlite_master
-         WHERE type = 'table'
-         AND name = 'formations'"
-    )->fetch();
-
-    if (!$tableExiste) {
-        $sql = file_get_contents(__DIR__ . '/../database/schema.sql');
-        $db->exec($sql);
-    }
-});
+require_once __DIR__ . '/controllers/ClientController.php';
 
 // Dossier contenant les vues.
 Flight::set('flight.views.path', __DIR__ . '/views');
