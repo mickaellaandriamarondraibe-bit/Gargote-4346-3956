@@ -29,7 +29,7 @@
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | …               |
 | 5 | Modèle de données et base SQLite                    | Terminé | 08/12/26        |
 | 6 | Première entité de bout en bout (clients)           | À faire | …               |
-| 7 | Authentification et rôles                            | À faire | …               |
+| 7 | Authentification et rôles                            | Terminé | 09/12/26        |
 | 8 | Maquettes et retours visuels                          | À faire | …               |
 | 9 | Jalon de fin de séance                               | À faire | …               |
 
@@ -175,15 +175,15 @@ Les mots de passe sont uniquement hachés et les rôles et statuts sont limités
 
 | Fonction                              | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Inscription                           | [ ]  | …   | …                                       |
-| Connexion avec mot de passe haché    | [ ]  | …   | …                                       |
-| Déconnexion                          | [ ]  | …   | …                                       |
-| Protection des pages selon le rôle   | [ ]  | …   | …                                       |
-| Contrôle des droits sur chaque route | [ ]  | …   | …                                       |
+| Inscription                           | [X]  | 08/12/26 | ETU 1                              |
+| Connexion avec mot de passe haché    | [X]  | 09/12/26 | ETU 1                              |
+| Déconnexion                          | [X]  | 09/12/26 | ETU 1                              |
+| Protection des pages selon le rôle   | [X]  | 09/12/26 | ETU 1                              |
+| Contrôle des droits sur chaque route | [X]  | 09/12/26 | ETU 1                              |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+Avec un compte `utilisateur`, l'adresse a été changée manuellement de `/espace` vers `/administration`. Le serveur a répondu avec le statut HTTP `403` et la page « Accès interdit ». Un visiteur ouvrant `/espace` est redirigé vers `/connexion`, tandis que le gestionnaire accède à `/gestion` et l'administrateur à `/administration`.
 
 ---
 

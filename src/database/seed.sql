@@ -109,10 +109,10 @@ INSERT INTO "ProductIngredient" (
     (6, 14, 30, 'g');
 
 INSERT INTO "Statut" (id_statut, code, libelle, description) VALUES
-    (1, 'Brouillon', 'Brouillon', 'Commande en cours de saisie'),
-    (2, 'Validée', 'Validée', 'Commande confirmée'),
-    (3, 'Livrée', 'Livrée', 'Commande remise au client'),
-    (4, 'Annulée', 'Annulée', 'Commande annulée');
+    (1, 'draft', 'Brouillon', 'Commande en cours de saisie'),
+    (2, 'validated', 'Validée', 'Commande confirmée'),
+    (3, 'delivered', 'Livrée', 'Commande remise au client'),
+    (4, 'cancelled', 'Annulée', 'Commande annulée');
 
 INSERT INTO "Order" (
     id_commande,
