@@ -11,14 +11,14 @@ $echapper = static fn (string $valeur): string => htmlspecialchars($valeur, ENT_
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= $echapper($titre) ?> - Gargote</title>
-    <link rel="stylesheet" href="/css/clients.css">
+    <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
     <header class="site-header">
         <div class="header-inner">
             <a class="brand" href="/" aria-label="Gargote, accueil">
                 <span class="brand-mark" aria-hidden="true">G</span>
-                <span>Gargote</span>
+                <span>Gargote Snack</span>
             </a>
             <nav aria-label="Navigation principale">
                 <a class="nav-link active" href="/clients" aria-current="page">Clients</a>
@@ -122,7 +122,7 @@ $echapper = static fn (string $valeur): string => htmlspecialchars($valeur, ENT_
             </div>
         </form>
 
-        <footer class="page-footer">Gargote <span aria-hidden="true">·</span> Gestion de la clientèle</footer>
+        <footer class="page-footer">Gargote Snack <span aria-hidden="true">·</span> Gestion de la clientèle</footer>
     </main>
 </body>
 </html>
