@@ -22,6 +22,31 @@ class Commande
         )->fetchAll();
     }
 
+    public function trouver(int $idCommande): ?array
+    {
+        $requete = $this->db->prepare(
+            'SELECT o.id_commande, o.montant_total, c.nom_complet AS client, s.code AS statut
+             FROM "Order" o
+             JOIN "Customer" c ON c.id_client = o.id_client
+             JOIN "Statut" s ON s.id_statut = o.id_statut
+             WHERE o.id_commande = ?'
+        );
+        $requete->execute([$idCommande]);
+
+        return $requete->fetch() ?: null;
+    }
+
+    // Lignes de la commande : [id_produit => quantité]
+    public function lignes(int $idCommande): array
+    {
+        $requete = $this->db->prepare(
+            'SELECT id_produit, quantite FROM "OrderLine" WHERE id_commande = ? ORDER BY id_ligne_commande'
+        );
+        $requete->execute([$idCommande]);
+
+        return $requete->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+
     public function creer(int $idClient, int $idUtilisateur, array $lignes): int
     {
         $this->db->beginTransaction();
@@ -32,24 +57,60 @@ class Commande
         )->execute([$idClient, $idUtilisateur]);
         $idCommande = (int) $this->db->lastInsertId();
 
-        // Une ligne par produit ; le prix du produit est copié dans la ligne.
-        $ajouterLigne = $this->db->prepare(
-            'INSERT INTO "OrderLine" (id_commande, id_produit, quantite, prix_unitaire)
-             SELECT ?, id_produit, ?, prix FROM "Product" WHERE id_produit = ?'
-        );
         foreach ($lignes as $idProduit => $quantite) {
-            $ajouterLigne->execute([$idCommande, $quantite, $idProduit]);
+            $this->ajouterLigne($idCommande, $idProduit, $quantite);
         }
-
-        // Total = somme des quantités × prix unitaires.
-        $this->db->prepare(
-            'UPDATE "Order" SET montant_total =
-                (SELECT SUM(quantite * prix_unitaire) FROM "OrderLine" WHERE id_commande = ?)
-             WHERE id_commande = ?'
-        )->execute([$idCommande, $idCommande]);
+        $this->recalculerTotal($idCommande);
 
         $this->db->commit();
 
         return $idCommande;
+    }
+
+    // $lignes = nouvelles lignes [id_produit => quantité]
+    public function modifierLignes(int $idCommande, array $lignes): void
+    {
+        $this->db->beginTransaction();
+        $anciennes = $this->lignes($idCommande);
+
+        // Produits retirés de la commande.
+        foreach ($anciennes as $idProduit => $quantite) {
+            if (!isset($lignes[$idProduit])) {
+                $this->db->prepare('DELETE FROM "OrderLine" WHERE id_commande = ? AND id_produit = ?')
+                    ->execute([$idCommande, $idProduit]);
+            }
+        }
+
+        foreach ($lignes as $idProduit => $quantite) {
+            if (isset($anciennes[$idProduit])) {
+                // Produit déjà présent : on change la quantité, le prix copié ne bouge pas.
+                $this->db->prepare('UPDATE "OrderLine" SET quantite = ? WHERE id_commande = ? AND id_produit = ?')
+                    ->execute([$quantite, $idCommande, $idProduit]);
+            } else {
+                $this->ajouterLigne($idCommande, $idProduit, $quantite);
+            }
+        }
+
+        $this->recalculerTotal($idCommande);
+        $this->db->commit();
+    }
+
+    // Le prix du produit est copié dans la ligne.
+    private function ajouterLigne(int $idCommande, int $idProduit, int $quantite): void
+    {
+        $this->db->prepare(
+            'INSERT INTO "OrderLine" (id_commande, id_produit, quantite, prix_unitaire)
+             SELECT ?, id_produit, ?, prix FROM "Product" WHERE id_produit = ?'
+        )->execute([$idCommande, $quantite, $idProduit]);
+    }
+
+    // Total = somme des quantités × prix unitaires.
+    private function recalculerTotal(int $idCommande): void
+    {
+        $this->db->prepare(
+            'UPDATE "Order" SET montant_total =
+                (SELECT COALESCE(SUM(quantite * prix_unitaire), 0) FROM "OrderLine" WHERE id_commande = ?)
+             WHERE id_commande = ?'
+        )->execute([$idCommande, $idCommande]);
     }
 }

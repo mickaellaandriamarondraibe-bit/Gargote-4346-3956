@@ -7,3 +7,5 @@ $commandeController = new CommandeController();
 
 Flight::route('GET /commandes/nouvelle', [$commandeController, 'nouvelle']);
 Flight::route('POST /commandes/nouvelle', [$commandeController, 'creer']);
+Flight::route('GET /commandes/@id/modifier', [$commandeController, 'modifier']);
+Flight::route('POST /commandes/@id/modifier', [$commandeController, 'enregistrer']);

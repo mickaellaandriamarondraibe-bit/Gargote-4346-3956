@@ -74,3 +74,8 @@
         gap: 8px;
     }
 }
+
+.commande-infos {
+    margin: 0 0 21px;
+    font-size: 1.05rem;
+}

@@ -13,13 +13,7 @@ class CommandeController
 
     public function creer(): void
     {
-        if (!Autorisation::roles(['utilisateur', 'gestionnaire'])) {
-            return;
-        }
-
-        if (!Csrf::verifier($_POST['_csrf'] ?? null)) {
-            Flight::response()->status(403);
-            Flight::render('erreurs/403', ['message' => 'Le formulaire a expiré. Rechargez la page.']);
+        if (!Autorisation::roles(['utilisateur', 'gestionnaire']) || !$this->verifierCsrf()) {
             return;
         }
 
@@ -30,12 +24,65 @@ class CommandeController
         if (!in_array($idClient, array_column($commande->clients(), 'id_client'))) {
             $erreurs[] = 'Choisissez un client.';
         }
+        $lignes = $this->lireLignes($commande, $erreurs);
 
-        // Lignes remplies, regroupées par produit : [id_produit => quantité]
+        if ($erreurs !== []) {
+            Flight::response()->status(422);
+            $this->afficherFormulaire($erreurs);
+            return;
+        }
+
+        $idCommande = $commande->creer($idClient, (int) $_SESSION['utilisateur']['id'], $lignes);
+        $_SESSION['flash_commande'] = 'La commande n° ' . $idCommande . ' a été créée.';
+        Flight::redirect('/commandes/' . $idCommande . '/modifier');
+    }
+
+    public function modifier(string $id): void
+    {
+        if (!Autorisation::roles(['utilisateur', 'gestionnaire'])) {
+            return;
+        }
+
+        $infos = $this->commandeModifiable((int) $id);
+        if ($infos !== null) {
+            $this->afficherFormulaire([], $infos);
+        }
+    }
+
+    public function enregistrer(string $id): void
+    {
+        if (!Autorisation::roles(['utilisateur', 'gestionnaire']) || !$this->verifierCsrf()) {
+            return;
+        }
+
+        $infos = $this->commandeModifiable((int) $id);
+        if ($infos === null) {
+            return;
+        }
+
+        $commande = new Commande(Flight::db());
+        $erreurs = [];
+        $lignes = $this->lireLignes($commande, $erreurs);
+
+        if ($erreurs !== []) {
+            Flight::response()->status(422);
+            $this->afficherFormulaire($erreurs, $infos);
+            return;
+        }
+
+        $commande->modifierLignes((int) $id, $lignes);
+        $_SESSION['flash_commande'] = 'La commande a été modifiée et son total recalculé.';
+        Flight::redirect('/commandes/' . (int) $id . '/modifier');
+    }
+
+    // Lignes envoyées par le formulaire, regroupées par produit : [id_produit => quantité]
+    private function lireLignes(Commande $commande, array &$erreurs): array
+    {
         $idsProduits = array_column($commande->produits(), 'id_produit');
-        $lignes = [];
         $produitsChoisis = array_values((array) ($_POST['produits'] ?? []));
         $quantites = array_values((array) ($_POST['quantites'] ?? []));
+        $lignes = [];
+
         foreach ($produitsChoisis as $i => $idProduit) {
             $idProduit = (int) $idProduit;
             $quantite = (int) ($quantites[$i] ?? 0);
@@ -54,26 +101,68 @@ class CommandeController
             $erreurs[] = 'Ajoutez au moins un produit.';
         }
 
-        if ($erreurs !== []) {
-            Flight::response()->status(422);
-            $this->afficherFormulaire($erreurs);
-            return;
-        }
-
-        $idCommande = $commande->creer($idClient, (int) $_SESSION['utilisateur']['id'], $lignes);
-        $_SESSION['flash_commande'] = 'La commande n° ' . $idCommande . ' a été créée.';
-        Flight::redirect('/commandes/nouvelle');
+        return $lignes;
     }
 
-    private function afficherFormulaire(array $erreurs = []): void
+    // La commande si elle existe et est encore en brouillon, sinon affiche une erreur et renvoie null.
+    private function commandeModifiable(int $idCommande): ?array
+    {
+        $infos = (new Commande(Flight::db()))->trouver($idCommande);
+
+        if ($infos === null) {
+            Flight::response()->status(404);
+            Flight::render('erreurs/404');
+            return null;
+        }
+        if ($infos['statut'] !== 'draft') {
+            Flight::response()->status(403);
+            Flight::render('erreurs/403', ['message' => 'Cette commande n’est plus en brouillon : elle ne peut plus être modifiée.']);
+            return null;
+        }
+
+        return $infos;
+    }
+
+    private function verifierCsrf(): bool
+    {
+        if (!Csrf::verifier($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(403);
+            Flight::render('erreurs/403', ['message' => 'Le formulaire a expiré. Rechargez la page.']);
+            return false;
+        }
+
+        return true;
+    }
+
+    // $infos = null pour une nouvelle commande, sinon la commande à modifier.
+    private function afficherFormulaire(array $erreurs = [], ?array $infos = null): void
     {
         $commande = new Commande(Flight::db());
         $message = $_SESSION['flash_commande'] ?? null;
         unset($_SESSION['flash_commande']);
 
+        // Lignes à afficher [[produit, quantité], ...] :
+        // celles envoyées (après une erreur), sinon celles de la commande, sinon une ligne vide.
+        $lignes = [];
+        if (isset($_POST['produits'])) {
+            $quantites = array_values((array) ($_POST['quantites'] ?? []));
+            foreach (array_values((array) $_POST['produits']) as $i => $idProduit) {
+                $lignes[] = [$idProduit, $quantites[$i] ?? 1];
+            }
+        } elseif ($infos) {
+            foreach ($commande->lignes((int) $infos['id_commande']) as $idProduit => $quantite) {
+                $lignes[] = [$idProduit, $quantite];
+            }
+        }
+        if ($lignes === []) {
+            $lignes[] = ['', 1];
+        }
+
         Flight::render('commande/nouvelle', [
+            'infos' => $infos,
             'clients' => $commande->clients(),
             'produits' => $commande->produits(),
+            'lignes' => $lignes,
             'erreurs' => $erreurs,
             'message' => $message,
             'jetonCsrf' => Csrf::token(),

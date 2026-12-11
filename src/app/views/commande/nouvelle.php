@@ -1,14 +1,14 @@
 <?php
-// Lignes à afficher : celles déjà saisies (après une erreur), sinon une seule ligne vide.
-$produitsSaisis = array_values((array) ($_POST['produits'] ?? ['']));
-$quantitesSaisies = array_values((array) ($_POST['quantites'] ?? ['1']));
+// $infos = null pour une nouvelle commande, sinon la commande à modifier.
+$titre = $infos ? 'Commande n° ' . $infos['id_commande'] : 'Nouvelle commande';
+$action = $infos ? '/commandes/' . $infos['id_commande'] . '/modifier' : '/commandes/nouvelle';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nouvelle commande - Gargote</title>
+    <title><?= $titre ?> - Gargote</title>
     <link rel="stylesheet" href="/css/app.css">
     <link rel="stylesheet" href="/css/commandes.css">
 </head>
@@ -19,8 +19,8 @@ $quantitesSaisies = array_values((array) ($_POST['quantites'] ?? ['1']));
         <section class="page-heading">
             <div>
                 <p class="eyebrow">ESPACE DE GESTION</p>
-                <h1>Nouvelle commande</h1>
-                <p class="subtitle">Choisissez le client puis ajoutez les produits.</p>
+                <h1><?= $titre ?></h1>
+                <p class="subtitle"><?= $infos ? 'Modifiez les produits de la commande.' : 'Choisissez le client puis ajoutez les produits.' ?></p>
             </div>
         </section>
 
@@ -38,9 +38,15 @@ $quantitesSaisies = array_values((array) ($_POST['quantites'] ?? ['1']));
             </div>
         <?php endif; ?>
 
-        <form class="panel client-form commande-form" action="/commandes/nouvelle" method="post">
+        <form class="panel client-form commande-form" action="<?= $action ?>" method="post">
             <input type="hidden" name="_csrf" value="<?= htmlspecialchars($jetonCsrf) ?>">
 
+            <?php if ($infos): ?>
+                <p class="commande-infos">
+                    Client : <strong><?= htmlspecialchars($infos['client']) ?></strong>
+                    · Total : <strong><?= number_format($infos['montant_total'], 0, ',', ' ') ?> Ar</strong>
+                </p>
+            <?php else: ?>
             <div class="form-field">
                 <label for="id_client">Client <span>*</span></label>
                 <select id="id_client" name="id_client" required>
@@ -52,6 +58,7 @@ $quantitesSaisies = array_values((array) ($_POST['quantites'] ?? ['1']));
                     <?php endforeach; ?>
                 </select>
             </div>
+            <?php endif; ?>
 
             <div class="lignes-entete">
                 <span>Produit</span>
@@ -59,7 +66,7 @@ $quantitesSaisies = array_values((array) ($_POST['quantites'] ?? ['1']));
             </div>
 
             <div id="lignes">
-                <?php foreach ($produitsSaisis as $i => $idProduitSaisi): ?>
+                <?php foreach ($lignes as [$idProduitSaisi, $quantiteSaisie]): ?>
                     <div class="ligne-commande">
                         <select name="produits[]" aria-label="Produit">
                             <option value="">Choisir un produit</option>
@@ -70,7 +77,7 @@ $quantitesSaisies = array_values((array) ($_POST['quantites'] ?? ['1']));
                             <?php endforeach; ?>
                         </select>
                         <input type="number" name="quantites[]" min="1" max="99" aria-label="Quantité"
-                            value="<?= htmlspecialchars($quantitesSaisies[$i] ?? '1') ?>">
+                            value="<?= htmlspecialchars((string) $quantiteSaisie) ?>">
                         <button type="button" class="bouton-retirer" aria-label="Retirer cette ligne">×</button>
                     </div>
                 <?php endforeach; ?>
@@ -80,7 +87,7 @@ $quantitesSaisies = array_values((array) ($_POST['quantites'] ?? ['1']));
 
             <div class="form-actions">
                 <a class="back-link" href="/">Annuler</a>
-                <button class="primary-link submit-button" type="submit">Créer la commande</button>
+                <button class="primary-link submit-button" type="submit"><?= $infos ? 'Enregistrer' : 'Créer la commande' ?></button>
             </div>
         </form>
     </main>
