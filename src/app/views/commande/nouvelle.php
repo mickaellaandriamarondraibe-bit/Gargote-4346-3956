@@ -13,7 +13,7 @@ $action = $infos ? '/commandes/' . $infos['id_commande'] . '/modifier' : '/comma
     <link rel="stylesheet" href="/css/commandes.css">
 </head>
 <body>
-    <?php require __DIR__ . '/../partials/header.php'; ?>
+    <?php $sectionActive = 'commandes'; require __DIR__ . '/../partials/header.php'; ?>
 
     <main class="page-shell">
         <section class="page-heading">
@@ -86,7 +86,7 @@ $action = $infos ? '/commandes/' . $infos['id_commande'] . '/modifier' : '/comma
             <button type="button" id="ajouter-ligne" class="bouton-ajouter">+ Ajouter un produit</button>
 
             <div class="form-actions">
-                <a class="back-link" href="<?= $infos ? "/commandes/" . $infos["id_commande"] : "/" ?>">Annuler</a>
+                <a class="back-link" href="<?= $infos ? "/commandes/" . $infos["id_commande"] : "/commandes" ?>">Annuler</a>
                 <button class="primary-link submit-button" type="submit"><?= $infos ? 'Enregistrer' : 'Créer la commande' ?></button>
             </div>
         </form>

@@ -22,6 +22,19 @@ class Commande
         )->fetchAll();
     }
 
+    // Toutes les commandes, les plus récentes en premier.
+    public function lister(): array
+    {
+        return $this->db->query(
+            'SELECT o.id_commande, o.date_commande, o.montant_total,
+                    c.nom_complet AS client, s.code AS statut, s.libelle AS statut_libelle
+             FROM "Order" o
+             JOIN "Customer" c ON c.id_client = o.id_client
+             JOIN "Statut" s ON s.id_statut = o.id_statut
+             ORDER BY o.date_commande DESC, o.id_commande DESC'
+        )->fetchAll();
+    }
+
     public function trouver(int $idCommande): ?array
     {
         $requete = $this->db->prepare(

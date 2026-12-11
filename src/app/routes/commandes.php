@@ -5,6 +5,7 @@ require_once __DIR__ . '/../controllers/CommandeController.php';
 
 $commandeController = new CommandeController();
 
+Flight::route('GET /commandes', [$commandeController, 'index']);
 Flight::route('GET /commandes/nouvelle', [$commandeController, 'nouvelle']);
 Flight::route('POST /commandes/nouvelle', [$commandeController, 'creer']);
 Flight::route('GET /commandes/@id/modifier', [$commandeController, 'modifier']);

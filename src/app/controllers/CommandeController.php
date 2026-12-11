@@ -10,6 +10,22 @@ class CommandeController
         'cancelled' => [],
     ];
 
+    public function index(): void
+    {
+        if (!Autorisation::roles(['utilisateur', 'gestionnaire', 'administrateur'])) {
+            return;
+        }
+
+        $message = $_SESSION['flash_commande'] ?? null;
+        unset($_SESSION['flash_commande']);
+
+        Flight::render('commande/index', [
+            'commandes' => (new Commande(Flight::db()))->lister(),
+            'peutCreer' => in_array($_SESSION['utilisateur']['role'], ['utilisateur', 'gestionnaire']),
+            'message' => $message,
+        ]);
+    }
+
     public function show(string $id): void
     {
         if (!Autorisation::roles(['utilisateur', 'gestionnaire', 'administrateur'])) {

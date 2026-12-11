@@ -13,6 +13,7 @@ $classeActive = static fn (string $section): string => $sectionActive === $secti
             <a class="nav-link<?= $classeActive('accueil') ?>" href="/">Accueil</a>
             <?php if ($utilisateurCourant): ?>
                 <a class="nav-link<?= $classeActive('clients') ?>" href="/clients">Clients</a>
+                <a class="nav-link<?= $classeActive('commandes') ?>" href="/commandes">Commandes</a>
                 <form class="nav-logout-form" method="post" action="/deconnexion">
                     <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
                     <button class="nav-link nav-button" type="submit">Déconnexion</button>

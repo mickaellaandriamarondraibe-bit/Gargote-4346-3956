@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/css/commandes.css">
 </head>
 <body>
-    <?php require __DIR__ . '/../partials/header.php'; ?>
+    <?php $sectionActive = 'commandes'; require __DIR__ . '/../partials/header.php'; ?>
 
     <main class="page-shell">
         <section class="page-heading">
@@ -20,11 +20,12 @@
                     · <span class="statut statut-<?= $infos['statut'] ?>"><?= htmlspecialchars($infos['statut_libelle']) ?></span>
                 </p>
             </div>
-            <?php if ($peutModifier): ?>
-                <div class="heading-actions">
+            <div class="heading-actions">
+                <a class="back-link" href="/commandes">← <span>Retour à la liste</span></a>
+                <?php if ($peutModifier): ?>
                     <a class="primary-link" href="/commandes/<?= $infos['id_commande'] ?>/modifier">Modifier les produits</a>
-                </div>
-            <?php endif; ?>
+                <?php endif; ?>
+            </div>
         </section>
 
         <?php if ($message): ?>
