@@ -190,11 +190,11 @@ Avec un compte `utilisateur`, l'adresse a été changée manuellement de `/espac
 ## Étape 8 : Maquettes et retours visuels
 
 - [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
+- [x] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** L’identité visuelle s’inspire de [palette_typo.jpg](../../palette_typo.jpg) : rouge gourmand `#C7111E`, rouge profond `#AA0F17`, crème `#F5CC94` et jaune doré `#F5B52E`. Les titres utilisent une typographie sans sérif épaisse et condensée, en capitales ; le texte courant reste en sans sérif simple pour faciliter la lecture. Les pages d’accueil et de gestion reprennent ces couleurs pour l’en-tête, les boutons, les accents et les fonds, avec des cartes claires et des états de formulaire cohérents.
 
 ---
 
