@@ -98,6 +98,12 @@
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="4"><?= count($commandes) ?> commande(s) · chiffre d'affaires (validées ou livrées)</td>
+                            <td><strong><?= number_format($chiffreAffaires, 0, ',', ' ') ?> Ar</strong></td>
+                        </tr>
+                    </tfoot>
                 </table></div>
             <?php endif; ?>
         </section>

@@ -129,3 +129,8 @@
 .graphique {
     padding-bottom: 22px;
 }
+
+tfoot td {
+    border-top: 2px solid var(--line);
+    font-weight: 600;
+}

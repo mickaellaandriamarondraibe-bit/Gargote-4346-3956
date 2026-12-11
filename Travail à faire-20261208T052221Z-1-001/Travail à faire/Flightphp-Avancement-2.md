@@ -147,15 +147,23 @@ un utilisateur qui ouvre la commande n° 3, créée par le gestionnaire, reçoit
 | Commandes en attente                         | [X ] | 11/12/2026 | ETU 1                                    |
 | Choix de la période                         | [ X] | 11/12/2026 | ETU 1                                    |
 | Graphique d'évolution adapté à la donnée | [X ] | 11/12/2026 | ETU 1                                    |
-| Totaux identiques à ceux des listes         | [ ]  | …         | …                                       |
+| Totaux identiques à ceux des listes         | [X]  | 11/12/2026 | ETU 1                                    |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** Diagramme en barres verticales, une barre par jour (chiffre d'affaires des commandes validées ou livrées). Les jours sont des périodes séparées et on compare des montants : les barres montrent bien la différence entre les jours, et un jour sans vente apparaît clairement à 0. Une courbe laisserait croire qu'il y a des ventes entre deux jours.
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
 ```sql
-…
+SELECT o.id_commande, o.date_commande, o.montant_total,
+       c.nom_complet AS client, s.code AS statut, s.libelle AS statut_libelle
+FROM "Order" o
+JOIN "Customer" c ON c.id_client = o.id_client
+JOIN "Statut" s ON s.id_statut = o.id_statut
+WHERE date(o.date_commande) >= ?
+ORDER BY o.date_commande DESC, o.id_commande DESC;
 ```
+
+Le nombre de commandes et le chiffre d'affaires sont calculés à partir de ces mêmes lignes : les totaux sont donc identiques à ceux de la liste.
 
 ---
 

@@ -23,21 +23,6 @@ class TableauDeBord
         return $requete->fetchAll();
     }
 
-    // Chiffre d'affaires depuis $debut : total des commandes validées ou livrées (ni brouillon, ni annulée).
-    public function chiffreAffairesDepuis(string $debut): float
-    {
-        $requete = $this->db->prepare(
-            'SELECT COALESCE(SUM(o.montant_total), 0)
-             FROM "Order" o
-             JOIN "Statut" s ON s.id_statut = o.id_statut
-             WHERE date(o.date_commande) >= ?
-               AND s.code IN (\'validated\', \'delivered\')'
-        );
-        $requete->execute([$debut]);
-
-        return (float) $requete->fetchColumn();
-    }
-
     // Commandes en attente : brouillons et validées, pas encore livrées (toutes dates).
     public function commandesEnAttente(): int
     {

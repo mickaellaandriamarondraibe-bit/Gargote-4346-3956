@@ -32,11 +32,20 @@ class TableauDeBordController
             $graphique[$jour] = (float) ($ventes[$jour] ?? 0);
         }
 
+        // Les cartes sont calculées sur les mêmes lignes que le tableau : les totaux sont forcément identiques.
+        $commandes = $tableau->commandesDepuis($debut);
+        $chiffreAffaires = 0;
+        foreach ($commandes as $c) {
+            if (in_array($c['statut'], ['validated', 'delivered'])) {
+                $chiffreAffaires += $c['montant_total'];
+            }
+        }
+
         Flight::render('tableau-de-bord/index', [
             'periodes' => self::PERIODES,
             'periode' => $periode,
-            'commandes' => $tableau->commandesDepuis($debut),
-            'chiffreAffaires' => $tableau->chiffreAffairesDepuis($debut),
+            'commandes' => $commandes,
+            'chiffreAffaires' => $chiffreAffaires,
             'enAttente' => $tableau->commandesEnAttente(),
             'graphique' => $graphique,
         ]);
