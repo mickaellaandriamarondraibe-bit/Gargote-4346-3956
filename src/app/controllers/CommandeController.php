@@ -80,6 +80,10 @@ class CommandeController
             $_SESSION['flash_commande'] = 'Ce changement de statut n’est pas possible.';
         } elseif ($nouveau === 'validated' && $commande->lignes((int) $id) === []) {
             $_SESSION['flash_commande'] = 'Impossible de valider une commande sans produit.';
+        } elseif ($nouveau === 'cancelled') {
+            $commande->changerStatut((int) $id, $nouveau);
+            $commande->noterAnnulation((int) $id, (int) $_SESSION['utilisateur']['id']);
+            $_SESSION['flash_commande'] = 'La commande a été annulée.';
         } else {
             $commande->changerStatut((int) $id, $nouveau);
             $_SESSION['flash_commande'] = 'Le statut de la commande a été modifié.';

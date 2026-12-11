@@ -84,6 +84,14 @@ class Commande
         )->execute([$code, $idCommande]);
     }
 
+    // Garde une trace de l'annulation (qui, quelle commande, quand) dans AuditLog.
+    public function noterAnnulation(int $idCommande, int $idUtilisateur): void
+    {
+        $this->db->prepare(
+            'INSERT INTO "AuditLog" (id_utilisateur, action, type_entite, id_entite, details, date_action) VALUES (?, ?, ?, ?, ?, ?)'
+        )->execute([$idUtilisateur, 'annulation_commande', 'Order', $idCommande, 'Commande numéro ' . $idCommande . ' annulée', date('Y-m-d H:i:s')]);
+    }
+
     public function creer(int $idClient, int $idUtilisateur, array $lignes): int
     {
         $this->db->beginTransaction();

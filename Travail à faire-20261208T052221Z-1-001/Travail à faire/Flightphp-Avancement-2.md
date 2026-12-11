@@ -76,7 +76,7 @@
 | Statuts (draft, validated, delivered, cancelled) et changements de statut | [ X] | 11/12/2026 | ETU 1                                    |
 | Liste et détail d'une commande avec le client et les lignes              | [ X] | 11/12/2026 | ETU 1                                    |
 | Un utilisateur ne modifie que ses propres commandes                       | [X ] | 11/12/2026 | ETU 1                                    |
-| Annulation d'une commande par le gestionnaire                             | [ ]  | …         | …                                       |
+| Annulation d'une commande par le gestionnaire                             | [ X] | 11/12/2026 | ETU 1                                   |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
