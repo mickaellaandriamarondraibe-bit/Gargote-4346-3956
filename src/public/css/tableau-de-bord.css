@@ -42,3 +42,90 @@
     background: #fffdf7;
     font: inherit;
 }
+
+/* Graphique en barres : une colonne par jour */
+.graphique-panel {
+    margin-bottom: 24px;
+    padding: 20px 24px 16px;
+}
+
+.graphique-entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.graphique-entete h2 {
+    margin: 0;
+}
+
+.graphique-entete p {
+    margin: 0;
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+.graphique {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+}
+
+.graphique-axe {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 200px;
+    text-align: right;
+    font-size: .72rem;
+    color: var(--muted);
+    line-height: 0;
+}
+
+.graphique-zone {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 200px;
+    /* 4 lignes de repère horizontales */
+    background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 25%);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--muted);
+}
+
+.barre-colonne {
+    position: relative;
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    min-width: 0;
+}
+
+.barre {
+    width: 70%;
+    max-width: 28px;
+    background: var(--brand);
+    border-radius: 3px 3px 0 0;
+    opacity: .85;
+}
+
+.barre-colonne:hover .barre {
+    opacity: 1;
+}
+
+.barre-jour {
+    position: absolute;
+    top: calc(100% + 6px);
+    font-size: .72rem;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.graphique {
+    padding-bottom: 22px;
+}

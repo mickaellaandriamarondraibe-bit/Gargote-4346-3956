@@ -23,12 +23,22 @@ class TableauDeBordController
 
         $tableau = new TableauDeBord(Flight::db());
 
+        // Graphique : un jour par barre, au moins 7 jours, 0 Ar pour les jours sans vente.
+        $nbJours = max(self::PERIODES[$periode][0], 6);
+        $ventes = $tableau->chiffreAffairesParJour(date('Y-m-d', strtotime("-$nbJours days")));
+        $graphique = [];
+        for ($i = $nbJours; $i >= 0; $i--) {
+            $jour = date('Y-m-d', strtotime("-$i days"));
+            $graphique[$jour] = (float) ($ventes[$jour] ?? 0);
+        }
+
         Flight::render('tableau-de-bord/index', [
             'periodes' => self::PERIODES,
             'periode' => $periode,
             'commandes' => $tableau->commandesDepuis($debut),
             'chiffreAffaires' => $tableau->chiffreAffairesDepuis($debut),
             'enAttente' => $tableau->commandesEnAttente(),
+            'graphique' => $graphique,
         ]);
     }
 }

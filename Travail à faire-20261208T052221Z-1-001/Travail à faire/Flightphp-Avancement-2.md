@@ -146,7 +146,7 @@ un utilisateur qui ouvre la commande n° 3, créée par le gestionnaire, reçoit
 | Chiffre d'affaires                           | [X ] | 11/12/2026 | ETU 1                                    |
 | Commandes en attente                         | [X ] | 11/12/2026 | ETU 1                                    |
 | Choix de la période                         | [ X] | 11/12/2026 | ETU 1                                    |
-| Graphique d'évolution adapté à la donnée | [ ]  | …         | …                                       |
+| Graphique d'évolution adapté à la donnée | [X ] | 11/12/2026 | ETU 1                                    |
 | Totaux identiques à ceux des listes         | [ ]  | …         | …                                       |
 
 **Type de graphique choisi et justification :** …

@@ -46,6 +46,38 @@
             </div>
         </div>
 
+        <section class="panel graphique-panel">
+            <?php
+            // Échelle arrondie (1, 2 ou 5 × 10^n) pour des repères lisibles.
+            $plusHaut = max(max($graphique), 1);
+            $pas = 10 ** floor(log10($plusHaut / 4));
+            foreach ([1, 2, 5, 10] as $m) {
+                if ($plusHaut / ($pas * $m) <= 4) { $pas *= $m; break; }
+            }
+            $max = $pas * 4;
+            $saut = count($graphique) > 10 ? 5 : 1; // une date sur 5 si la période est longue
+            ?>
+            <div class="graphique-entete">
+                <h2>Chiffre d'affaires par jour</h2>
+                <p><?= number_format(array_sum($graphique), 0, ',', ' ') ?> Ar sur <?= count($graphique) ?> jours</p>
+            </div>
+            <div class="graphique">
+                <div class="graphique-axe">
+                    <?php for ($r = 4; $r >= 0; $r--): ?>
+                        <span><?= number_format($pas * $r, 0, ',', ' ') ?></span>
+                    <?php endfor; ?>
+                </div>
+                <div class="graphique-zone">
+                    <?php $n = 0; foreach ($graphique as $jour => $montant): ?>
+                        <div class="barre-colonne" title="<?= date('d/m', strtotime($jour)) ?> : <?= number_format($montant, 0, ',', ' ') ?> Ar">
+                            <div class="barre" style="height: <?= round($montant / $max * 100, 1) ?>%"></div>
+                            <span class="barre-jour"><?= ($n++ % $saut === 0) || $jour === date('Y-m-d') ? date('d/m', strtotime($jour)) : '' ?></span>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </section>
+
         <section class="panel">
             <h2 class="titre-section">Commandes · <?= $periodes[$periode][1] ?></h2>
             <?php if ($commandes === []): ?>

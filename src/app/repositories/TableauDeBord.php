@@ -48,4 +48,20 @@ class TableauDeBord
              WHERE s.code IN (\'draft\', \'validated\')'
         )->fetchColumn();
     }
+
+    // Chiffre d'affaires de chaque jour depuis $debut : [AAAA-MM-JJ => total]
+    public function chiffreAffairesParJour(string $debut): array
+    {
+        $requete = $this->db->prepare(
+            'SELECT date(o.date_commande) AS jour, SUM(o.montant_total)
+             FROM "Order" o
+             JOIN "Statut" s ON s.id_statut = o.id_statut
+             WHERE date(o.date_commande) >= ?
+               AND s.code IN (\'validated\', \'delivered\')
+             GROUP BY jour'
+        );
+        $requete->execute([$debut]);
+
+        return $requete->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
 }
