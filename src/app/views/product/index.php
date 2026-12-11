@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-    <?php $sectionActive = 'produits'; require __DIR__ . '/../partials/header.php'; ?>
+    <?php $sectionActive = 'produits'; require __DIR__ . '/../partials/header.php'; require_once __DIR__ . '/../partials/vignette.php'; ?>
 
     <main class="page-shell">
         <div class="breadcrumbs" aria-label="Fil d’Ariane">
@@ -80,6 +80,7 @@
                             <?php foreach ($produits as $produit): ?>
                                 <tr>
                                     <td class="client-name">
+                                        <?= vignettePlat((string) $produit['categorie']) ?>
                                         <a class="client-detail-link"
                                            href="/produits/<?= (int) $produit['id_produit'] ?>">
                                             <?= htmlspecialchars(

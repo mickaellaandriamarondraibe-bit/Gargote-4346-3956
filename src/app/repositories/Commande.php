@@ -68,8 +68,10 @@ class Commande
     public function lignesDetail(int $idCommande): array
     {
         $requete = $this->db->prepare(
-            'SELECT p.nom, l.quantite, l.prix_unitaire
-             FROM "OrderLine" l JOIN "Product" p ON p.id_produit = l.id_produit
+            'SELECT p.nom, c.nom AS categorie, l.quantite, l.prix_unitaire
+             FROM "OrderLine" l
+             JOIN "Product" p ON p.id_produit = l.id_produit
+             JOIN "Category" c ON c.id_categorie = p.id_categorie
              WHERE l.id_commande = ? ORDER BY l.id_ligne_commande'
         );
         $requete->execute([$idCommande]);

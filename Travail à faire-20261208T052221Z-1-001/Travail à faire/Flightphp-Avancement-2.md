@@ -171,10 +171,10 @@ Le nombre de commandes et le chiffre d'affaires sont calculés à partir de ces 
 
 - [X] Modification du nom et de l'e-mail
 - [X] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [X] Aucun champ « rôle » accepté dans une requête de profil
+- [X] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** Connectée en utilisateur, j'ai envoyé le formulaire du profil (`POST /profil`) avec en plus les champs `role=administrateur` et `id_role=1`. Le nom et l'e-mail ont été modifiés, mais le rôle est resté « utilisateur » dans la table `User`, et l'accès au tableau de bord est toujours refusé (403). Le contrôleur ne lit que `nom_complet` et `email`, et la requête `UPDATE` ne modifie que ces deux colonnes.
 
 ---
 
@@ -194,10 +194,10 @@ Le nombre de commandes et le chiffre d'affaires sont calculés à partir de ces 
 
 ## Étape 9 : Design finalisé
 
-- [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
-- [ ] Affichage correct sur téléphone
+- [X] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages) : voir `docs/charte-graphique.md`
+- [X] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
+- [X] Contraste du texte vérifié avec un outil (valeur mesurée : texte principal 15,5:1 sur blanc, texte secondaire 6,8:1, texte blanc sur bouton rouge 6,0:1 — calcul WCAG, minimum demandé 4,5:1)
+- [X] Affichage correct sur téléphone (testé en 390 px : menu sur deux lignes, tableaux qui défilent horizontalement, formulaires en pleine largeur)
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
