@@ -114,3 +114,14 @@
     background: transparent;
     border: 1px solid var(--brand-dark);
 }
+
+/* Erreurs affichées à côté du champ */
+.commande-form select[aria-invalid="true"],
+.ligne-erreur select,
+.ligne-erreur input {
+    border-color: #98151d;
+}
+
+.ligne-commande .field-error {
+    grid-column: 1 / -1;
+}

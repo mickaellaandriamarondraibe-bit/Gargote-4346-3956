@@ -76,7 +76,7 @@
 | Statuts (draft, validated, delivered, cancelled) et changements de statut | [ X] | 11/12/2026 | ETU 1                                    |
 | Liste et détail d'une commande avec le client et les lignes              | [ X] | 11/12/2026 | ETU 1                                    |
 | Un utilisateur ne modifie que ses propres commandes                       | [X ] | 11/12/2026 | ETU 1                                    |
-| Annulation d'une commande par le gestionnaire                             | [ X] | 11/12/2026 | ETU 1                                   |
+| Annulation d'une commande par le gestionnaire                             | [ X] | 11/12/2026 | ETU 1                                    |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -114,9 +114,15 @@ un utilisateur qui ouvre la commande n° 3, créée par le gestionnaire, reçoit
 - [ ] Validation côté serveur au moins aussi stricte que côté client
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
-| Formulaire | Règles de validation | Message d'erreur affiché |
-| ---------- | --------------------- | ------------------------- |
-| …         | …                    | …                        |
+| Formulaire                                | Règles de validation          | Message d'erreur affiché   |
+| ----------------------------------------- | ------------------------------ | --------------------------- |
+| Nouvelle commande                         | Client obligatoire et existant | « Choisissez un client. » |
+| Nouvelle commande / Modifier une commande | Chaque ligne : produit existant et disponible, quantité entre 1 et 99 | « Choisissez un produit et une quantité entre 1 et 99. » |
+| Nouvelle commande / Modifier une commande | Au moins un produit            | « Ajoutez au moins un produit. » |
+| Nouvelle commande / Modifier une commande | Jeton CSRF valide              | « Le formulaire a expiré. Rechargez la page. » |
+|                                           |                                |                             |
+
+
 
 ---
 

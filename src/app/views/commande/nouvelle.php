@@ -29,13 +29,7 @@ $action = $infos ? '/commandes/' . $infos['id_commande'] . '/modifier' : '/comma
         <?php endif; ?>
 
         <?php if ($erreurs): ?>
-            <div class="form-errors" role="alert">
-                <ul>
-                    <?php foreach ($erreurs as $erreur): ?>
-                        <li><?= htmlspecialchars($erreur) ?></li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
+            <div class="form-errors" role="alert">Le formulaire contient des erreurs : corrigez les champs en rouge.</div>
         <?php endif; ?>
 
         <form class="panel client-form commande-form" action="<?= $action ?>" method="post">
@@ -49,7 +43,7 @@ $action = $infos ? '/commandes/' . $infos['id_commande'] . '/modifier' : '/comma
             <?php else: ?>
             <div class="form-field">
                 <label for="id_client">Client <span>*</span></label>
-                <select id="id_client" name="id_client" required>
+                <select id="id_client" name="id_client" required aria-invalid="<?= isset($erreurs['client']) ? 'true' : 'false' ?>">
                     <option value="">Choisir un client</option>
                     <?php foreach ($clients as $client): ?>
                         <option value="<?= $client['id_client'] ?>" <?= ($_POST['id_client'] ?? '') == $client['id_client'] ? 'selected' : '' ?>>
@@ -57,6 +51,9 @@ $action = $infos ? '/commandes/' . $infos['id_commande'] . '/modifier' : '/comma
                         </option>
                     <?php endforeach; ?>
                 </select>
+                <?php if (isset($erreurs['client'])): ?>
+                    <span class="field-error"><?= $erreurs['client'] ?></span>
+                <?php endif; ?>
             </div>
             <?php endif; ?>
 
@@ -66,8 +63,8 @@ $action = $infos ? '/commandes/' . $infos['id_commande'] . '/modifier' : '/comma
             </div>
 
             <div id="lignes">
-                <?php foreach ($lignes as [$idProduitSaisi, $quantiteSaisie]): ?>
-                    <div class="ligne-commande">
+                <?php foreach ($lignes as $i => [$idProduitSaisi, $quantiteSaisie]): ?>
+                    <div class="ligne-commande<?= isset($erreurs['ligne_' . $i]) ? ' ligne-erreur' : '' ?>">
                         <select name="produits[]" aria-label="Produit">
                             <option value="">Choisir un produit</option>
                             <?php foreach ($produits as $produit): ?>
@@ -79,9 +76,16 @@ $action = $infos ? '/commandes/' . $infos['id_commande'] . '/modifier' : '/comma
                         <input type="number" name="quantites[]" min="1" max="99" aria-label="Quantité"
                             value="<?= htmlspecialchars((string) $quantiteSaisie) ?>">
                         <button type="button" class="bouton-retirer" aria-label="Retirer cette ligne">×</button>
+                        <?php if (isset($erreurs['ligne_' . $i])): ?>
+                            <span class="field-error"><?= $erreurs['ligne_' . $i] ?></span>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
             </div>
+
+            <?php if (isset($erreurs['lignes'])): ?>
+                <span class="field-error"><?= $erreurs['lignes'] ?></span>
+            <?php endif; ?>
 
             <button type="button" id="ajouter-ligne" class="bouton-ajouter">+ Ajouter un produit</button>
 
@@ -100,6 +104,8 @@ $action = $infos ? '/commandes/' . $infos['id_commande'] . '/modifier' : '/comma
             const nouvelle = lignes.firstElementChild.cloneNode(true);
             nouvelle.querySelector('select').value = '';
             nouvelle.querySelector('input').value = 1;
+            nouvelle.classList.remove('ligne-erreur');
+            nouvelle.querySelector('.field-error')?.remove();
             lignes.appendChild(nouvelle);
         });
 
@@ -108,6 +114,13 @@ $action = $infos ? '/commandes/' . $infos['id_commande'] . '/modifier' : '/comma
             if (evenement.target.classList.contains('bouton-retirer') && lignes.children.length > 1) {
                 evenement.target.parentElement.remove();
             }
+        });
+
+        // Double envoi : le bouton est désactivé après le premier clic.
+        document.querySelector('.commande-form').addEventListener('submit', (evenement) => {
+            const bouton = evenement.target.querySelector('[type=submit]');
+            bouton.disabled = true;
+            bouton.textContent = 'Envoi en cours…';
         });
     </script>
 </body>

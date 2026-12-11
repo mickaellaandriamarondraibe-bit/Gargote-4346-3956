@@ -112,7 +112,7 @@ class CommandeController
 
         $idClient = (int) ($_POST['id_client'] ?? 0);
         if (!in_array($idClient, array_column($commande->clients(), 'id_client'))) {
-            $erreurs[] = 'Choisissez un client.';
+            $erreurs['client'] = 'Choisissez un client.';
         }
         $lignes = $this->lireLignes($commande, $erreurs);
 
@@ -166,6 +166,7 @@ class CommandeController
     }
 
     // Lignes envoyées par le formulaire, regroupées par produit : [id_produit => quantité]
+    // Les erreurs sont rangées par champ ('client', 'ligne_0', 'lignes'...) pour les afficher à côté.
     private function lireLignes(Commande $commande, array &$erreurs): array
     {
         $idsProduits = array_column($commande->produits(), 'id_produit');
@@ -181,14 +182,14 @@ class CommandeController
                 continue; // ligne laissée vide
             }
             if (!in_array($idProduit, $idsProduits) || $quantite < 1 || $quantite > 99) {
-                $erreurs[] = 'Ligne ' . ($i + 1) . ' : choisissez un produit et une quantité entre 1 et 99.';
+                $erreurs['ligne_' . $i] = 'Choisissez un produit et une quantité entre 1 et 99.';
                 continue;
             }
             $lignes[$idProduit] = ($lignes[$idProduit] ?? 0) + $quantite;
         }
 
         if ($lignes === [] && $erreurs === []) {
-            $erreurs[] = 'Ajoutez au moins un produit.';
+            $erreurs['lignes'] = 'Ajoutez au moins un produit.';
         }
 
         return $lignes;
