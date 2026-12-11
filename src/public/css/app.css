@@ -80,6 +80,8 @@ a:focus-visible,
 .header-inner nav {
     align-self: stretch;
     display: flex;
+    align-items: stretch;
+    gap: 18px;
 }
 
 .nav-link {
@@ -94,6 +96,18 @@ a:focus-visible,
 .nav-link.active {
     color: #fff9ed;
     border-bottom: 3px solid var(--accent);
+}
+
+.nav-logout-form {
+    display: flex;
+    margin: 0;
+}
+
+.nav-button {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
 }
 
 .header-context {
