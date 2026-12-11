@@ -188,23 +188,24 @@ Un visiteur ouvrant `/clients` est redirigé vers `/connexion`. Avec un compte `
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [X] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
 - [X] Messages de succès et d'erreur présents
 - [X] État « liste vide » présent
 - [X] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** L’identité visuelle s’inspire de la [référence graphique](../../src/public/images/gargote-foods.jpg) : rouge gourmand `#C7111E`, rouge profond `#AA0F17`, crème `#F5CC94` et jaune doré `#F5B52E`. Les titres utilisent une typographie sans sérif épaisse et condensée, en capitales ; le texte courant reste en sans sérif simple pour faciliter la lecture. Toutes les pages utilisent désormais le même en-tête, la même navigation adaptée au rôle, les mêmes panneaux, boutons, formulaires et pages d’erreur responsives.
+**Décisions de design prises (couleurs, polices, composants) :** L’identité visuelle s’inspire de la [référence graphique](../../src/public/images/gargote-foods.jpg) : rouge gourmand `#C7111E`, rouge profond `#AA0F17`, crème `#F5CC94` et jaune doré `#F5B52E`. Les titres utilisent une typographie sans sérif épaisse et condensée, en capitales ; le texte courant reste en sans sérif simple pour faciliter la lecture. Toutes les pages utilisent désormais le même en-tête, la même navigation adaptée au rôle, les mêmes panneaux, boutons, formulaires et pages d’erreur responsives. Les maquettes des écrans principaux sont rangées dans [docs/maquettes](../../docs/maquettes/README.md).
 
 ---
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [X] Dépôt Git propre, avec un historique de commits lisible
+- [X] `README` expliquant comment installer et lancer le projet
+- [X] Base SQLite créée par script
+- [X] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : `b32a019`
+**
 
 ---
 
