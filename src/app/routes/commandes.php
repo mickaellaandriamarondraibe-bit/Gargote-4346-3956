@@ -1,4 +1,9 @@
 <?php
 
-// Commandes et lignes de commande (niveau 2, étape 2).
-// Les routes de cette partie s’écrivent uniquement dans ce fichier.
+require_once __DIR__ . '/../repositories/Commande.php';
+require_once __DIR__ . '/../controllers/CommandeController.php';
+
+$commandeController = new CommandeController();
+
+Flight::route('GET /commandes/nouvelle', [$commandeController, 'nouvelle']);
+Flight::route('POST /commandes/nouvelle', [$commandeController, 'creer']);

@@ -1,0 +1,76 @@
+/* Formulaire de commande (chargé après app.css). */
+
+.commande-form select,
+.commande-form input[type="number"] {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 13px;
+    color: var(--ink);
+    background: #fffdf7;
+    border: 1px solid #d9bf97;
+    border-radius: 9px;
+    font: inherit;
+}
+
+.commande-form select:focus,
+.commande-form input[type="number"]:focus {
+    border-color: var(--brand);
+    outline: 3px solid rgb(199 17 30 / 18%);
+}
+
+.lignes-entete,
+.ligne-commande {
+    display: grid;
+    grid-template-columns: 1fr 110px 48px;
+    gap: 12px;
+    align-items: center;
+}
+
+.lignes-entete {
+    margin-bottom: 7px;
+    font-size: .92rem;
+    font-weight: 700;
+}
+
+.ligne-commande {
+    margin-bottom: 12px;
+}
+
+.bouton-retirer {
+    height: 48px;
+    color: var(--brand-dark);
+    background: transparent;
+    border: 1px solid #e5c99b;
+    border-radius: 9px;
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
+.bouton-retirer:hover {
+    background: #f6e3e4;
+}
+
+.bouton-ajouter {
+    margin: 4px 0 24px;
+    padding: 10px 14px;
+    color: var(--brand);
+    background: transparent;
+    border: 1px dashed var(--brand);
+    border-radius: 9px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.bouton-ajouter:hover {
+    background: #fff4d6;
+}
+
+/* Téléphone : colonne quantité plus étroite pour laisser la place au produit. */
+@media (max-width: 640px) {
+    .lignes-entete,
+    .ligne-commande {
+        grid-template-columns: 1fr 64px 44px;
+        gap: 8px;
+    }
+}
