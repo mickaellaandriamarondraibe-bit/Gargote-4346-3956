@@ -80,11 +80,11 @@
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
-…
+le total est la somme quantité × prix unitaire des lignes, recalculée en SQL à chaque modification. Le prix est copié dans la ligne pour qu'un changement de prix du produit ne modifie pas les anciennes commandes.
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
 
-…
+un utilisateur qui ouvre la commande n° 3, créée par le gestionnaire, reçoit une erreur 403 « Cette commande ne vous appartient pas.
 
 ---
 
