@@ -188,7 +188,7 @@ Un visiteur ouvrant `/clients` est redirigé vers `/connexion`. Avec un compte `
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [X] Croquis ou maquettes des écrans principaux ajoutés au dépôt
 - [X] Messages de succès et d'erreur présents
 - [X] État « liste vide » présent
 - [X] Indicateur de chargement ou retour après une action
