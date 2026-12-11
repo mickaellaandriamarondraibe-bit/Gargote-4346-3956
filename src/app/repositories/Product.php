@@ -1,0 +1,196 @@
+<?php
+
+final class Product
+{
+    public function __construct(private PDO $db)
+    {
+    }
+
+    /**
+     * Liste les produits avec le nom de leur catégorie.
+     *
+     * @return array<int, array>
+     */
+    public function lister(int $limite, int $decalage): array
+    {
+        $requete = $this->db->prepare(
+            'SELECT
+                p.id_produit,
+                p.nom,
+                p.description,
+                p.prix,
+                p.stock,
+                p.disponible,
+                p.id_categorie,
+                c.nom AS categorie
+             FROM "Product" p
+             INNER JOIN "Category" c
+                ON c.id_categorie = p.id_categorie
+             WHERE p.supprime_le IS NULL
+               AND c.supprime_le IS NULL
+             ORDER BY p.nom COLLATE NOCASE ASC, p.id_produit ASC
+             LIMIT :limite OFFSET :decalage'
+        );
+
+        $requete->bindValue(':limite', $limite, PDO::PARAM_INT);
+        $requete->bindValue(':decalage', $decalage, PDO::PARAM_INT);
+        $requete->execute();
+
+        return $requete->fetchAll();
+    }
+
+    /**
+     * Compte les produits actifs.
+     */
+    public function compter(): int
+    {
+        $requete = $this->db->query(
+            'SELECT COUNT(*)
+             FROM "Product" p
+             INNER JOIN "Category" c
+                ON c.id_categorie = p.id_categorie
+             WHERE p.supprime_le IS NULL
+               AND c.supprime_le IS NULL'
+        );
+
+        return (int) $requete->fetchColumn();
+    }
+
+    /**
+     * Recherche un produit par son identifiant.
+     */
+    public function trouverParId(int $id): ?array
+    {
+        $requete = $this->db->prepare(
+            'SELECT
+                p.id_produit,
+                p.id_categorie,
+                p.nom,
+                p.description,
+                p.prix,
+                p.stock,
+                p.disponible,
+                c.nom AS categorie
+             FROM "Product" p
+             INNER JOIN "Category" c
+                ON c.id_categorie = p.id_categorie
+             WHERE p.id_produit = :id
+               AND p.supprime_le IS NULL
+               AND c.supprime_le IS NULL'
+        );
+
+        $requete->bindValue(':id', $id, PDO::PARAM_INT);
+        $requete->execute();
+
+        $produit = $requete->fetch();
+
+        return $produit === false ? null : $produit;
+    }
+
+    /**
+     * Crée un produit.
+     *
+     * @param array $donnees
+     */
+    public function creer(array $donnees): int
+    {
+        $requete = $this->db->prepare(
+            'INSERT INTO "Product" (
+                id_categorie,
+                nom,
+                description,
+                prix,
+                stock,
+                disponible
+             ) VALUES (
+                :id_categorie,
+                :nom,
+                :description,
+                :prix,
+                :stock,
+                :disponible
+             )'
+        );
+
+        $requete->execute([
+            'id_categorie' => $donnees['id_categorie'],
+            'nom' => $donnees['nom'],
+            'description' => $donnees['description'] === ''
+                ? null
+                : $donnees['description'],
+            'prix' => $donnees['prix'],
+            'stock' => $donnees['stock'],
+            'disponible' => $donnees['disponible'],
+        ]);
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    /**
+     * Modifie un produit existant.
+     */
+    public function modifier(int $id, array $donnees): bool
+    {
+        $requete = $this->db->prepare(
+            'UPDATE "Product"
+             SET
+                id_categorie = :id_categorie,
+                nom = :nom,
+                description = :description,
+                prix = :prix,
+                stock = :stock,
+                disponible = :disponible
+             WHERE id_produit = :id
+               AND supprime_le IS NULL'
+        );
+
+        $requete->execute([
+            'id_categorie' => $donnees['id_categorie'],
+            'nom' => $donnees['nom'],
+            'description' => $donnees['description'] === ''
+                ? null
+                : $donnees['description'],
+            'prix' => $donnees['prix'],
+            'stock' => $donnees['stock'],
+            'disponible' => $donnees['disponible'],
+            'id' => $id,
+        ]);
+
+        return $requete->rowCount() > 0
+            || $this->trouverParId($id) !== null;
+    }
+
+    /**
+     * Vérifie si un produit du même nom existe dans la catégorie.
+     *
+     * @return bool
+     */
+    public function existeDeja(
+        int $idCategorie,
+        string $nom,
+        ?int $idIgnore = null
+    ): bool {
+        $sql = '
+            SELECT COUNT(*)
+            FROM "Product"
+            WHERE id_categorie = :id_categorie
+              AND nom = :nom
+              AND supprime_le IS NULL
+        ';
+
+        $parametres = [
+            'id_categorie' => $idCategorie,
+            'nom' => $nom,
+        ];
+
+        if ($idIgnore !== null) {
+            $sql .= ' AND id_produit != :id_ignore';
+            $parametres['id_ignore'] = $idIgnore;
+        }
+
+        $requete = $this->db->prepare($sql);
+        $requete->execute($parametres);
+
+        return (int) $requete->fetchColumn() > 0;
+    }
+}

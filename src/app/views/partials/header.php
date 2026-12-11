@@ -1,7 +1,7 @@
 <?php
 $utilisateurCourant = $_SESSION['utilisateur'] ?? null;
 $sectionActive = $sectionActive ?? '';
-$classeActive = static fn (string $section): string => $sectionActive === $section ? ' active' : '';
+$classeActive = static fn(string $section): string => $sectionActive === $section ? ' active' : '';
 ?>
 <header class="site-header">
     <div class="header-inner">
@@ -13,6 +13,9 @@ $classeActive = static fn (string $section): string => $sectionActive === $secti
             <a class="nav-link<?= $classeActive('accueil') ?>" href="/">Accueil</a>
             <?php if ($utilisateurCourant): ?>
                 <a class="nav-link<?= $classeActive('clients') ?>" href="/clients">Clients</a>
+                <a class="nav-link<?= $classeActive('produits') ?>" href="/produits">
+                    Produits
+                </a>
                 <form class="nav-logout-form" method="post" action="/deconnexion">
                     <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
                     <button class="nav-link nav-button" type="submit">Déconnexion</button>

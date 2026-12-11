@@ -1,0 +1,433 @@
+<?php
+
+class ProductController
+{
+    private const PRODUITS_PAR_PAGE = 10;
+
+    /**
+     * Liste des produits.
+     */
+    public function index(): void
+    {
+        if (!$this->autoriserConsultation()) {
+            return;
+        }
+
+        $produitModel = $this->creerModele();
+
+        $nombreProduits = $produitModel->compter();
+        $nombrePages = max(
+            1,
+            (int) ceil($nombreProduits / self::PRODUITS_PAR_PAGE)
+        );
+
+        $pageDemandee = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
+
+        if ($pageDemandee === false || $pageDemandee === null) {
+            $pageDemandee = 1;
+        }
+
+        $page = max(1, min($pageDemandee ?: 1, $nombrePages));
+
+        $decalage = ($page - 1) * self::PRODUITS_PAR_PAGE;
+
+        Flight::render('product/index', [
+            'produits' => $produitModel->lister(
+                self::PRODUITS_PAR_PAGE,
+                $decalage
+            ),
+            'page' => $page,
+            'nombrePages' => $nombrePages,
+            'nombreProduits' => $nombreProduits,
+            'premierResultat' => $nombreProduits === 0
+                ? 0
+                : $decalage + 1,
+            'dernierResultat' => min(
+                $decalage + self::PRODUITS_PAR_PAGE,
+                $nombreProduits
+            ),
+            'flash' => $this->lireFlash(),
+            'peutModifier' => $this->peutModifier(),
+        ]);
+    }
+
+    /**
+     * Affiche le détail d'un produit.
+     */
+    public function show(string $id): void
+    {
+        if (!$this->autoriserConsultation()) {
+            return;
+        }
+
+        $idProduit = $this->idValide($id);
+
+        if ($idProduit === null) {
+            $this->afficherIntrouvable();
+            return;
+        }
+
+        $produit = $this->creerModele()->trouverParId($idProduit);
+
+        if ($produit === null) {
+            $this->afficherIntrouvable();
+            return;
+        }
+
+        Flight::render('product/show', [
+            'produit' => $produit,
+            'flash' => $this->lireFlash(),
+            'peutModifier' => $this->peutModifier(),
+        ]);
+    }
+
+    /**
+     * Affiche le formulaire de création.
+     */
+    public function nouveau(): void
+    {
+        if (!$this->autoriserModification()) {
+            return;
+        }
+
+        $this->afficherFormulaire('creation', [
+            'nom' => '',
+            'description' => '',
+            'prix' => '',
+            'stock' => '',
+            'id_categorie' => '',
+            'disponible' => 1,
+        ]);
+    }
+
+    /**
+     * Enregistre un nouveau produit.
+     */
+    public function creer(): void
+    {
+        if (!$this->autoriserModification()) {
+            return;
+        }
+
+        if (!$this->verifierJetonCsrf()) {
+            return;
+        }
+
+        $donnees = $this->donneesSoumises();
+
+        $produitModel = $this->creerModele();
+        $erreurs = $this->valider($donnees);
+
+        if ($erreurs === []) {
+            if (!$this->creerCategories()->existe(
+                $donnees['id_categorie']
+            )) {
+                $erreurs['id_categorie'] = 'Sélectionnez une catégorie valide.';
+            }
+        }
+
+        if (
+            $erreurs === []
+            && $produitModel->existeDeja(
+                $donnees['id_categorie'],
+                $donnees['nom']
+            )
+        ) {
+            $erreurs['nom'] = 'Ce produit existe déjà dans cette catégorie.';
+        }
+
+        if ($erreurs !== []) {
+            Flight::response()->status(422);
+            $this->afficherFormulaire('creation', $donnees, $erreurs);
+            return;
+        }
+
+        $idProduit = $produitModel->creer($donnees);
+
+        $this->definirFlash('Le produit a été créé.');
+
+        Flight::redirect('/produits/' . $idProduit);
+    }
+
+    /**
+     * Affiche le formulaire de modification.
+     */
+    public function modifierFormulaire(string $id): void
+    {
+        if (!$this->autoriserModification()) {
+            return;
+        }
+
+        $idProduit = $this->idValide($id);
+
+        $produit = $idProduit === null
+            ? null
+            : $this->creerModele()->trouverParId($idProduit);
+
+        if ($produit === null) {
+            $this->afficherIntrouvable();
+            return;
+        }
+
+        $this->afficherFormulaire(
+            'modification',
+            $produit,
+            [],
+            $idProduit
+        );
+    }
+
+    /**
+     * Enregistre les modifications.
+     */
+    public function modifier(string $id): void
+    {
+        if (!$this->autoriserModification()) {
+            return;
+        }
+
+        if (!$this->verifierJetonCsrf()) {
+            return;
+        }
+
+        $idProduit = $this->idValide($id);
+
+        $produitModel = $this->creerModele();
+
+        $produit = $idProduit === null
+            ? null
+            : $produitModel->trouverParId($idProduit);
+
+        if ($produit === null) {
+            $this->afficherIntrouvable();
+            return;
+        }
+
+        $donnees = $this->donneesSoumises();
+
+        $erreurs = $this->valider($donnees);
+
+        if ($erreurs === []) {
+            if (!$this->creerCategories()->existe(
+                $donnees['id_categorie']
+            )) {
+                $erreurs['id_categorie'] = 'Sélectionnez une catégorie valide.';
+            }
+        }
+
+        if (
+            $erreurs === []
+            && $produitModel->existeDeja(
+                $donnees['id_categorie'],
+                $donnees['nom'],
+                $idProduit
+            )
+        ) {
+            $erreurs['nom'] = 'Ce produit existe déjà dans cette catégorie.';
+        }
+
+        if ($erreurs !== []) {
+            Flight::response()->status(422);
+
+            $this->afficherFormulaire(
+                'modification',
+                $donnees,
+                $erreurs,
+                $idProduit
+            );
+
+            return;
+        }
+
+        if (!$produitModel->modifier($idProduit, $donnees)) {
+            $this->afficherIntrouvable();
+            return;
+        }
+
+        $this->definirFlash('Les modifications du produit ont été enregistrées.');
+
+        Flight::redirect('/produits/' . $idProduit);
+    }
+
+    /**
+     * Affiche un formulaire.
+     */
+    private function afficherFormulaire(
+        string $mode,
+        array $produit,
+        array $erreurs = [],
+        ?int $idProduit = null
+    ): void {
+        Flight::render('product/form', [
+            'mode' => $mode,
+            'produit' => $produit,
+            'erreurs' => $erreurs,
+            'idProduit' => $idProduit,
+            'categories' => $this->creerCategories()->lister(),
+            'jetonCsrf' => $this->jetonCsrf(),
+        ]);
+    }
+
+    /**
+     * Récupère les données envoyées par le formulaire.
+     */
+    private function donneesSoumises(): array
+    {
+        $prix = trim((string) ($_POST['prix'] ?? ''));
+        $stock = trim((string) ($_POST['stock'] ?? ''));
+        $idCategorie = trim((string) ($_POST['id_categorie'] ?? ''));
+
+        return [
+            'nom' => trim((string) ($_POST['nom'] ?? '')),
+            'description' => trim((string) ($_POST['description'] ?? '')),
+            'prix' => $prix,
+            'stock' => $stock,
+            'id_categorie' => $idCategorie,
+            'disponible' => (string) ($_POST['disponible'] ?? '1') === '1' ? 1 : 0,        ];
+    }
+
+    /**
+     * Validation des données.
+     */
+    private function valider(array $donnees): array
+    {
+        $erreurs = [];
+
+        if ($donnees['nom'] === '') {
+            $erreurs['nom'] = 'Le nom du produit est obligatoire.';
+        } elseif (strlen($donnees['nom']) > 150) {
+            $erreurs['nom'] = 'Le nom ne doit pas dépasser 150 caractères.';
+        }
+
+        if (strlen($donnees['description']) > 1000) {
+            $erreurs['description'] = 'La description ne doit pas dépasser 1000 caractères.';
+        }
+
+        if (
+            $donnees['prix'] === ''
+            || filter_var($donnees['prix'], FILTER_VALIDATE_INT) === false
+            || (int) $donnees['prix'] < 0
+        ) {
+            $erreurs['prix'] = 'Le prix doit être un entier positif ou nul.';
+        }
+
+        if (
+            $donnees['stock'] === ''
+            || filter_var($donnees['stock'], FILTER_VALIDATE_INT) === false
+            || (int) $donnees['stock'] < 0
+        ) {
+            $erreurs['stock'] = 'Le stock doit être un entier positif ou nul.';
+        }
+
+        if (
+            $donnees['id_categorie'] === ''
+            || filter_var(
+                $donnees['id_categorie'],
+                FILTER_VALIDATE_INT
+            ) === false
+            || (int) $donnees['id_categorie'] < 1
+        ) {
+            $erreurs['id_categorie'] = 'Sélectionnez une catégorie.';
+        }
+
+        return $erreurs;
+    }
+
+    /**
+     * Vérification du jeton CSRF.
+     */
+    private function verifierJetonCsrf(): bool
+    {
+        if (!Csrf::verifier($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(403);
+            Flight::render('erreurs/403');
+            return false;
+        }
+
+        return true;
+    }
+
+    private function jetonCsrf(): string
+    {
+        return Csrf::token();
+    }
+
+    /**
+     * Messages temporaires.
+     */
+    private function definirFlash(string $message): void
+    {
+        $_SESSION['flash_produit'] = $message;
+    }
+
+    private function lireFlash(): ?string
+    {
+        $message = $_SESSION['flash_produit'] ?? null;
+
+        unset($_SESSION['flash_produit']);
+
+        return is_string($message) ? $message : null;
+    }
+
+    private function creerModele(): Product
+    {
+        return new Product(Flight::db());
+    }
+
+    private function creerCategories(): Category
+    {
+        return new Category(Flight::db());
+    }
+
+    /**
+     * Vérifie l'identifiant transmis par l'URL.
+     */
+    private function idValide(string $id): ?int
+    {
+        if ($id === '' || !ctype_digit($id) || (int) $id < 1) {
+            return null;
+        }
+
+        return (int) $id;
+    }
+
+    private function afficherIntrouvable(): void
+    {
+        Flight::response()->status(404);
+        Flight::render('erreurs/404');
+    }
+
+    /**
+     * Consultation : tous les utilisateurs connectés.
+     */
+    private function autoriserConsultation(): bool
+    {
+        return Autorisation::roles([
+            'utilisateur',
+            'gestionnaire',
+            'administrateur'
+        ]);
+    }
+
+    /**
+     * Modification : gestionnaire et administrateur seulement.
+     */
+    private function autoriserModification(): bool
+    {
+        return Autorisation::roles([
+            'gestionnaire',
+            'administrateur'
+        ]);
+    }
+
+    private function peutModifier(): bool
+    {
+        $role = $_SESSION['utilisateur']['role'] ?? null;
+
+        return in_array(
+            $role,
+            ['gestionnaire', 'administrateur'],
+            true
+        );
+    }
+}
