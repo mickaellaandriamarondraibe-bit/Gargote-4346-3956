@@ -5,7 +5,7 @@ require_once __DIR__ . '/config/services.php';
 require_once __DIR__ . '/security/Csrf.php';
 require_once __DIR__ . '/middlewares/Autorisation.php';
 require_once __DIR__ . '/repositories/User.php';
-require_once __DIR__ . '/models/Client.php';
+require_once __DIR__ . '/repositories/Client.php';
 require_once __DIR__ . '/controllers/HomeController.php';
 require_once __DIR__ . '/controllers/Authentification.php';
 require_once __DIR__ . '/controllers/ClientController.php';

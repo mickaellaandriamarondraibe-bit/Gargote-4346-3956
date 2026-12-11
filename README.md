@@ -69,7 +69,7 @@ php -l app/routes.php
 ## Organisation principale
 
 - `src/app/controllers/` : traitement des requêtes ;
-- `src/app/models/` et `src/app/repositories/` : accès aux données ;
+- `src/app/repositories/` : accès aux données et requêtes PDO ;
 - `src/app/views/` : pages HTML et composants partagés ;
 - `src/database/` : schéma, données de démonstration et initialisation ;
 - `src/public/` : point d’entrée, CSS, JavaScript et images.

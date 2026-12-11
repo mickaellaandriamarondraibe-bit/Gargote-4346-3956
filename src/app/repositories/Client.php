@@ -1,6 +1,6 @@
 <?php
 
-class Client
+final class Client
 {
     public function __construct(private PDO $db)
     {
