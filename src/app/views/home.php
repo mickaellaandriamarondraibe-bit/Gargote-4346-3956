@@ -8,39 +8,7 @@
     <script src="/js/food-carousel.js" defer></script>
 </head>
 <body>
-    <header class="site-header">
-        <div class="header-inner">
-            <a class="brand" href="/" aria-label="Gargote, accueil">
-                <span class="brand-mark" aria-hidden="true">G</span>
-                <span>Gargote Snack</span>
-            </a>
-            <nav class="header-nav" aria-label="Navigation principale">
-                <a class="nav-link" href="/clients">Clients</a>
-                <?php if ($utilisateur): ?>
-                    <a class="nav-link" href="/espace">Mon espace</a>
-                    <?php if (in_array($utilisateur['role'], ['gestionnaire', 'administrateur'], true)): ?>
-                        <a class="nav-link" href="/gestion">Gestion</a>
-                    <?php endif; ?>
-                    <?php if ($utilisateur['role'] === 'administrateur'): ?>
-                        <a class="nav-link" href="/administration">Administration</a>
-                    <?php endif; ?>
-                    <form class="nav-logout-form" method="post" action="/deconnexion">
-                        <button class="nav-link nav-button" type="submit">Déconnexion</button>
-                    </form>
-                <?php else: ?>
-                    <a class="nav-link" href="/connexion">Connexion</a>
-                    <a class="nav-link" href="/inscription">Inscription</a>
-                <?php endif; ?>
-            </nav>
-            <span class="header-context">
-                <?php if ($utilisateur): ?>
-                    <?= htmlspecialchars($utilisateur['nom'], ENT_QUOTES, 'UTF-8') ?>
-                <?php else: ?>
-                    Cuisine de rue · Depuis 2026
-                <?php endif; ?>
-            </span>
-        </div>
-    </header>
+    <?php $sectionActive = 'accueil'; require __DIR__ . '/partials/header.php'; ?>
 
     <main class="page-shell">
         <section class="home-hero" aria-labelledby="home-title">

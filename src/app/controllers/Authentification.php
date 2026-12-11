@@ -6,16 +6,25 @@ class Authentification
 
     public function afficherInscription(): void
     {
+        if ($this->redirigerSiConnecte()) {
+            return;
+        }
+
         Flight::render('auth/inscription', [
             'nom' => '',
             'email' => '',
             'erreurs' => [],
-            'succes' => Flight::request()->query->succes === '1'
+            'succes' => Flight::request()->query->succes === '1',
+            'jetonCsrf' => Csrf::token(),
         ]);
     }
 
     public function inscrire(): void
     {
+        if ($this->redirigerSiConnecte() || !$this->verifierJetonCsrf()) {
+            return;
+        }
+
         $donnees = Flight::request()->data;
 
         $nom = trim((string) $donnees->nom_complet);
@@ -47,7 +56,10 @@ class Authentification
                 'nom',
                 'email',
                 'erreurs'
-            ) + ['succes' => false]);
+            ) + [
+                'succes' => false,
+                'jetonCsrf' => Csrf::token(),
+            ]);
             return;
         }
 
@@ -62,11 +74,23 @@ class Authentification
 
     public function afficherConnexion(): void
     {
-        Flight::render('auth/connexion', ['email' => '', 'erreur' => '']);
+        if ($this->redirigerSiConnecte()) {
+            return;
+        }
+
+        Flight::render('auth/connexion', [
+            'email' => '',
+            'erreur' => '',
+            'jetonCsrf' => Csrf::token(),
+        ]);
     }
 
     public function connecter(): void
     {
+        if ($this->redirigerSiConnecte() || !$this->verifierJetonCsrf()) {
+            return;
+        }
+
         $email = strtolower(trim((string) Flight::request()->data->email));
         $motDePasse = (string) Flight::request()->data->mot_de_passe;
         $utilisateur = $this->utilisateurs->trouverParEmail($email);
@@ -75,7 +99,8 @@ class Authentification
             !password_verify($motDePasse, $utilisateur['mot_de_passe_hache'])) {
             Flight::render('auth/connexion', [
                 'email' => $email,
-                'erreur' => 'E-mail ou mot de passe incorrect.'
+                'erreur' => 'E-mail ou mot de passe incorrect.',
+                'jetonCsrf' => Csrf::token(),
             ]);
             return;
         }
@@ -95,5 +120,28 @@ class Authentification
         $_SESSION = [];
         session_destroy();
         Flight::redirect('/connexion');
+    }
+
+    private function redirigerSiConnecte(): bool
+    {
+        if (isset($_SESSION['utilisateur'])) {
+            Flight::redirect('/');
+            return true;
+        }
+
+        return false;
+    }
+
+    private function verifierJetonCsrf(): bool
+    {
+        if (Csrf::verifier($_POST['_csrf'] ?? null)) {
+            return true;
+        }
+
+        Flight::response()->status(403);
+        Flight::render('erreurs/403', [
+            'message' => 'Le formulaire a expiré ou n’est plus valide.'
+        ]);
+        return false;
     }
 }

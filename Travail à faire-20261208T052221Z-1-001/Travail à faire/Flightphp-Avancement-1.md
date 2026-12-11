@@ -25,12 +25,12 @@
 | - | ----------------------------------------------------- | -------- | ---------------- |
 | 1 | Organisation du binôme                               | Terminé | 08/12/26 à 9:03 |
 | 2 | Environnement installé                               | Terminé | 08/12/26 à 9:50 |
-| 3 | Premier « Hello » avec Flight                       | En cours | …               |
-| 4 | Cahier des charges lu et note de recherche commencée | À faire | …               |
+| 3 | Premier « Hello » avec Flight                       | Terminé | 08/12/26        |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 08/12/26        |
 | 5 | Modèle de données et base SQLite                    | Terminé | 08/12/26        |
-| 6 | Première entité de bout en bout (clients)           | À faire | …               |
+| 6 | Première entité de bout en bout (clients)           | Terminé | 08/12/26        |
 | 7 | Authentification et rôles                            | Terminé | 09/12/26        |
-| 8 | Maquettes et retours visuels                          | À faire | …               |
+| 8 | Maquettes et retours visuels                          | Terminé | 11/12/26        |
 | 9 | Jalon de fin de séance                               | À faire | …               |
 
 ---
@@ -42,22 +42,21 @@
 - [X] `.gitignore` en place (au minimum `vendor/`)
 - [X] Règles de travail écrites (branches, messages de commit)
 
-**Répartition du travail pour cette étape :** …
+**Répartition du travail pour cette étape :**
 
 - 1.a ) Mickaella- Florencia
 - 1.b) Mickaella
 - 1.c) Florencia
 - 1.d) Mickaella- Florencia
 
-**Difficultés rencontrées :** …
-Pas de difficulté
+**Difficultés rencontrées :** Pas de difficulté particulière.
 
 ---
 
 ## Étape 2 : Environnement
 
-- [X] PHP installé (version : …)
-- [X] Composer installé (version : …)
+- [X] PHP installé (version : 8.3.6)
+- [X] Composer installé (version : 2.7.1)
 - [X] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [X] Environnement identique ou comparable chez les deux membres
 
@@ -70,7 +69,7 @@ Pas de difficulté
 - [X] FlightPHP installé
 - [X] Une première route répond dans le navigateur
 - [X] Choix de départ : ~~minimal~~ / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [X] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
@@ -115,7 +114,7 @@ La vue construit le HTML et FlightPHP renvoie cette réponse au navigateur.
 | Piste                                                               | Réponse en 3 à 5 lignes                                                                                                                                                                                                                                                                                                     | Source consultée                                                         |
 | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Comment stocker un mot de passe en sécurité ?                     | Un mot de passe ne doit jamais être enregistré en clair en base de données. Il doit être haché avec un algorithme sécurisé comme `bcrypt` ou `argon2`. Le secret servant aux jetons doit aussi être placé dans une variable d'environnement, hors du dépôt Git.                                                | *Les besoins fondamentaux d'une application* (ITUniversity, V2, p. 1)   |
-| Session ou jeton : quelle différence ?                             | La session garde l'état côté serveur tandis que le jeton (JWT) est transmis signé côté client *(détails d'architecture à compléter par une source externe)*. Dans les deux cas, il faut fixer une date d'expiration, limiter les tentatives de connexion et protéger le secret dans une variable d'environnement. | *Les besoins fondamentaux d'une application* (ITUniversity, V2, p. 1)   |
+| Session ou jeton : quelle différence ?                             | La session conserve l’état côté serveur et le navigateur ne transporte qu’un identifiant de session. Un jeton contient des informations signées et voyage avec chaque requête. Pour cette application serveur, une session PHP est plus simple à révoquer et évite d’exposer les données d’un jeton au navigateur. | *Les besoins fondamentaux d'une application* (ITUniversity, V2, p. 1)   |
 | Authentification et autorisation : quelle différence ?             | L'authentification permet de vérifier l'identité de la personne connectée. L'autorisation définit ensuite les pages, routes et actions permises selon son rôle et la propriété des données, car être connecté ne donne pas tous les droits.                                                                         | *Les besoins fondamentaux d'une application* (ITUniversity, V2, p. 1-2) |
 | Où vérifier les droits ?                                          | Les droits doivent toujours être vérifiés côté serveur (pages, routes d'API et propriété des données). Masquer un bouton côté interface ou faire confiance à un rôle envoyé par le client ne protège aucune action.                                                                                             | *Les besoins fondamentaux d'une application* (ITUniversity, V2, p. 2)   |
 | Que désigne une route ?                                            | Une route associe une adresse URL unique et partageable à un écran précis. Elle permet à l'utilisateur de se repérer (menu, fil d'Ariane), d'utiliser le bouton retour et de garder un état cohérent au rafraîchissement.                                                                                             | *Les besoins fondamentaux d'une application*  p. 2)                     |
@@ -129,7 +128,7 @@ La vue construit le HTML et FlightPHP renvoie cette réponse au navigateur.
 | Suppression logique ou définitive ?                                | Il est préférable d'utiliser la suppression logique (corbeille et journal d'action) afin de permettre une restauration en cas d'erreur. La suppression définitive doit rester encadrée par un contrôle des droits et une confirmation explicite.                                                                         | *Les besoins fondamentaux d'une application*  p. 3)                     |
 | Que devient une donnée liée ?                                     | Il faut définir une règle métier claire avant suppression : bloquer l'action, propager en cascade ou mettre la référence à `NULL`. Une cascade mal maîtrisée risque d'effacer des milliers de lignes ou de créer des données orphelines.                                                                          | *Les besoins fondamentaux d'une application*  p. 3)                     |
 | Quels indicateurs pour ce métier ?                                 | Il faut afficher trois indicateurs clés maximum adaptés au métier, avec leur période, leur source et des totaux cohérents avec les listes. Les calculs lourds doivent s'appuyer sur des index, un cache ou un traitement planifié.                                                                                      | *Les besoins fondamentaux d'une application*  p. 4)                     |
-| Quel graphique pour quelle donnée ?                                | Le graphique doit être adapté à la nature des données représentées et accompagné d'une date et d'une source précises *(le choix exact du type de graphique selon le métier est à compléter par une source externe)*.                                                                                             | *Les besoins fondamentaux d'une application*  p. 4)                     |
+| Quel graphique pour quelle donnée ?                                | Une courbe convient à l’évolution du chiffre d’affaires dans le temps, tandis que des barres permettent de comparer les ventes par produit ou catégorie. Le graphique doit indiquer sa période, son unité et sa source, sans remplacer les valeurs essentielles affichées en texte. | *Les besoins fondamentaux d'une application*  p. 4)                     |
 | Quelles modifications demandent une vérification supplémentaire ? | Changer le mot de passe exige de saisir l'ancien mot de passe, et modifier l'e-mail demande une confirmation. De plus, le champ « rôle » ne doit jamais être accepté dans une requête de mise à jour du profil.                                                                                                        | *Les besoins fondamentaux d'une application*  p. 4)                     |
 | Quels états prévoir pour chaque écran ?                          | Chaque écran doit gérer quatre états : chargement, succès, erreur et vide. Les notifications doivent rester visibles assez longtemps et associer un texte ou une icône à la couleur.                                                                                                                                    | *Les besoins fondamentaux d'une application*  p. 4)                     |
 | Comment présenter une erreur sans détail technique ?              | Il ne faut jamais afficher une trace d'erreur brute à l'utilisateur, mais un message clair et compréhensible. Pour la sécurité (ex. mot de passe oublié), le message doit rester neutre sans révéler si l'e-mail existe.                                                                                               | *Les besoins fondamentaux d'une application*  p. 1 et 4)                |
@@ -167,7 +166,7 @@ Les mots de passe sont uniquement hachés et les rôles et statuts sont limités
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+Les routes délèguent le traitement à `ClientController`, tandis que `Client` centralise les requêtes PDO préparées. La pagination, la validation et le contrôle des identifiants sont réalisés côté serveur. Les erreurs fonctionnelles renvoient des pages 403, 404 ou un formulaire en statut 422 sans afficher de détail technique. La suppression est logique grâce à `supprime_le`, et les formulaires de modification sont protégés par un jeton CSRF.
 
 ---
 
@@ -183,18 +182,18 @@ Les mots de passe sont uniquement hachés et les rôles et statuts sont limités
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-Avec un compte `utilisateur`, l'adresse a été changée manuellement de `/espace` vers `/administration`. Le serveur a répondu avec le statut HTTP `403` et la page « Accès interdit ». Un visiteur ouvrant `/espace` est redirigé vers `/connexion`, tandis que le gestionnaire accède à `/gestion` et l'administrateur à `/administration`.
+Avec un compte `utilisateur`, l'adresse a été changée manuellement de `/espace` vers `/administration`. Le serveur a répondu avec le statut HTTP `403` et la page « Accès interdit ». Un visiteur ouvrant `/espace` ou `/clients` est redirigé vers `/connexion`. Le gestionnaire accède à `/gestion` et peut supprimer un client, tandis qu’un utilisateur standard peut seulement consulter, créer et modifier. Les formulaires et la déconnexion refusent également un jeton CSRF invalide.
 
 ---
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [x] Croquis ou maquettes des écrans principaux ajoutés au dépôt
 - [x] Messages de succès et d'erreur présents
 - [x] État « liste vide » présent
 - [x] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** L’identité visuelle s’inspire de [palette_typo.jpg](../../palette_typo.jpg) : rouge gourmand `#C7111E`, rouge profond `#AA0F17`, crème `#F5CC94` et jaune doré `#F5B52E`. Les titres utilisent une typographie sans sérif épaisse et condensée, en capitales ; le texte courant reste en sans sérif simple pour faciliter la lecture. Les pages d’accueil et de gestion reprennent ces couleurs pour l’en-tête, les boutons, les accents et les fonds, avec des cartes claires et des états de formulaire cohérents.
+**Décisions de design prises (couleurs, polices, composants) :** L’identité visuelle s’inspire de la [référence graphique](../../src/public/images/gargote-foods.jpg) : rouge gourmand `#C7111E`, rouge profond `#AA0F17`, crème `#F5CC94` et jaune doré `#F5B52E`. Les titres utilisent une typographie sans sérif épaisse et condensée, en capitales ; le texte courant reste en sans sérif simple pour faciliter la lecture. Toutes les pages utilisent désormais le même en-tête, la même navigation adaptée au rôle, les mêmes panneaux, boutons, formulaires et pages d’erreur responsives.
 
 ---
 
@@ -215,7 +214,10 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 | ---- | ------ | --------- | -------------- | -------- |
-| …   | …     | …        | …             | …       |
+| 08/12/26 | Non renseignée | Mise en place de FlightPHP, du modèle SQLite et des données de démonstration | Première entité métier | Aucun |
+| 08/12/26 | Non renseignée | CRUD clients, pagination, validation et suppression logique | Authentification et rôles | Aucun |
+| 09/12/26 | Non renseignée | Inscription, connexion, sessions et contrôle des rôles | Harmonisation visuelle | Aucun |
+| 11/12/26 | Non renseignée | Fusion du design, sécurisation CSRF, droits clients, documentation et tests | Étape 9 sur une branche dédiée | Aucun |
 
 ---
 
@@ -223,17 +225,17 @@ Une ligne par séance de travail.
 
 | Membre   | Principales contributions |
 | -------- | ------------------------- |
-| Membre 1 | …                        |
-| Membre 2 | …                        |
+| Membre 1 | Environnement, modèle de données, authentification, rôles et intégration de la branche principale |
+| Membre 2 | CRUD clients, pagination, validation, suppression logique et identité visuelle |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** Une base SQLite reproductible, une authentification avec mots de passe hachés, des droits vérifiés côté serveur et un CRUD clients complet. L’interface est responsive et cohérente sur l’accueil, l’authentification, les espaces protégés, les clients et les pages d’erreur.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** La fusion de branches qui modifiaient les mêmes fichiers centraux (`routes.php`, `bootstrap.php` et `home.php`) a d’abord supprimé certaines routes. La résolution a consisté à recomposer les fichiers ligne par ligne, puis à ajouter des tests de cohérence et une navigation partagée.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Une route associe une méthode HTTP et une URL à un traitement serveur. Les données reçues ne sont jamais fiables par défaut : elles doivent être validées, autorisées et protégées par CSRF avant une écriture. Les requêtes PDO préparées évitent l’injection SQL, tandis que les contraintes et clés étrangères garantissent la cohérence de la base.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Valider la répartition exacte des droits sur les futures commandes et confirmer les attentes de l’étape 9 avant de la réaliser sur une branche dédiée.

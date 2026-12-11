@@ -7,18 +7,7 @@
     <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-    <header class="site-header">
-        <div class="header-inner">
-            <a class="brand" href="/" aria-label="Gargote, accueil">
-                <span class="brand-mark" aria-hidden="true">G</span>
-                <span>Gargote Snack</span>
-            </a>
-            <nav aria-label="Navigation principale">
-                <a class="nav-link active" href="/clients" aria-current="page">Clients</a>
-            </nav>
-            <span class="header-context">Gestion</span>
-        </div>
-    </header>
+    <?php $sectionActive = 'clients'; require __DIR__ . '/../partials/header.php'; ?>
 
     <main class="page-shell">
         <div class="breadcrumbs" aria-label="Fil d’Ariane">

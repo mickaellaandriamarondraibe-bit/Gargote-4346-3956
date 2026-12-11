@@ -1,0 +1,5 @@
+/src/vendor/
+/src/database/data.sqlite
+/.phpunit.cache/
+*.log
+.DS_Store

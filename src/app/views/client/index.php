@@ -7,18 +7,7 @@
     <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
-    <header class="site-header">
-        <div class="header-inner">
-            <a class="brand" href="/" aria-label="Gargote, accueil">
-                <span class="brand-mark" aria-hidden="true">G</span>
-                <span>Gargote Snack</span>
-            </a>
-            <nav aria-label="Navigation principale">
-                <a class="nav-link active" href="/clients" aria-current="page">Clients</a>
-            </nav>
-            <span class="header-context">Gestion</span>
-        </div>
-    </header>
+    <?php $sectionActive = 'clients'; require __DIR__ . '/../partials/header.php'; ?>
 
     <main class="page-shell">
         <div class="breadcrumbs" aria-label="Fil d’Ariane">
@@ -88,7 +77,9 @@
                                     </td>
                                     <td class="row-actions">
                                         <a class="text-action" href="/clients/<?= (int) $client['id_client'] ?>/modifier">Modifier</a>
-                                        <a class="text-action danger-action" href="/clients/<?= (int) $client['id_client'] ?>/supprimer">Supprimer</a>
+                                        <?php if ($peutSupprimer): ?>
+                                            <a class="text-action danger-action" href="/clients/<?= (int) $client['id_client'] ?>/supprimer">Supprimer</a>
+                                        <?php endif; ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

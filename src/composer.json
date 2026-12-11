@@ -1,4 +1,8 @@
 {
+  "name": "itu/gargote",
+  "description": "Application de gestion d'une gargote avec FlightPHP et SQLite",
+  "type": "project",
+  "license": "proprietary",
   "require": {
     "php": "^8.1",
     "ext-pdo": "*",
@@ -9,5 +13,9 @@
     "classmap": [
       "app/"
     ]
+  },
+  "scripts": {
+    "database:init": "@php database/init.php",
+    "test": "@php tests/run.php"
   }
 }

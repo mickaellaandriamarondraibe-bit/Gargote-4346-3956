@@ -6,6 +6,10 @@ class ClientController
 
     public function index(): void
     {
+        if (!$this->autoriserConsultation()) {
+            return;
+        }
+
         $clientModel = $this->creerModele();
         $nombreClients = $clientModel->compter();
         $nombrePages = max(1, (int) ceil($nombreClients / self::CLIENTS_PAR_PAGE));
@@ -25,11 +29,16 @@ class ClientController
             'premierResultat' => $nombreClients === 0 ? 0 : $decalage + 1,
             'dernierResultat' => min($decalage + self::CLIENTS_PAR_PAGE, $nombreClients),
             'flash' => $this->lireFlash(),
+            'peutSupprimer' => $this->peutSupprimer(),
         ]);
     }
 
     public function show(string $id): void
     {
+        if (!$this->autoriserConsultation()) {
+            return;
+        }
+
         $idClient = $this->idValide($id);
         if ($idClient === null) {
             $this->afficherIntrouvable();
@@ -46,11 +55,16 @@ class ClientController
         Flight::render('client/show', [
             'client' => $client,
             'flash' => $this->lireFlash(),
+            'peutSupprimer' => $this->peutSupprimer(),
         ]);
     }
 
     public function nouveau(): void
     {
+        if (!$this->autoriserModification()) {
+            return;
+        }
+
         $this->afficherFormulaire('creation', [
             'nom' => '',
             'e_mail' => '',
@@ -60,6 +74,10 @@ class ClientController
 
     public function creer(): void
     {
+        if (!$this->autoriserModification()) {
+            return;
+        }
+
         if (!$this->verifierJetonCsrf()) {
             return;
         }
@@ -86,6 +104,10 @@ class ClientController
 
     public function modifierFormulaire(string $id): void
     {
+        if (!$this->autoriserModification()) {
+            return;
+        }
+
         $idClient = $this->idValide($id);
         $client = $idClient === null ? null : $this->creerModele()->trouverParId($idClient);
 
@@ -99,6 +121,10 @@ class ClientController
 
     public function modifier(string $id): void
     {
+        if (!$this->autoriserModification()) {
+            return;
+        }
+
         if (!$this->verifierJetonCsrf()) {
             return;
         }
@@ -137,6 +163,10 @@ class ClientController
 
     public function confirmerSuppression(string $id): void
     {
+        if (!$this->autoriserSuppression()) {
+            return;
+        }
+
         $idClient = $this->idValide($id);
         $client = $idClient === null ? null : $this->creerModele()->trouverParId($idClient);
 
@@ -153,6 +183,10 @@ class ClientController
 
     public function supprimer(string $id): void
     {
+        if (!$this->autoriserSuppression()) {
+            return;
+        }
+
         if (!$this->verifierJetonCsrf()) {
             return;
         }
@@ -223,8 +257,7 @@ class ClientController
 
     private function verifierJetonCsrf(): bool
     {
-        $jetonSoumis = (string) ($_POST['_csrf'] ?? '');
-        if ($jetonSoumis === '' || !hash_equals($this->jetonCsrf(), $jetonSoumis)) {
+        if (!Csrf::verifier($_POST['_csrf'] ?? null)) {
             Flight::response()->status(403);
             Flight::render('client/forbidden');
             return false;
@@ -235,12 +268,7 @@ class ClientController
 
     private function jetonCsrf(): string
     {
-        $this->demarrerSession();
-        if (!isset($_SESSION['jeton_csrf'])) {
-            $_SESSION['jeton_csrf'] = bin2hex(random_bytes(32));
-        }
-
-        return $_SESSION['jeton_csrf'];
+        return Csrf::token();
     }
 
     private function definirFlash(string $message): void
@@ -283,5 +311,26 @@ class ClientController
     {
         Flight::response()->status(404);
         Flight::render('client/not-found');
+    }
+
+    private function autoriserConsultation(): bool
+    {
+        return Autorisation::roles(['utilisateur', 'gestionnaire', 'administrateur']);
+    }
+
+    private function autoriserModification(): bool
+    {
+        return Autorisation::roles(['utilisateur', 'gestionnaire', 'administrateur']);
+    }
+
+    private function autoriserSuppression(): bool
+    {
+        return Autorisation::roles(['gestionnaire', 'administrateur']);
+    }
+
+    private function peutSupprimer(): bool
+    {
+        $role = $_SESSION['utilisateur']['role'] ?? null;
+        return in_array($role, ['gestionnaire', 'administrateur'], true);
     }
 }
