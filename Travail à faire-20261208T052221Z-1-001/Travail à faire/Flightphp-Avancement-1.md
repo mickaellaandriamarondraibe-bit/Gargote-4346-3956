@@ -204,7 +204,7 @@ Un visiteur ouvrant `/clients` est redirigé vers `/connexion`. Avec un compte `
 - [X] Base SQLite créée par script
 - [X] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : `b32a019`
+**Adresse du dernier commit : [df4b9c8](vscode-file://vscode-app/usr/share/code/resources/app/out/vs/code/electron-browser/workbench/workbench.html "Open Commit")
 **
 
 ---
