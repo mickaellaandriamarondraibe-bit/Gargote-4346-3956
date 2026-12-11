@@ -74,8 +74,8 @@
 | Prix unitaire copié dans la ligne (`unit_price`)                       | [X ] | 11/12/2026 | ETU 1                                    |
 | Total de la commande recalculé à chaque modification des lignes         | [X ] | 11/12/2026 | ETU 1                                    |
 | Statuts (draft, validated, delivered, cancelled) et changements de statut | [ X] | 11/12/2026 | ETU 1                                    |
-| Liste et détail d'une commande avec le client et les lignes              | [ ]  | …         | …                                       |
-| Un utilisateur ne modifie que ses propres commandes                       | [ ]  | …         | …                                       |
+| Liste et détail d'une commande avec le client et les lignes              | [ X] | 11/12/2026 | ETU 1                                    |
+| Un utilisateur ne modifie que ses propres commandes                       | [X ] | 11/12/2026 | ETU 1                                    |
 | Annulation d'une commande par le gestionnaire                             | [ ]  | …         | …                                       |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**

@@ -19,8 +19,11 @@ class CommandeController
         $message = $_SESSION['flash_commande'] ?? null;
         unset($_SESSION['flash_commande']);
 
+        // L'utilisateur ne voit que ses propres commandes.
+        $estUtilisateur = $_SESSION['utilisateur']['role'] === 'utilisateur';
+
         Flight::render('commande/index', [
-            'commandes' => (new Commande(Flight::db()))->lister(),
+            'commandes' => (new Commande(Flight::db()))->lister($estUtilisateur ? (int) $_SESSION['utilisateur']['id'] : null),
             'peutCreer' => in_array($_SESSION['utilisateur']['role'], ['utilisateur', 'gestionnaire']),
             'message' => $message,
         ]);
@@ -37,6 +40,9 @@ class CommandeController
         if ($infos === null) {
             Flight::response()->status(404);
             Flight::render('erreurs/404');
+            return;
+        }
+        if ($this->pasSaCommande($infos)) {
             return;
         }
 
@@ -194,6 +200,9 @@ class CommandeController
             Flight::render('erreurs/404');
             return null;
         }
+        if ($this->pasSaCommande($infos)) {
+            return null;
+        }
         if ($infos['statut'] !== 'draft') {
             Flight::response()->status(403);
             Flight::render('erreurs/403', ['message' => 'Cette commande n’est plus en brouillon : elle ne peut plus être modifiée.']);
@@ -201,6 +210,19 @@ class CommandeController
         }
 
         return $infos;
+    }
+
+    // Un utilisateur n'a accès qu'à ses propres commandes : sinon affiche 403 et renvoie true.
+    private function pasSaCommande(array $infos): bool
+    {
+        $moi = $_SESSION['utilisateur'];
+        if ($moi['role'] === 'utilisateur' && (int) $infos['id_utilisateur'] !== (int) $moi['id']) {
+            Flight::response()->status(403);
+            Flight::render('erreurs/403', ['message' => 'Cette commande ne vous appartient pas.']);
+            return true;
+        }
+
+        return false;
     }
 
     private function verifierCsrf(): bool
