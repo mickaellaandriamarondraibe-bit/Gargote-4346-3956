@@ -114,15 +114,13 @@ un utilisateur qui ouvre la commande n° 3, créée par le gestionnaire, reçoit
 - [ ] Validation côté serveur au moins aussi stricte que côté client
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
-| Formulaire                                | Règles de validation          | Message d'erreur affiché   |
-| ----------------------------------------- | ------------------------------ | --------------------------- |
-| Nouvelle commande                         | Client obligatoire et existant | « Choisissez un client. » |
+| Formulaire                                | Règles de validation                                                  | Message d'erreur affiché                                   |
+| ----------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Nouvelle commande                         | Client obligatoire et existant                                         | « Choisissez un client. »                                 |
 | Nouvelle commande / Modifier une commande | Chaque ligne : produit existant et disponible, quantité entre 1 et 99 | « Choisissez un produit et une quantité entre 1 et 99. » |
-| Nouvelle commande / Modifier une commande | Au moins un produit            | « Ajoutez au moins un produit. » |
-| Nouvelle commande / Modifier une commande | Jeton CSRF valide              | « Le formulaire a expiré. Rechargez la page. » |
-|                                           |                                |                             |
-
-
+| Nouvelle commande / Modifier une commande | Au moins un produit                                                    | « Ajoutez au moins un produit. »                          |
+| Nouvelle commande / Modifier une commande | Jeton CSRF valide                                                      | « Le formulaire a expiré. Rechargez la page. »           |
+|                                           |                                                                        |                                                             |
 
 ---
 
@@ -142,14 +140,14 @@ un utilisateur qui ouvre la commande n° 3, créée par le gestionnaire, reçoit
 
 ## Étape 6 : Tableau de bord
 
-| Fonction                                     | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| -------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Commandes du jour                            | [ ]  | …   | …                                       |
-| Chiffre d'affaires                           | [ ]  | …   | …                                       |
-| Commandes en attente                         | [ ]  | …   | …                                       |
-| Choix de la période                         | [ ]  | …   | …                                       |
-| Graphique d'évolution adapté à la donnée | [ ]  | …   | …                                       |
-| Totaux identiques à ceux des listes         | [ ]  | …   | …                                       |
+| Fonction                                     | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| -------------------------------------------- | ---- | ---------- | ---------------------------------------- |
+| Commandes du jour                            | [ X] | 11/12/2026 | ETU 1                                    |
+| Chiffre d'affaires                           | [ ]  | …         | …                                       |
+| Commandes en attente                         | [ ]  | …         | …                                       |
+| Choix de la période                         | [ ]  | …         | …                                       |
+| Graphique d'évolution adapté à la donnée | [ ]  | …         | …                                       |
+| Totaux identiques à ceux des listes         | [ ]  | …         | …                                       |
 
 **Type de graphique choisi et justification :** …
 

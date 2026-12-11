@@ -1,0 +1,27 @@
+.indicateurs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.indicateur {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 24px;
+}
+
+.indicateur span {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.indicateur strong {
+    font-size: 2rem;
+}
+
+.titre-section {
+    padding: 20px 24px 12px;
+    margin: 0;
+}
