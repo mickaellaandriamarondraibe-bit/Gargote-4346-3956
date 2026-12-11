@@ -8,7 +8,7 @@
 </head>
 <body>
     <?php
-    $sectionActive = $titre === 'Administration' ? 'administration' : ($titre === 'Espace gestionnaire' ? 'gestion' : 'espace');
+    $sectionActive = $titre === 'Administration' ? 'administration' : 'gestion';
     require __DIR__ . '/partials/header.php';
     ?>
     <main class="page-shell narrow-shell">

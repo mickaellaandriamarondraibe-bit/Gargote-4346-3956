@@ -27,15 +27,6 @@ Flight::route('POST /deconnexion', function () use ($authentification) {
     }
 });
 
-Flight::route('GET /espace', function () {
-    if (Autorisation::roles(['utilisateur', 'gestionnaire', 'administrateur'])) {
-        Flight::render('espace', [
-            'titre' => 'Espace utilisateur',
-            'message' => 'Cette page est réservée aux utilisateurs connectés.'
-        ]);
-    }
-});
-
 Flight::route('GET /gestion', function () {
     if (Autorisation::roles(['gestionnaire', 'administrateur'])) {
         Flight::render('espace', [

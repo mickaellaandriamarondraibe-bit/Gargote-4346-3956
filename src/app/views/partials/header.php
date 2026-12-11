@@ -14,7 +14,6 @@ $classeActive = static fn (string $section): string => $sectionActive === $secti
             <a class="nav-link<?= $classeActive('accueil') ?>" href="/">Accueil</a>
             <?php if ($utilisateurCourant): ?>
                 <a class="nav-link<?= $classeActive('clients') ?>" href="/clients">Clients</a>
-                <a class="nav-link<?= $classeActive('espace') ?>" href="/espace">Mon espace</a>
                 <?php if (in_array($roleCourant, ['gestionnaire', 'administrateur'], true)): ?>
                     <a class="nav-link<?= $classeActive('gestion') ?>" href="/gestion">Gestion</a>
                 <?php endif; ?>
