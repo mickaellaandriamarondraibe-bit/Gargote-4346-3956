@@ -2,43 +2,70 @@
 
 final class Product
 {
-    public function __construct(private PDO $db)
-    {
-    }
+    public function __construct(private PDO $db) {}
 
     /**
-     * Liste les produits avec le nom de leur catégorie.
+     * Liste les produits avec leur catégorie et un tri côté serveur.
      *
      * @return array<int, array>
      */
-    public function lister(int $limite, int $decalage): array
-    {
-        $requete = $this->db->prepare(
-            'SELECT
-                p.id_produit,
-                p.nom,
-                p.description,
-                p.prix,
-                p.stock,
-                p.disponible,
-                p.id_categorie,
-                c.nom AS categorie
-             FROM "Product" p
-             INNER JOIN "Category" c
-                ON c.id_categorie = p.id_categorie
-             WHERE p.supprime_le IS NULL
-               AND c.supprime_le IS NULL
-             ORDER BY p.nom COLLATE NOCASE ASC, p.id_produit ASC
-             LIMIT :limite OFFSET :decalage'
-        );
+    public function lister(
+        int $limite,
+        int $decalage,
+        string $tri = 'nom',
+        string $ordre = 'asc'
+    ): array {
+        // Liste blanche des colonnes autorisées pour le tri.
+        $colonnesAutorisees = [
+            'nom' => 'p.nom',
+            'categorie' => 'c.nom',
+            'prix' => 'p.prix',
+            'stock' => 'p.stock',
+            'disponibilite' => 'p.disponible',
+        ];
+
+        // Sécurisation du nom de colonne.
+        $colonne = $colonnesAutorisees[$tri]
+            ?? $colonnesAutorisees['nom'];
+
+        // Seuls ASC et DESC sont autorisés.
+        $sens = strtolower($ordre) === 'desc'
+            ? 'DESC'
+            : 'ASC';
+
+        $sql = '
+        SELECT
+            p.id_produit,
+            p.nom,
+            p.description,
+            p.prix,
+            p.stock,
+            p.disponible,
+            p.id_categorie,
+            c.nom AS categorie
+        FROM "Product" p
+        INNER JOIN "Category" c
+            ON c.id_categorie = p.id_categorie
+        WHERE p.supprime_le IS NULL
+          AND c.supprime_le IS NULL
+        ORDER BY ' . $colonne . '
+            ' . ($colonne === 'p.nom' || $colonne === 'c.nom'
+            ? 'COLLATE NOCASE'
+            : '') . '
+            ' . $sens . ',
+            p.id_produit ASC
+        LIMIT :limite OFFSET :decalage
+    ';
+
+        $requete = $this->db->prepare($sql);
 
         $requete->bindValue(':limite', $limite, PDO::PARAM_INT);
         $requete->bindValue(':decalage', $decalage, PDO::PARAM_INT);
+
         $requete->execute();
 
         return $requete->fetchAll();
     }
-
     /**
      * Compte les produits actifs.
      */

@@ -11,23 +11,56 @@ class ClientController
         }
 
         $clientModel = $this->creerModele();
+
+        // Colonnes de tri autorisées dans l'URL.
+        $trisAutorises = ['nom', 'email', 'telephone'];
+
+        $triDemande = (string) ($_GET['tri'] ?? 'nom');
+        $tri = in_array($triDemande, $trisAutorises, true)
+            ? $triDemande
+            : 'nom';
+
+        // Seules les valeurs asc et desc sont acceptées.
+        $ordreDemande = strtolower((string) ($_GET['ordre'] ?? 'asc'));
+        $ordre = in_array($ordreDemande, ['asc', 'desc'], true)
+            ? $ordreDemande
+            : 'asc';
+
+        // La pagination reste indépendante du tri.
         $nombreClients = $clientModel->compter();
-        $nombrePages = max(1, (int) ceil($nombreClients / self::CLIENTS_PAR_PAGE));
+        $nombrePages = max(
+            1,
+            (int) ceil($nombreClients / self::CLIENTS_PAR_PAGE)
+        );
 
         $pageDemandee = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
+
         if ($pageDemandee === false || $pageDemandee === null) {
             $pageDemandee = 1;
         }
+
         $page = max(1, min($pageDemandee ?: 1, $nombrePages));
         $decalage = ($page - 1) * self::CLIENTS_PAR_PAGE;
 
         Flight::render('client/index', [
-            'clients' => $clientModel->lister(self::CLIENTS_PAR_PAGE, $decalage),
+            'clients' => $clientModel->lister(
+                self::CLIENTS_PAR_PAGE,
+                $decalage,
+                $tri,
+                $ordre
+            ),
             'page' => $page,
             'nombrePages' => $nombrePages,
             'nombreClients' => $nombreClients,
-            'premierResultat' => $nombreClients === 0 ? 0 : $decalage + 1,
-            'dernierResultat' => min($decalage + self::CLIENTS_PAR_PAGE, $nombreClients),
+            'premierResultat' => $nombreClients === 0
+                ? 0
+                : $decalage + 1,
+            'dernierResultat' => min(
+                $decalage + self::CLIENTS_PAR_PAGE,
+                $nombreClients
+            ),
+            'triActuel' => $tri,
+            'ordreActuel' => $ordre,
             'flash' => $this->lireFlash(),
             'peutSupprimer' => $this->peutSupprimer(),
         ]);
