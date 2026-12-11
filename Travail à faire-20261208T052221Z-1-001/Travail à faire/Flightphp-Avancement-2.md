@@ -169,7 +169,7 @@ Le nombre de commandes et le chiffre d'affaires sont calculés à partir de ces 
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
+- [X] Modification du nom et de l'e-mail
 - [ ] Changement de mot de passe avec saisie de l'ancien
 - [ ] Aucun champ « rôle » accepté dans une requête de profil
 - [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
