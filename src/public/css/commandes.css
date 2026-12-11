@@ -79,3 +79,38 @@
     margin: 0 0 21px;
     font-size: 1.05rem;
 }
+
+/* Page d'une commande. */
+.statut {
+    padding: 3px 10px;
+    border: 1px solid currentcolor;
+    border-radius: 999px;
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.statut-draft { color: #6b4a1c; background: #fff4d6; }
+.statut-validated { color: #1f5f8b; background: #e5f1fa; }
+.statut-delivered { color: #2c6b2a; background: #eaf6e8; }
+.statut-cancelled { color: #7a1f25; background: #f6e3e4; }
+
+.commande-total {
+    margin: 0;
+    padding: 18px 28px;
+    border-top: 1px solid var(--line);
+    font-size: 1.1rem;
+    text-align: right;
+}
+
+.commande-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+/* Bouton d'annulation : contour seulement, pour le distinguer de l'action principale. */
+.commande-actions .delete-button {
+    color: var(--brand-dark);
+    background: transparent;
+    border: 1px solid var(--brand-dark);
+}

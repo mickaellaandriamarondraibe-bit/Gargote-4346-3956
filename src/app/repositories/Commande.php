@@ -25,7 +25,7 @@ class Commande
     public function trouver(int $idCommande): ?array
     {
         $requete = $this->db->prepare(
-            'SELECT o.id_commande, o.montant_total, c.nom_complet AS client, s.code AS statut
+            'SELECT o.id_commande, o.montant_total, c.nom_complet AS client, s.code AS statut, s.libelle AS statut_libelle
              FROM "Order" o
              JOIN "Customer" c ON c.id_client = o.id_client
              JOIN "Statut" s ON s.id_statut = o.id_statut
@@ -45,6 +45,26 @@ class Commande
         $requete->execute([$idCommande]);
 
         return $requete->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+
+    // Lignes à afficher sur la page de la commande, avec le nom du produit.
+    public function lignesDetail(int $idCommande): array
+    {
+        $requete = $this->db->prepare(
+            'SELECT p.nom, l.quantite, l.prix_unitaire
+             FROM "OrderLine" l JOIN "Product" p ON p.id_produit = l.id_produit
+             WHERE l.id_commande = ? ORDER BY l.id_ligne_commande'
+        );
+        $requete->execute([$idCommande]);
+
+        return $requete->fetchAll();
+    }
+
+    public function changerStatut(int $idCommande, string $code): void
+    {
+        $this->db->prepare(
+            'UPDATE "Order" SET id_statut = (SELECT id_statut FROM "Statut" WHERE code = ?) WHERE id_commande = ?'
+        )->execute([$code, $idCommande]);
     }
 
     public function creer(int $idClient, int $idUtilisateur, array $lignes): int

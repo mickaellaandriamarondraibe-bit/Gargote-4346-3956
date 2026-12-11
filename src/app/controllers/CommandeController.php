@@ -2,6 +2,70 @@
 
 class CommandeController
 {
+    // Changements de statut autorisés : statut actuel => [statut suivant => texte du bouton]
+    private const TRANSITIONS = [
+        'draft' => ['validated' => 'Valider', 'cancelled' => 'Annuler la commande'],
+        'validated' => ['delivered' => 'Marquer livrée', 'cancelled' => 'Annuler la commande'],
+        'delivered' => [],
+        'cancelled' => [],
+    ];
+
+    public function show(string $id): void
+    {
+        if (!Autorisation::roles(['utilisateur', 'gestionnaire', 'administrateur'])) {
+            return;
+        }
+
+        $commande = new Commande(Flight::db());
+        $infos = $commande->trouver((int) $id);
+        if ($infos === null) {
+            Flight::response()->status(404);
+            Flight::render('erreurs/404');
+            return;
+        }
+
+        $role = $_SESSION['utilisateur']['role'];
+        $message = $_SESSION['flash_commande'] ?? null;
+        unset($_SESSION['flash_commande']);
+
+        Flight::render('commande/show', [
+            'infos' => $infos,
+            'lignes' => $commande->lignesDetail((int) $id),
+            // Boutons de statut : seulement pour le gestionnaire et l'administrateur.
+            'actions' => in_array($role, ['gestionnaire', 'administrateur']) ? self::TRANSITIONS[$infos['statut']] : [],
+            'peutModifier' => $infos['statut'] === 'draft' && in_array($role, ['utilisateur', 'gestionnaire']),
+            'message' => $message,
+            'jetonCsrf' => Csrf::token(),
+        ]);
+    }
+
+    public function changerStatut(string $id): void
+    {
+        if (!Autorisation::roles(['gestionnaire', 'administrateur']) || !$this->verifierCsrf()) {
+            return;
+        }
+
+        $commande = new Commande(Flight::db());
+        $infos = $commande->trouver((int) $id);
+        if ($infos === null) {
+            Flight::response()->status(404);
+            Flight::render('erreurs/404');
+            return;
+        }
+
+        $nouveau = (string) ($_POST['statut'] ?? '');
+        if (!isset(self::TRANSITIONS[$infos['statut']][$nouveau])) {
+            $_SESSION['flash_commande'] = 'Ce changement de statut n’est pas possible.';
+        } elseif ($nouveau === 'validated' && $commande->lignes((int) $id) === []) {
+            $_SESSION['flash_commande'] = 'Impossible de valider une commande sans produit.';
+        } else {
+            $commande->changerStatut((int) $id, $nouveau);
+            $_SESSION['flash_commande'] = 'Le statut de la commande a été modifié.';
+        }
+
+        Flight::redirect('/commandes/' . (int) $id);
+    }
+
     public function nouvelle(): void
     {
         if (!Autorisation::roles(['utilisateur', 'gestionnaire'])) {
@@ -34,7 +98,7 @@ class CommandeController
 
         $idCommande = $commande->creer($idClient, (int) $_SESSION['utilisateur']['id'], $lignes);
         $_SESSION['flash_commande'] = 'La commande n° ' . $idCommande . ' a été créée.';
-        Flight::redirect('/commandes/' . $idCommande . '/modifier');
+        Flight::redirect('/commandes/' . $idCommande);
     }
 
     public function modifier(string $id): void
@@ -72,7 +136,7 @@ class CommandeController
 
         $commande->modifierLignes((int) $id, $lignes);
         $_SESSION['flash_commande'] = 'La commande a été modifiée et son total recalculé.';
-        Flight::redirect('/commandes/' . (int) $id . '/modifier');
+        Flight::redirect('/commandes/' . (int) $id);
     }
 
     // Lignes envoyées par le formulaire, regroupées par produit : [id_produit => quantité]

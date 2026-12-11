@@ -72,8 +72,8 @@
 | Tables `Order` et `OrderLine` ajoutées au schéma                    | [ X] | 08/12/2026 | ETU 1                                    |
 | Création d'une commande avec plusieurs lignes                            | [ X] | 11/12/2026 | ETU 1                                    |
 | Prix unitaire copié dans la ligne (`unit_price`)                       | [X ] | 11/12/2026 | ETU 1                                    |
-| Total de la commande recalculé à chaque modification des lignes         | [ ]  | …         | …                                       |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ]  | …         | …                                       |
+| Total de la commande recalculé à chaque modification des lignes         | [X ] | 11/12/2026 | ETU 1                                    |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ X] | 11/12/2026 | ETU 1                                    |
 | Liste et détail d'une commande avec le client et les lignes              | [ ]  | …         | …                                       |
 | Un utilisateur ne modifie que ses propres commandes                       | [ ]  | …         | …                                       |
 | Annulation d'une commande par le gestionnaire                             | [ ]  | …         | …                                       |

@@ -86,7 +86,7 @@ $action = $infos ? '/commandes/' . $infos['id_commande'] . '/modifier' : '/comma
             <button type="button" id="ajouter-ligne" class="bouton-ajouter">+ Ajouter un produit</button>
 
             <div class="form-actions">
-                <a class="back-link" href="/">Annuler</a>
+                <a class="back-link" href="<?= $infos ? "/commandes/" . $infos["id_commande"] : "/" ?>">Annuler</a>
                 <button class="primary-link submit-button" type="submit"><?= $infos ? 'Enregistrer' : 'Créer la commande' ?></button>
             </div>
         </form>
