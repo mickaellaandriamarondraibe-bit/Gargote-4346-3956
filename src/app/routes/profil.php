@@ -10,3 +10,4 @@ $profilController = new ProfilController();
 
 Flight::route('GET /profil', [$profilController, 'afficher']);
 Flight::route('POST /profil', [$profilController, 'enregistrer']);
+Flight::route('POST /profil/mot-de-passe', [$profilController, 'changerMotDePasse']);

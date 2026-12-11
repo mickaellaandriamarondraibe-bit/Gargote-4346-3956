@@ -37,4 +37,18 @@ class Profil
             'UPDATE "User" SET nom_complet = ?, email = ? WHERE id_utilisateur = ?'
         )->execute([$nom, $email, $idUtilisateur]);
     }
+
+    public function motDePasseHache(int $idUtilisateur): string
+    {
+        $requete = $this->db->prepare('SELECT mot_de_passe_hache FROM "User" WHERE id_utilisateur = ?');
+        $requete->execute([$idUtilisateur]);
+
+        return (string) $requete->fetchColumn();
+    }
+
+    public function changerMotDePasse(int $idUtilisateur, string $nouveau): void
+    {
+        $this->db->prepare('UPDATE "User" SET mot_de_passe_hache = ? WHERE id_utilisateur = ?')
+            ->execute([password_hash($nouveau, PASSWORD_DEFAULT), $idUtilisateur]);
+    }
 }
