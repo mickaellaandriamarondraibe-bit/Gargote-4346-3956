@@ -29,3 +29,16 @@
 .indicateur small {
     color: var(--muted);
 }
+
+.periode-form {
+    align-items: center;
+    gap: 10px;
+}
+
+.periode-form select {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fffdf7;
+    font: inherit;
+}

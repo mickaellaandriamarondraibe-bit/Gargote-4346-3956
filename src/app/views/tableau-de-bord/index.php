@@ -16,36 +16,50 @@
             <div>
                 <p class="eyebrow">ESPACE DE GESTION</p>
                 <h1>Tableau de bord</h1>
-                <p class="subtitle">L'activité du jour en un coup d'œil.</p>
+                <p class="subtitle">L'activité de la période en un coup d'œil.</p>
             </div>
+            <form class="heading-actions periode-form" method="get" action="/tableau-de-bord">
+                <label for="periode">Période</label>
+                <select id="periode" name="periode" onchange="this.form.submit()">
+                    <?php foreach ($periodes as $code => [$jours, $texte]): ?>
+                        <option value="<?= $code ?>" <?= $code === $periode ? 'selected' : '' ?>><?= $texte ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <noscript><button class="primary-link" type="submit">Afficher</button></noscript>
+            </form>
         </section>
 
         <div class="indicateurs">
             <div class="panel indicateur">
-                <span>Commandes du jour</span>
-                <strong><?= count($commandesDuJour) ?></strong>
+                <span>Commandes · <?= $periodes[$periode][1] ?></span>
+                <strong><?= count($commandes) ?></strong>
             </div>
             <div class="panel indicateur">
-                <span>Chiffre d'affaires du jour</span>
+                <span>Chiffre d'affaires · <?= $periodes[$periode][1] ?></span>
                 <strong><?= number_format($chiffreAffaires, 0, ',', ' ') ?> Ar</strong>
                 <small>Commandes validées ou livrées</small>
+            </div>
+            <div class="panel indicateur">
+                <span>Commandes en attente / Non livré </span>
+                <strong><?= $enAttente ?></strong>
+                <small>Brouillons et validées, toutes dates</small>
             </div>
         </div>
 
         <section class="panel">
-            <h2 class="titre-section">Commandes du jour</h2>
-            <?php if ($commandesDuJour === []): ?>
-                <p class="subtitle titre-section">Aucune commande aujourd'hui.</p>
+            <h2 class="titre-section">Commandes · <?= $periodes[$periode][1] ?></h2>
+            <?php if ($commandes === []): ?>
+                <p class="subtitle titre-section">Aucune commande sur cette période.</p>
             <?php else: ?>
                 <div class="table-scroll"><table>
                     <thead>
-                        <tr><th>N°</th><th>Heure</th><th>Client</th><th>Statut</th><th>Total</th></tr>
+                        <tr><th>N°</th><th>Date</th><th>Client</th><th>Statut</th><th>Total</th></tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($commandesDuJour as $c): ?>
+                        <?php foreach ($commandes as $c): ?>
                             <tr>
                                 <td><a class="client-detail-link" href="/commandes/<?= $c['id_commande'] ?>">#<?= $c['id_commande'] ?></a></td>
-                                <td><?= date('H:i', strtotime($c['date_commande'])) ?></td>
+                                <td><?= date('d/m/Y H:i', strtotime($c['date_commande'])) ?></td>
                                 <td><?= htmlspecialchars($c['client']) ?></td>
                                 <td><span class="statut statut-<?= $c['statut'] ?>"><?= htmlspecialchars($c['statut_libelle']) ?></span></td>
                                 <td><?= number_format($c['montant_total'], 0, ',', ' ') ?> Ar</td>
