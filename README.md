@@ -34,24 +34,23 @@ Depuis le dossier `src` :
 php -S 127.0.0.1:8000 -t public public/router.php
 ```
 
-Ouvrir ensuite <http://127.0.0.1:8000>.
+Ouvrir ensuite [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
 ## Comptes de démonstration
 
 Le mot de passe commun est `Gargote123!`.
 
-| Rôle | Adresse e-mail |
-|---|---|
-| Utilisateur | `utilisateur@gargote.mg` |
-| Gestionnaire | `gestionnaire@gargote.mg` |
-| Administrateur | `admin@gargote.mg` |
+| Rôle          | Adresse e-mail             |
+| -------------- | -------------------------- |
+| Utilisateur    | `utilisateur@gargote.mg` |
+| Gestionnaire   | gestionnaire@gargote.mg    |
+| Administrateur | admin@gargote.mg           |
 
 ## Droits actuellement appliqués
 
 - Un visiteur peut consulter l’accueil, s’inscrire et se connecter.
 - Un utilisateur connecté peut consulter, créer et modifier les clients.
 - Un gestionnaire ou administrateur peut aussi supprimer un client.
-- Les espaces gestionnaire et administrateur sont protégés côté serveur.
 
 Les formulaires qui modifient des données et la déconnexion sont protégés par un jeton CSRF.
 

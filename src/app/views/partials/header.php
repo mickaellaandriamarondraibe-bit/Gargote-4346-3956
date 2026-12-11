@@ -1,7 +1,6 @@
 <?php
 $utilisateurCourant = $_SESSION['utilisateur'] ?? null;
 $sectionActive = $sectionActive ?? '';
-$roleCourant = $utilisateurCourant['role'] ?? null;
 $classeActive = static fn (string $section): string => $sectionActive === $section ? ' active' : '';
 ?>
 <header class="site-header">
@@ -14,12 +13,6 @@ $classeActive = static fn (string $section): string => $sectionActive === $secti
             <a class="nav-link<?= $classeActive('accueil') ?>" href="/">Accueil</a>
             <?php if ($utilisateurCourant): ?>
                 <a class="nav-link<?= $classeActive('clients') ?>" href="/clients">Clients</a>
-                <?php if (in_array($roleCourant, ['gestionnaire', 'administrateur'], true)): ?>
-                    <a class="nav-link<?= $classeActive('gestion') ?>" href="/gestion">Gestion</a>
-                <?php endif; ?>
-                <?php if ($roleCourant === 'administrateur'): ?>
-                    <a class="nav-link<?= $classeActive('administration') ?>" href="/administration">Administration</a>
-                <?php endif; ?>
                 <form class="nav-logout-form" method="post" action="/deconnexion">
                     <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
                     <button class="nav-link nav-button" type="submit">Déconnexion</button>

@@ -182,7 +182,7 @@ Les routes délèguent le traitement à `ClientController`, tandis que `Client` 
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-Avec un compte `utilisateur`, l'adresse a été changée manuellement vers `/administration`. Le serveur a répondu avec le statut HTTP `403` et la page « Accès interdit ». Un visiteur ouvrant `/clients` est redirigé vers `/connexion`. Le gestionnaire accède à `/gestion` et peut supprimer un client, tandis qu’un utilisateur standard peut seulement consulter, créer et modifier. Les formulaires et la déconnexion refusent également un jeton CSRF invalide.
+Un visiteur ouvrant `/clients` est redirigé vers `/connexion`. Avec un compte `utilisateur`, l’adresse d’un écran de suppression a été saisie manuellement : le serveur a répondu avec le statut HTTP `403`. Le gestionnaire et l’administrateur peuvent supprimer un client, tandis qu’un utilisateur standard peut seulement consulter, créer et modifier. Les formulaires et la déconnexion refusent également un jeton CSRF invalide.
 
 ---
 

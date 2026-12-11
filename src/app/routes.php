@@ -27,24 +27,6 @@ Flight::route('POST /deconnexion', function () use ($authentification) {
     }
 });
 
-Flight::route('GET /gestion', function () {
-    if (Autorisation::roles(['gestionnaire', 'administrateur'])) {
-        Flight::render('espace', [
-            'titre' => 'Espace gestionnaire',
-            'message' => 'Cette page est réservée à la gestion de la gargote.'
-        ]);
-    }
-});
-
-Flight::route('GET /administration', function () {
-    if (Autorisation::roles(['administrateur'])) {
-        Flight::render('espace', [
-            'titre' => 'Administration',
-            'message' => 'Cette page est réservée aux administrateurs.'
-        ]);
-    }
-});
-
 Flight::route('GET /clients', [$clientController, 'index']);
 Flight::route('GET /clients/nouveau', [$clientController, 'nouveau']);
 Flight::route('POST /clients/nouveau', [$clientController, 'creer']);
