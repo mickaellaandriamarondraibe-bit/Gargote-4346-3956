@@ -25,6 +25,11 @@
                 <span>Commandes du jour</span>
                 <strong><?= count($commandesDuJour) ?></strong>
             </div>
+            <div class="panel indicateur">
+                <span>Chiffre d'affaires du jour</span>
+                <strong><?= number_format($chiffreAffaires, 0, ',', ' ') ?> Ar</strong>
+                <small>Commandes validées ou livrées</small>
+            </div>
         </div>
 
         <section class="panel">

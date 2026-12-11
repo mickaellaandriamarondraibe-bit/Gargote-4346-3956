@@ -25,3 +25,7 @@
     padding: 20px 24px 12px;
     margin: 0;
 }
+
+.indicateur small {
+    color: var(--muted);
+}

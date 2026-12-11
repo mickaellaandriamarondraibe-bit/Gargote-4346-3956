@@ -8,8 +8,11 @@ class TableauDeBordController
             return;
         }
 
+        $tableau = new TableauDeBord(Flight::db());
+
         Flight::render('tableau-de-bord/index', [
-            'commandesDuJour' => (new TableauDeBord(Flight::db()))->commandesDuJour(),
+            'commandesDuJour' => $tableau->commandesDuJour(),
+            'chiffreAffaires' => $tableau->chiffreAffairesDuJour(),
         ]);
     }
 }

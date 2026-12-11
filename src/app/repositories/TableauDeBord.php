@@ -19,4 +19,16 @@ class TableauDeBord
              ORDER BY o.date_commande DESC, o.id_commande DESC'
         )->fetchAll();
     }
+
+    // Chiffre d'affaires du jour : total des commandes validées ou livrées (ni brouillon, ni annulée).
+    public function chiffreAffairesDuJour(): float
+    {
+        return (float) $this->db->query(
+            'SELECT COALESCE(SUM(o.montant_total), 0)
+             FROM "Order" o
+             JOIN "Statut" s ON s.id_statut = o.id_statut
+             WHERE date(o.date_commande) = date(\'now\', \'localtime\')
+               AND s.code IN (\'validated\', \'delivered\')'
+        )->fetchColumn();
+    }
 }

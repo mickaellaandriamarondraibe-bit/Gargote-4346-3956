@@ -143,7 +143,7 @@ un utilisateur qui ouvre la commande n° 3, créée par le gestionnaire, reçoit
 | Fonction                                     | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | -------------------------------------------- | ---- | ---------- | ---------------------------------------- |
 | Commandes du jour                            | [ X] | 11/12/2026 | ETU 1                                    |
-| Chiffre d'affaires                           | [ ]  | …         | …                                       |
+| Chiffre d'affaires                           | [X ] | 11/12/2026 | ETU 1                                    |
 | Commandes en attente                         | [ ]  | …         | …                                       |
 | Choix de la période                         | [ ]  | …         | …                                       |
 | Graphique d'évolution adapté à la donnée | [ ]  | …         | …                                       |
