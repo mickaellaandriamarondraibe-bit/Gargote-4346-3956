@@ -126,15 +126,21 @@ un utilisateur qui ouvre la commande n° 3, créée par le gestionnaire, reçoit
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 
-…
+Le champ `supprime_le` joue le rôle de `deleted_at`. Le gestionnaire et l’administrateur peuvent archiver une fiche. Seul l’administrateur peut ensuite l’effacer définitivement après confirmation dans **Produits → Gérer les suppressions**.
+
+- **Clients et produits** — Les commandes conservent leurs références pour préserver l’historique. Une commande liée bloque l’effacement définitif, même si elle est annulée. Un produit présent dans un brouillon ne peut pas être archivé tant que le brouillon en dépend.
+- **Catégories** — Les produits actifs bloquent l’archivage de leur catégorie. Pour l’effacement définitif, même les produits archivés doivent avoir été déplacés ou effacés afin d’éviter les références orphelines.
+- **Ingrédients** — Une recette liée bloque la suppression de l’ingrédient. L’effacement définitif d’un produit supprime en cascade ses associations dans `ProductIngredient` et conserve les ingrédients.
+
+Les listes actives excluent les fiches archivées. Les contraintes d’unicité continuent à réserver les coordonnées des clients et les noms de produits archivés dans leur catégorie.
 
 ---
 

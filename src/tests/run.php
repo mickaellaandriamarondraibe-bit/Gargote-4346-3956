@@ -33,6 +33,7 @@ try {
     verifier(Csrf::verifier($token), 'Le jeton CSRF valide est refusé.');
     verifier(!Csrf::verifier('jeton-invalide'), 'Un jeton CSRF invalide est accepté.');
 
+    require __DIR__ . '/suppressions.php';
     echo "Tests de cohérence réussis.\n";
 } catch (Throwable $erreur) {
     fwrite(STDERR, "Échec : {$erreur->getMessage()}\n");

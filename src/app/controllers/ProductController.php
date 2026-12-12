@@ -133,7 +133,7 @@ class ProductController
                 $donnees['nom']
             )
         ) {
-            $erreurs['nom'] = 'Ce produit existe déjà dans cette catégorie.';
+            $erreurs['nom'] = 'Ce nom est déjà utilisé dans cette catégorie, y compris parmi les produits archivés.';
         }
 
         if ($erreurs !== []) {
@@ -223,7 +223,7 @@ class ProductController
                 $idProduit
             )
         ) {
-            $erreurs['nom'] = 'Ce produit existe déjà dans cette catégorie.';
+            $erreurs['nom'] = 'Ce nom est déjà utilisé dans cette catégorie, y compris parmi les produits archivés.';
         }
 
         if ($erreurs !== []) {

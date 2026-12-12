@@ -50,6 +50,7 @@ $echapper = static fn ($valeur): string =>
                        href="/produits/<?= (int) $produit['id_produit'] ?>/modifier">
                         Modifier
                     </a>
+                    <a class="delete-link" href="/suppressions/produits/<?= (int) $produit['id_produit'] ?>/archiver">Supprimer</a>
                 <?php endif; ?>
             </div>
         </section>

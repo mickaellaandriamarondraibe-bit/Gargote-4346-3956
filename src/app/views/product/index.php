@@ -30,6 +30,7 @@
                 </span>
 
                 <?php if ($peutModifier): ?>
+                    <a class="back-link" href="/suppressions">Gérer les suppressions</a>
                     <a class="primary-link" href="/produits/nouveau">
                         + <span>Nouveau produit</span>
                     </a>
@@ -127,6 +128,7 @@
                                                href="/produits/<?= (int) $produit['id_produit'] ?>/modifier">
                                                 Modifier
                                             </a>
+                                            <a class="text-action danger-action" href="/suppressions/produits/<?= (int) $produit['id_produit'] ?>/archiver">Supprimer</a>
                                         </td>
                                     <?php endif; ?>
                                 </tr>

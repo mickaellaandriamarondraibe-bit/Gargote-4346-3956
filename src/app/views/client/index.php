@@ -24,6 +24,9 @@
             </div>
             <div class="heading-actions">
                 <span class="count-badge"><?= (int) $nombreClients ?> client<?= $nombreClients === 1 ? '' : 's' ?></span>
+                <?php if (($_SESSION['utilisateur']['role'] ?? '') === 'administrateur'): ?>
+                    <a class="back-link" href="/suppressions">Gérer les suppressions</a>
+                <?php endif; ?>
                 <a class="primary-link" href="/clients/nouveau">+ <span>Nouveau client</span></a>
             </div>
         </section>

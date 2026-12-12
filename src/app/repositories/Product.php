@@ -161,7 +161,7 @@ final class Product
     }
 
     /**
-     * Vérifie si un produit du même nom existe dans la catégorie.
+     * La contrainte UNIQUE inclut aussi les fiches archivées.
      *
      * @return bool
      */
@@ -175,7 +175,6 @@ final class Product
             FROM "Product"
             WHERE id_categorie = :id_categorie
               AND nom = :nom
-              AND supprime_le IS NULL
         ';
 
         $parametres = [
