@@ -216,24 +216,24 @@ Le nombre de commandes et le chiffre d'affaires sont calculés à partir de ces 
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Maquettes et charte ajoutées au dépôt
+- [X] Dépôt Git propre, avec un historique de commits lisible
+- [X] `README` à jour (installation, lancement, comptes de démonstration)
+- [X] `schema.sql` et `seed.sql` à jour
+- [X] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [X] S'inscrire, puis se connecter
+- [X] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [X] Créer une commande de deux lignes pour ce client
+- [X] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [X] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [X] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [X] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [X] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : 8dcaa1f053299e530a670ef670bedb80ee837954**
 
 ---
 
