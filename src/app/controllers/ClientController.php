@@ -12,22 +12,25 @@ class ClientController
 
         $clientModel = $this->creerModele();
 
+        $texte = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+        $filtres = $texte === '' ? [] : ['q' => $texte];
+
         // Colonnes de tri autorisées dans l'URL.
         $trisAutorises = ['nom', 'email', 'telephone'];
 
-        $triDemande = (string) ($_GET['tri'] ?? 'nom');
+        $triDemande = $_GET['tri'] ?? 'nom';
         $tri = in_array($triDemande, $trisAutorises, true)
             ? $triDemande
             : 'nom';
 
         // Seules les valeurs asc et desc sont acceptées.
-        $ordreDemande = strtolower((string) ($_GET['ordre'] ?? 'asc'));
+        $ordreDemande = is_string($_GET['ordre'] ?? null) ? strtolower($_GET['ordre']) : 'asc';
         $ordre = in_array($ordreDemande, ['asc', 'desc'], true)
             ? $ordreDemande
             : 'asc';
 
         // La pagination reste indépendante du tri.
-        $nombreClients = $clientModel->compter();
+        $nombreClients = $clientModel->compter($filtres);
         $nombrePages = max(
             1,
             (int) ceil($nombreClients / self::CLIENTS_PAR_PAGE)
@@ -47,7 +50,8 @@ class ClientController
                 self::CLIENTS_PAR_PAGE,
                 $decalage,
                 $tri,
-                $ordre
+                $ordre,
+                $filtres
             ),
             'page' => $page,
             'nombrePages' => $nombrePages,
@@ -59,6 +63,7 @@ class ClientController
                 $decalage + self::CLIENTS_PAR_PAGE,
                 $nombreClients
             ),
+            'filtres' => $filtres,
             'triActuel' => $tri,
             'ordreActuel' => $ordre,
             'flash' => $this->lireFlash(),

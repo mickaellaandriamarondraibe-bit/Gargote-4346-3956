@@ -22,21 +22,67 @@ class Commande
         )->fetchAll();
     }
 
-    // Les commandes, les plus récentes en premier (seulement celles de $idUtilisateur s'il est donné).
-    public function lister(?int $idUtilisateur = null): array
+    public function lister(?int $idUtilisateur = null, int $limite = 10, int $decalage = 0,
+        string $tri = 'date', string $ordre = 'desc', array $filtres = []): array
     {
+        $colonnes = [
+            'numero' => 'o.id_commande', 'date' => 'o.date_commande',
+            'client' => 'c.nom_complet COLLATE NOCASE', 'statut' => 's.libelle COLLATE NOCASE',
+            'total' => 'o.montant_total',
+        ];
+        $colonne = $colonnes[$tri] ?? $colonnes['date'];
+        $sens = $ordre === 'asc' ? 'ASC' : 'DESC';
+        [$source, $params] = $this->source($filtres, $idUtilisateur);
         $requete = $this->db->prepare(
             'SELECT o.id_commande, o.date_commande, o.montant_total,
-                    c.nom_complet AS client, s.code AS statut, s.libelle AS statut_libelle
-             FROM "Order" o
-             JOIN "Customer" c ON c.id_client = o.id_client
-             JOIN "Statut" s ON s.id_statut = o.id_statut
-             WHERE ? IS NULL OR o.id_utilisateur = ?
-             ORDER BY o.date_commande DESC, o.id_commande DESC'
+                    c.nom_complet AS client, s.code AS statut, s.libelle AS statut_libelle '
+            . $source . " ORDER BY $colonne $sens, o.id_commande DESC LIMIT :limite OFFSET :decalage"
         );
-        $requete->execute([$idUtilisateur, $idUtilisateur]);
+        foreach ($params as $cle => $valeur) {
+            $requete->bindValue($cle, $valeur);
+        }
+        $requete->bindValue(':limite', $limite, PDO::PARAM_INT);
+        $requete->bindValue(':decalage', $decalage, PDO::PARAM_INT);
+        $requete->execute();
 
         return $requete->fetchAll();
+    }
+
+    public function compter(array $filtres = [], ?int $idUtilisateur = null): int
+    {
+        [$source, $params] = $this->source($filtres, $idUtilisateur);
+        $requete = $this->db->prepare('SELECT COUNT(*) ' . $source);
+        $requete->execute($params);
+
+        return (int) $requete->fetchColumn();
+    }
+
+    // Les lignes et le compteur utilisent exactement les mêmes critères.
+    private function source(array $filtres, ?int $idUtilisateur = null): array
+    {
+        $sql = 'FROM "Order" o
+                JOIN "Customer" c ON c.id_client = o.id_client
+                JOIN "Statut" s ON s.id_statut = o.id_statut
+                WHERE 1 = 1';
+        $params = [];
+        if ($idUtilisateur !== null) {
+            $sql .= ' AND o.id_utilisateur = :utilisateur';
+            $params[':utilisateur'] = $idUtilisateur;
+        }
+        if (isset($filtres['statut'])) {
+            $sql .= ' AND s.code = :statut';
+            $params[':statut'] = $filtres['statut'];
+        }
+        if (isset($filtres['date'])) {
+            $sql .= ' AND date(o.date_commande) = :jour';
+            $params[':jour'] = $filtres['date'];
+        }
+        if (isset($filtres['q'])) {
+            $sql .= ' AND (instr(lower(c.nom_complet), lower(:q)) > 0 OR instr(lower(s.libelle), lower(:q)) > 0 OR instr(lower(o.id_commande), lower(:q)) > 0)';
+            $params[':q'] = $filtres['q'];
+        }
+
+        return [$sql, $params];
     }
 
     public function trouver(int $idCommande): ?array

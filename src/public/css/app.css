@@ -1159,3 +1159,32 @@ th a:focus-visible {
     outline-offset: 3px;
     border-radius: 3px;
 }
+
+.liste-filtres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: end;
+    padding: 20px;
+    border-bottom: 1px solid var(--line);
+}
+.liste-filtres label {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    font-weight: bold;
+    font-size: .9rem;
+}
+.liste-filtres label:first-of-type { flex: 1 1 260px; }
+.liste-filtres input, .liste-filtres select {
+    min-width: 0;
+    padding: 10px;
+    height: 44px;
+    font: normal 1rem var(--body-font);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: white;
+}
+.liste-filtres button { cursor: pointer; }
+.liste-filtres a { line-height: 44px; }

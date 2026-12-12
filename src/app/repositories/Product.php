@@ -13,7 +13,8 @@ final class Product
         int $limite,
         int $decalage,
         string $tri = 'nom',
-        string $ordre = 'asc'
+        string $ordre = 'asc',
+        array $filtres = []
     ): array {
         // Liste blanche des colonnes autorisées pour le tri.
         $colonnesAutorisees = [
@@ -33,6 +34,7 @@ final class Product
             ? 'DESC'
             : 'ASC';
 
+        [$source, $params] = $this->source($filtres);
         $sql = '
         SELECT
             p.id_produit,
@@ -43,12 +45,7 @@ final class Product
             p.disponible,
             p.id_categorie,
             c.nom AS categorie
-        FROM "Product" p
-        INNER JOIN "Category" c
-            ON c.id_categorie = p.id_categorie
-        WHERE p.supprime_le IS NULL
-          AND c.supprime_le IS NULL
-        ORDER BY ' . $colonne . '
+        ' . $source . ' ORDER BY ' . $colonne . '
             ' . ($colonne === 'p.nom' || $colonne === 'c.nom'
             ? 'COLLATE NOCASE'
             : '') . '
@@ -58,6 +55,9 @@ final class Product
     ';
 
         $requete = $this->db->prepare($sql);
+        foreach ($params as $cle => $valeur) {
+            $requete->bindValue($cle, $valeur);
+        }
 
         $requete->bindValue(':limite', $limite, PDO::PARAM_INT);
         $requete->bindValue(':decalage', $decalage, PDO::PARAM_INT);
@@ -69,18 +69,34 @@ final class Product
     /**
      * Compte les produits actifs.
      */
-    public function compter(): int
+    public function compter(array $filtres = []): int
     {
-        $requete = $this->db->query(
-            'SELECT COUNT(*)
-             FROM "Product" p
-             INNER JOIN "Category" c
-                ON c.id_categorie = p.id_categorie
-             WHERE p.supprime_le IS NULL
-               AND c.supprime_le IS NULL'
-        );
+        [$source, $params] = $this->source($filtres);
+        $requete = $this->db->prepare('SELECT COUNT(*) ' . $source);
+        $requete->execute($params);
 
         return (int) $requete->fetchColumn();
+    }
+
+    // Les lignes et le compteur utilisent exactement les mêmes critères.
+    private function source(array $filtres): array
+    {
+        $sql = 'FROM "Product" p
+        INNER JOIN "Category" c
+            ON c.id_categorie = p.id_categorie
+        WHERE p.supprime_le IS NULL
+          AND c.supprime_le IS NULL';
+        $params = [];
+        if (isset($filtres['categorie'])) {
+            $sql .= ' AND p.id_categorie = :categorie';
+            $params[':categorie'] = $filtres['categorie'];
+        }
+        if (isset($filtres['q'])) {
+            $sql .= ' AND (instr(lower(p.nom), lower(:q)) > 0 OR instr(lower(p.description), lower(:q)) > 0 OR instr(lower(c.nom), lower(:q)) > 0)';
+            $params[':q'] = $filtres['q'];
+        }
+
+        return [$sql, $params];
     }
 
     /**

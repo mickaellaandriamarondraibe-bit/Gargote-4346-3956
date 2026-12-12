@@ -6,15 +6,15 @@
 
 ## Identité du binôme
 
-| Champ                                       | Valeur |
-| ------------------------------------------- | ------ |
-| Membre 1 (user git)                         | …     |
-| ETU 1 (numéro étudiant du membre 1)       | …     |
-| Membre 2 (user git)                         | …     |
-| ETU 2 (numéro étudiant du membre 2)       | …     |
-| Contexte choisi (gargote, papeterie, autre) | …     |
-| Nom du projet                               | …     |
-| Adresse du dépôt Git                      | …     |
+| Champ                                       | Valeur                                                              |
+| ------------------------------------------- | ------------------------------------------------------------------- |
+| Membre 1 (usergit)                          | Mickaella                                                           |
+| ETU 1 (numéro étudiant du membre 1)       | ETU004346                                                           |
+| Membre 2 (usergit)                          | BollyOlf                                                            |
+| ETU 2 (numéro étudiant du membre 2)       | ETU003956                                                           |
+| Contexte choisi (gargote, papeterie, autre) | Gargote                                                             |
+| Nom du projet                               | Gargote-4346-3956                                                   |
+| Adresse du dépôt Git                      | https://github.com/mickaellaandriamarondraibe-bit/Gargote-4346-3956 |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -53,11 +53,11 @@
 
 | Fonction                                                            | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Tables `Category` et `Product` ajoutées au schéma             | [ ]  | …   | …                                       |
-| Liste des produits avec leur catégorie                             | [ ]  | …   | …                                       |
-| Détail d'un produit                                                | [ ]  | …   | …                                       |
-| Création et modification d'un produit (prix, stock, catégorie)    | [ ]  | …   | …                                       |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ]  | …   | …                                       |
+| Tables `Category` et `Product` ajoutées au schéma             | [X]  | 08/12/2026   | ETU1                                       |
+| Liste des produits avec leur catégorie                             | [X]  | 11/12/2026   | ETU2                                       |
+| Détail d'un produit                                                | [X]  | 11/12/2026   | ETU2                                       |
+| Création et modification d'un produit (prix, stock, catégorie)    | [X]  | 11/12/2026   | ETU2                                       |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [X]  | 11/12/2026   | ETU2                                       |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -92,15 +92,17 @@ un utilisateur qui ouvre la commande n° 3, créée par le gestionnaire, reçoit
 
 | Fonction                                                                | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ----------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Tri par colonne sur l'ensemble des données (côté serveur)            | [ ]  | …   | …                                       |
-| Recherche textuelle avec délai de déclenchement                       | [ ]  | …   | …                                       |
-| Filtres (statut, date, catégorie)                                      | [ ]  | …   | …                                       |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ]  | …   | …                                       |
-| Message clair quand aucun résultat ne correspond                       | [ ]  | …   | …                                       |
+| Tri par colonne sur l'ensemble des données (côté serveur)            | [x]  | 12/12/2026 | ETU2 |
+| Recherche textuelle avec délai de déclenchement                       | [x]  | 12/12/2026 | ETU2 |
+| Filtres (statut, date, catégorie)                                      | [x]  | 12/12/2026 | ETU2 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x]  | 12/12/2026 | ETU2 |
+| Message clair quand aucun résultat ne correspond                       | [x]  | 12/12/2026 | ETU2 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 
-…
+1. Sur la page Produits, le formulaire envoie la catégorie choisie dans l’URL avec la méthode GET.
+2. Le contrôleur `ProductController` vérifie que l’identifiant reçu est un entier positif et le transmet au modèle `Product`.
+3. Le modèle ajoute `AND p.id_categorie = :categorie` à la clause `WHERE` et lie l’identifiant à `:categorie` pour compter et lister les produits correspondants.
 
 **Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
 

@@ -1,36 +1,3 @@
-<?php
-$parametresPagination = [
-    'tri' => $triActuel,
-    'ordre' => $ordreActuel,
-];
-
-$urlPage = static function (int $numeroPage) use ($parametresPagination): string {
-    return '?' . http_build_query(
-        $parametresPagination + ['page' => $numeroPage]
-    );
-};
-
-$urlTri = static function (string $colonne) use ($triActuel, $ordreActuel): string {
-    $nouvelOrdre = (
-        $triActuel === $colonne && $ordreActuel === 'asc'
-    ) ? 'desc' : 'asc';
-
-    return '?' . http_build_query([
-        'tri' => $colonne,
-        'ordre' => $nouvelOrdre,
-        'page' => 1,
-    ]);
-};
-
-$indicateurTri = static function (string $colonne) use ($triActuel, $ordreActuel): string {
-    if ($triActuel !== $colonne) {
-        return '';
-    }
-
-    return $ordreActuel === 'asc' ? ' ↑' : ' ↓';
-};
-?>
-
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -76,11 +43,17 @@ $indicateurTri = static function (string $colonne) use ($triActuel, $ordreActuel
                 </div>
             </div>
 
+            <?php require __DIR__ . '/../partials/filtres.php'; ?>
             <?php if ($clients === []): ?>
                 <div class="empty-state">
+                    <?php if ($filtres): ?>
+                        <h3>Aucun résultat ne correspond à vos critères</h3>
+                        <p>Modifiez votre recherche ou réinitialisez les filtres.</p>
+                    <?php else: ?>
                     <span class="empty-icon" aria-hidden="true">◎</span>
                     <h3>Aucun client pour le moment</h3>
                     <p>Les clients enregistrés apparaîtront dans cette liste.</p>
+                    <?php endif; ?>
                 </div>
             <?php else: ?>
                 <div class="table-scroll" tabindex="0" role="region" aria-label="Liste des clients, défilement horizontal possible">

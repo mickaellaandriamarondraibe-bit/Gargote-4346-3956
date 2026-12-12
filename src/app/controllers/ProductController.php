@@ -15,6 +15,13 @@ class ProductController
 
         $produitModel = $this->creerModele();
 
+        $texte = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+        $filtres = $texte === '' ? [] : ['q' => $texte];
+        $categorie = filter_var($_GET['categorie'] ?? '', FILTER_VALIDATE_INT);
+        if ($categorie > 0) {
+            $filtres['categorie'] = $categorie;
+        }
+
         // Colonnes autorisées pour le tri.
         $trisAutorises = [
             'nom',
@@ -43,7 +50,7 @@ class ProductController
         }
 
         // Pagination.
-        $nombreProduits = $produitModel->compter();
+        $nombreProduits = $produitModel->compter($filtres);
         $nombrePages = max(
             1,
             (int) ceil($nombreProduits / self::PRODUITS_PAR_PAGE)
@@ -62,7 +69,8 @@ class ProductController
             self::PRODUITS_PAR_PAGE,
             $decalage,
             $tri,
-            $ordre
+            $ordre,
+            $filtres
         );
 
         $premierResultat = $nombreProduits > 0
@@ -76,6 +84,7 @@ class ProductController
 
         Flight::render('product/index', [
             'produits' => $produits,
+            'categories' => $this->creerCategories()->lister(),
             'page' => $page,
             'nombrePages' => $nombrePages,
             'nombreProduits' => $nombreProduits,
@@ -83,6 +92,7 @@ class ProductController
             'dernierResultat' => $dernierResultat,
             'flash' => $_SESSION['flash'] ?? null,
             'peutModifier' => $this->peutModifier(),
+            'filtres' => $filtres,
             'triActuel' => $tri,
             'ordreActuel' => $ordre,
         ]);
