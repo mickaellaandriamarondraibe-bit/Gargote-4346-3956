@@ -6,9 +6,9 @@
     min-height: 48px;
     padding: 10px 13px;
     color: var(--ink);
-    background: #fffdf7;
-    border: 1px solid #d9bf97;
-    border-radius: 9px;
+    background: #fff;
+    border: 1px solid #d8cab6;
+    border-radius: 8px;
     font: inherit;
 }
 
@@ -40,8 +40,8 @@
     height: 48px;
     color: var(--brand-dark);
     background: transparent;
-    border: 1px solid #e5c99b;
-    border-radius: 9px;
+    border: 1px solid #dccfbd;
+    border-radius: 8px;
     font-size: 1.4rem;
     cursor: pointer;
 }
@@ -53,17 +53,17 @@
 .bouton-ajouter {
     margin: 4px 0 24px;
     padding: 10px 14px;
-    color: var(--brand);
-    background: transparent;
-    border: 1px dashed var(--brand);
-    border-radius: 9px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid #dccfbd;
+    border-radius: 8px;
     font: inherit;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
 }
 
 .bouton-ajouter:hover {
-    background: #fff4d6;
+    background: #f7f2ea;
 }
 
 /* Téléphone : colonne quantité plus étroite pour laisser la place au produit. */

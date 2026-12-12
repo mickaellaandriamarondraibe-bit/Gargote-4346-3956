@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/css/commandes.css">
 </head>
 <body>
-    <?php $sectionActive = 'commandes'; require __DIR__ . '/../partials/header.php'; ?>
+    <?php $sectionActive = 'commandes'; require __DIR__ . '/../partials/header.php'; require_once __DIR__ . '/../partials/vignette.php'; ?>
 
     <main class="page-shell">
         <section class="page-heading">
@@ -51,7 +51,7 @@
                         <tbody>
                             <?php foreach ($lignes as $ligne): ?>
                                 <tr>
-                                    <td><?= htmlspecialchars($ligne['nom']) ?></td>
+                                    <td><?= vignettePlat($ligne['categorie']) ?><?= htmlspecialchars($ligne['nom']) ?></td>
                                     <td><?= $ligne['quantite'] ?></td>
                                     <td><?= number_format($ligne['prix_unitaire'], 0, ',', ' ') ?> Ar</td>
                                     <td><?= number_format($ligne['quantite'] * $ligne['prix_unitaire'], 0, ',', ' ') ?> Ar</td>
