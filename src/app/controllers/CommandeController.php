@@ -22,8 +22,40 @@ class CommandeController
         // L'utilisateur ne voit que ses propres commandes.
         $estUtilisateur = $_SESSION['utilisateur']['role'] === 'utilisateur';
 
+        $texte = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+        $filtres = $texte === '' ? [] : ['q' => $texte];
+        $statuts = ['draft' => 'Brouillon', 'validated' => 'Validée',
+            'delivered' => 'Livrée', 'cancelled' => 'Annulée'];
+        $statut = $_GET['statut'] ?? '';
+        if (is_string($statut) && isset($statuts[$statut])) {
+            $filtres['statut'] = $statut;
+        }
+        $date = $_GET['date'] ?? '';
+        if (is_string($date) && preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $date, $m)
+            && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            $filtres['date'] = $date;
+        }
+
+        $tri = $_GET['tri'] ?? 'date';
+        if (!in_array($tri, ['numero', 'date', 'client', 'statut', 'total'], true)) {
+            $tri = 'date';
+        }
+        $ordre = ($_GET['ordre'] ?? '') === 'asc' ? 'asc' : 'desc';
+        $modele = new Commande(Flight::db());
+        $idUtilisateur = $estUtilisateur ? (int) $_SESSION['utilisateur']['id'] : null;
+        $total = $modele->compter($filtres, $idUtilisateur);
+        $nombrePages = max(1, (int) ceil($total / 10));
+        $page = max(1, min($nombrePages, filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT) ?: 1));
+
         Flight::render('commande/index', [
-            'commandes' => (new Commande(Flight::db()))->lister($estUtilisateur ? (int) $_SESSION['utilisateur']['id'] : null),
+            'commandes' => $modele->lister($idUtilisateur, 10, ($page - 1) * 10, $tri, $ordre, $filtres),
+            'page' => $page,
+            'nombrePages' => $nombrePages,
+            'total' => $total,
+            'triActuel' => $tri,
+            'ordreActuel' => $ordre,
+            'statuts' => $statuts,
+            'filtres' => $filtres,
             'peutCreer' => in_array($_SESSION['utilisateur']['role'], ['utilisateur', 'gestionnaire']),
             'message' => $message,
         ]);

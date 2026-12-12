@@ -2,34 +2,74 @@
 
 final class Client
 {
-    public function __construct(private PDO $db)
-    {
-    }
+    public function __construct(private PDO $db) {}
 
-    /** @return array<int, array{id_client: int, nom: string, e_mail: string|null, num_tel: string}> */
-    public function lister(int $limite, int $decalage): array
-    {
-        $requete = $this->db->prepare(
-            'SELECT id_client, nom_complet AS nom, email AS e_mail, telephone AS num_tel
-             FROM "Customer"
-             WHERE supprime_le IS NULL
-             ORDER BY nom_complet COLLATE NOCASE ASC, id_client ASC
-             LIMIT :limite OFFSET :decalage'
-        );
+    /**
+     * Liste les clients avec un tri côté serveur.
+     *
+     * @return array<int, array{id_client: int, nom: string, e_mail: string|null, num_tel: string}>
+     */
+    public function lister(
+        int $limite,
+        int $decalage,
+        string $tri = 'nom',
+        string $ordre = 'asc',
+        array $filtres = []
+    ): array {
+        // Liste blanche : seules ces colonnes peuvent être utilisées pour le tri.
+        $colonnesAutorisees = [
+            'nom' => 'nom_complet',
+            'email' => 'email',
+            'telephone' => 'telephone',
+        ];
+
+        // Valeurs de secours si un paramètre inattendu est transmis.
+        $colonne = $colonnesAutorisees[$tri] ?? $colonnesAutorisees['nom'];
+        $sens = strtolower($ordre) === 'desc' ? 'DESC' : 'ASC';
+
+        [$source, $params] = $this->source($filtres);
+        $sql = '
+        SELECT
+            id_client,
+            nom_complet AS nom,
+            email AS e_mail,
+            telephone AS num_tel
+        ' . $source . ' ORDER BY ' . $colonne . ' COLLATE NOCASE ' . $sens . ',
+                 id_client ASC
+        LIMIT :limite OFFSET :decalage
+    ';
+
+        $requete = $this->db->prepare($sql);
+        foreach ($params as $cle => $valeur) {
+            $requete->bindValue($cle, $valeur);
+        }
         $requete->bindValue(':limite', $limite, PDO::PARAM_INT);
         $requete->bindValue(':decalage', $decalage, PDO::PARAM_INT);
         $requete->execute();
 
         return $requete->fetchAll();
     }
-
-    public function compter(): int
+    public function compter(array $filtres = []): int
     {
-        $requete = $this->db->query(
-            'SELECT COUNT(*) FROM "Customer" WHERE supprime_le IS NULL'
-        );
+        [$source, $params] = $this->source($filtres);
+        $requete = $this->db->prepare('SELECT COUNT(*) ' . $source);
+        $requete->execute($params);
 
         return (int) $requete->fetchColumn();
+    }
+
+    // Les lignes et le compteur utilisent exactement les mêmes critères.
+    private function source(array $filtres): array
+    {
+        $sql = 'FROM "Customer"
+        WHERE supprime_le IS NULL';
+        $params = [];
+        if (isset($filtres['q'])) {
+            $sql .= ' AND (instr(lower(nom_complet), lower(:q)) > 0 OR instr(lower(email), lower(:q)) > 0 OR instr(lower(telephone), lower(:q)) > 0)';
+            $params[':q'] = $filtres['q'];
+        }
+
+        return [$sql, $params];
     }
 
     /** @return array{id_client: int, nom: string, e_mail: string|null, num_tel: string}|null */

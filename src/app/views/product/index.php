@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Produits - Gargote</title>
     <link rel="stylesheet" href="/css/app.css">
 </head>
+
 <body>
-    <?php $sectionActive = 'produits'; require __DIR__ . '/../partials/header.php'; ?>
+    <?php $sectionActive = 'produits';
+    require __DIR__ . '/../partials/header.php'; ?>
 
     <main class="page-shell">
         <div class="breadcrumbs" aria-label="Fil d’Ariane">
@@ -51,27 +54,58 @@
                 </div>
             </div>
 
+            <?php require __DIR__ . '/../partials/filtres.php'; ?>
             <?php if ($produits === []): ?>
                 <div class="empty-state">
+                    <?php if ($filtres): ?>
+                        <h3>Aucun résultat ne correspond à vos critères</h3>
+                        <p>Modifiez votre recherche ou réinitialisez les filtres.</p>
+                    <?php else: ?>
                     <span class="empty-icon" aria-hidden="true">◎</span>
                     <h3>Aucun produit pour le moment</h3>
                     <p>Les produits enregistrés apparaîtront dans cette liste.</p>
+                    <?php endif; ?>
                 </div>
             <?php else: ?>
 
                 <div class="table-scroll" tabindex="0" role="region"
-                     aria-label="Liste des produits, défilement horizontal possible">
+                    aria-label="Liste des produits, défilement horizontal possible">
 
                     <table>
                         <thead>
                             <tr>
-                                <th scope="col">Produit</th>
-                                <th scope="col">Catégorie</th>
-                                <th scope="col">Prix</th>
-                                <th scope="col">Stock</th>
-                                <th scope="col">Disponibilité</th>
+                                <th>
+                                    <a href="<?= htmlspecialchars($urlTri('nom'), ENT_QUOTES, 'UTF-8') ?>">
+                                        Produit<?= $indicateurTri('nom') ?>
+                                    </a>
+                                </th>
+
+                                <th>
+                                    <a href="<?= htmlspecialchars($urlTri('categorie'), ENT_QUOTES, 'UTF-8') ?>">
+                                        Catégorie<?= $indicateurTri('categorie') ?>
+                                    </a>
+                                </th>
+
+                                <th>
+                                    <a href="<?= htmlspecialchars($urlTri('prix'), ENT_QUOTES, 'UTF-8') ?>">
+                                        Prix<?= $indicateurTri('prix') ?>
+                                    </a>
+                                </th>
+
+                                <th>
+                                    <a href="<?= htmlspecialchars($urlTri('stock'), ENT_QUOTES, 'UTF-8') ?>">
+                                        Stock<?= $indicateurTri('stock') ?>
+                                    </a>
+                                </th>
+
+                                <th>
+                                    <a href="<?= htmlspecialchars($urlTri('disponibilite'), ENT_QUOTES, 'UTF-8') ?>">
+                                        Disponibilité<?= $indicateurTri('disponibilite') ?>
+                                    </a>
+                                </th>
+
                                 <?php if ($peutModifier): ?>
-                                    <th scope="col">Actions</th>
+                                    <th>Actions</th>
                                 <?php endif; ?>
                             </tr>
                         </thead>
@@ -81,7 +115,7 @@
                                 <tr>
                                     <td class="client-name">
                                         <a class="client-detail-link"
-                                           href="/produits/<?= (int) $produit['id_produit'] ?>">
+                                            href="/produits/<?= (int) $produit['id_produit'] ?>">
                                             <?= htmlspecialchars(
                                                 (string) $produit['nom'],
                                                 ENT_QUOTES,
@@ -124,7 +158,7 @@
                                     <?php if ($peutModifier): ?>
                                         <td class="row-actions">
                                             <a class="text-action"
-                                               href="/produits/<?= (int) $produit['id_produit'] ?>/modifier">
+                                                href="/produits/<?= (int) $produit['id_produit'] ?>/modifier">
                                                 Modifier
                                             </a>
                                         </td>
@@ -150,10 +184,8 @@
                         <nav class="pagination" aria-label="Pagination des produits">
 
                             <?php if ($page > 1): ?>
-                                <a class="page-link"
-                                   href="?page=<?= $page - 1 ?>"
-                                   rel="prev">
-                                    ← <span>Précédent</span>
+                                <a href="<?= htmlspecialchars($urlPage($page - 1), ENT_QUOTES, 'UTF-8') ?>">
+                                    Précédent
                                 </a>
                             <?php else: ?>
                                 <span class="page-link disabled" aria-disabled="true">
@@ -167,10 +199,8 @@
                             </span>
 
                             <?php if ($page < $nombrePages): ?>
-                                <a class="page-link"
-                                   href="?page=<?= $page + 1 ?>"
-                                   rel="next">
-                                    <span>Suivant</span> →
+                                <a href="<?= htmlspecialchars($urlPage($page + 1), ENT_QUOTES, 'UTF-8') ?>">
+                                    Suivant
                                 </a>
                             <?php else: ?>
                                 <span class="page-link disabled" aria-disabled="true">
@@ -189,4 +219,5 @@
         </footer>
     </main>
 </body>
+
 </html>
