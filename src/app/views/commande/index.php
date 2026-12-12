@@ -15,7 +15,7 @@
             <div>
                 <p class="eyebrow">ESPACE DE GESTION</p>
                 <h1>Commandes</h1>
-                <p class="subtitle">Les plus récentes en premier.</p>
+                <p class="subtitle">Suivez les commandes et leur statut.</p>
             </div>
             <?php if ($peutCreer): ?>
                 <div class="heading-actions">
@@ -29,21 +29,27 @@
         <?php endif; ?>
 
         <section class="panel">
+            <?php require __DIR__ . '/../partials/filtres.php'; ?>
             <?php if ($commandes === []): ?>
                 <div class="empty-state">
+                    <?php if ($filtres): ?>
+                        <h3>Aucun résultat ne correspond à vos critères</h3>
+                        <p>Modifiez votre recherche ou réinitialisez les filtres.</p>
+                    <?php else: ?>
                     <h3>Aucune commande pour le moment</h3>
                     <p>Les commandes saisies apparaîtront ici.</p>
+                    <?php endif; ?>
                 </div>
             <?php else: ?>
                 <div class="table-scroll">
                     <table>
                         <thead>
                             <tr>
-                                <th>N°</th>
-                                <th>Date</th>
-                                <th>Client</th>
-                                <th>Statut</th>
-                                <th>Total</th>
+                                <th scope="col"><a href="<?= htmlspecialchars($urlTri('numero')) ?>">N°<?= $indicateurTri('numero') ?></a></th>
+                                <th scope="col"><a href="<?= htmlspecialchars($urlTri('date')) ?>">Date<?= $indicateurTri('date') ?></a></th>
+                                <th scope="col"><a href="<?= htmlspecialchars($urlTri('client')) ?>">Client<?= $indicateurTri('client') ?></a></th>
+                                <th scope="col"><a href="<?= htmlspecialchars($urlTri('statut')) ?>">Statut<?= $indicateurTri('statut') ?></a></th>
+                                <th scope="col"><a href="<?= htmlspecialchars($urlTri('total')) ?>">Total<?= $indicateurTri('total') ?></a></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -58,6 +64,20 @@
                             <?php endforeach; ?>
                         </tbody>
                     </table>
+                </div>
+                <div class="pagination-bar">
+                    <p class="results-summary"><?= (int) $total ?> commande<?= $total > 1 ? 's' : '' ?></p>
+                    <?php if ($nombrePages > 1): ?>
+                        <nav class="pagination" aria-label="Pagination des commandes">
+                            <?php if ($page > 1): ?>
+                                <a class="page-link" href="<?= htmlspecialchars($urlPage($page - 1)) ?>">← Précédent</a>
+                            <?php endif; ?>
+                            <span>Page <?= $page ?> sur <?= $nombrePages ?></span>
+                            <?php if ($page < $nombrePages): ?>
+                                <a class="page-link" href="<?= htmlspecialchars($urlPage($page + 1)) ?>">Suivant →</a>
+                            <?php endif; ?>
+                        </nav>
+                    <?php endif; ?>
                 </div>
             <?php endif; ?>
         </section>

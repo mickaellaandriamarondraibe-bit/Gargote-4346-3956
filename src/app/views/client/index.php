@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Clients - Gargote</title>
     <link rel="stylesheet" href="/css/app.css">
 </head>
+
 <body>
-    <?php $sectionActive = 'clients'; require __DIR__ . '/../partials/header.php'; ?>
+    <?php $sectionActive = 'clients';
+    require __DIR__ . '/../partials/header.php'; ?>
 
     <main class="page-shell">
         <div class="breadcrumbs" aria-label="Fil d’Ariane">
@@ -43,20 +46,41 @@
                 </div>
             </div>
 
+            <?php require __DIR__ . '/../partials/filtres.php'; ?>
             <?php if ($clients === []): ?>
                 <div class="empty-state">
+                    <?php if ($filtres): ?>
+                        <h3>Aucun résultat ne correspond à vos critères</h3>
+                        <p>Modifiez votre recherche ou réinitialisez les filtres.</p>
+                    <?php else: ?>
                     <span class="empty-icon" aria-hidden="true">◎</span>
                     <h3>Aucun client pour le moment</h3>
                     <p>Les clients enregistrés apparaîtront dans cette liste.</p>
+                    <?php endif; ?>
                 </div>
             <?php else: ?>
                 <div class="table-scroll" tabindex="0" role="region" aria-label="Liste des clients, défilement horizontal possible">
                     <table>
                         <thead>
                             <tr>
-                                <th scope="col">Nom</th>
-                                <th scope="col">Adresse e-mail</th>
-                                <th scope="col">Téléphone</th>
+                                <th scope="col">
+                                    <a href="<?= htmlspecialchars($urlTri('nom'), ENT_QUOTES, 'UTF-8') ?>">
+                                        Nom<?= htmlspecialchars($indicateurTri('nom'), ENT_QUOTES, 'UTF-8') ?>
+                                    </a>
+                                </th>
+
+                                <th scope="col">
+                                    <a href="<?= htmlspecialchars($urlTri('email'), ENT_QUOTES, 'UTF-8') ?>">
+                                        Adresse e-mail<?= htmlspecialchars($indicateurTri('email'), ENT_QUOTES, 'UTF-8') ?>
+                                    </a>
+                                </th>
+
+                                <th scope="col">
+                                    <a href="<?= htmlspecialchars($urlTri('telephone'), ENT_QUOTES, 'UTF-8') ?>">
+                                        Téléphone<?= htmlspecialchars($indicateurTri('telephone'), ENT_QUOTES, 'UTF-8') ?>
+                                    </a>
+                                </th>
+
                                 <th scope="col">Actions</th>
                             </tr>
                         </thead>
@@ -95,16 +119,24 @@
                     <?php if ($nombrePages > 1): ?>
                         <nav class="pagination" aria-label="Pagination des clients">
                             <?php if ($page > 1): ?>
-                                <a class="page-link" href="?page=<?= $page - 1 ?>" rel="prev" aria-label="Page précédente">← <span>Précédent</span></a>
-                            <?php else: ?>
+                                <a class="page-link"
+                                    href="<?= htmlspecialchars($urlPage($page - 1), ENT_QUOTES, 'UTF-8') ?>"
+                                    rel="prev"
+                                    aria-label="Page précédente">
+                                    ← <span>Précédent</span>
+                                </a> <?php else: ?>
                                 <span class="page-link disabled" aria-disabled="true">← <span>Précédent</span></span>
                             <?php endif; ?>
 
                             <span class="page-indicator">Page <strong><?= (int) $page ?></strong> sur <?= (int) $nombrePages ?></span>
 
                             <?php if ($page < $nombrePages): ?>
-                                <a class="page-link" href="?page=<?= $page + 1 ?>" rel="next" aria-label="Page suivante"><span>Suivant</span> →</a>
-                            <?php else: ?>
+                                <a class="page-link"
+                                    href="<?= htmlspecialchars($urlPage($page + 1), ENT_QUOTES, 'UTF-8') ?>"
+                                    rel="next"
+                                    aria-label="Page suivante">
+                                    <span>Suivant</span> →
+                                </a> <?php else: ?>
                                 <span class="page-link disabled" aria-disabled="true"><span>Suivant</span> →</span>
                             <?php endif; ?>
                         </nav>
@@ -116,4 +148,5 @@
         <footer class="page-footer">Gargote Snack <span aria-hidden="true">·</span> Gestion de la clientèle</footer>
     </main>
 </body>
+
 </html>

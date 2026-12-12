@@ -25,6 +25,24 @@ try {
     verifier((int) $pdo->query('SELECT COUNT(*) FROM "User"')->fetchColumn() === 3, 'Le seed doit créer trois utilisateurs.');
     verifier((int) $pdo->query('SELECT COUNT(*) FROM "Customer"')->fetchColumn() === 3, 'Le seed doit créer trois clients.');
 
+    require_once __DIR__ . '/../app/repositories/Client.php';
+    require_once __DIR__ . '/../app/repositories/Product.php';
+    require_once __DIR__ . '/../app/repositories/Commande.php';
+
+    $clients = new Client($pdo);
+    verifier($clients->compter(['q' => '%']) === 0, 'La recherche doit traiter % comme un caractère.');
+    $produits = new Product($pdo);
+    $criteres = ['categorie' => 1, 'q' => 'VARY'];
+    verifier($produits->compter($criteres) === 3, 'Nombre de produits filtrés incorrect.');
+    $page = $produits->lister(1, 1, 'prix', 'asc', $criteres);
+    verifier((int) $page[0]['prix'] === 7500, 'Le tri doit précéder la pagination.');
+
+    $commandes = new Commande($pdo);
+    $criteres = ['date' => '2026-12-08', 'statut' => 'validated', 'q' => 'Valid'];
+    verifier($commandes->compter($criteres, 3) === 1, 'Filtres de commande incorrects.');
+    verifier($commandes->lister(2, 10, 0, 'total', 'desc', $criteres) === [], 'Commande hors périmètre.');
+    verifier($commandes->compter(['date' => '2026-12-09']) === 0, 'Filtre de date ignoré.');
+
     $hash = (string) $pdo->query('SELECT mot_de_passe_hache FROM "User" LIMIT 1')->fetchColumn();
     verifier(password_verify('Gargote123!', $hash), 'Le mot de passe de démonstration ne correspond pas au seed.');
 

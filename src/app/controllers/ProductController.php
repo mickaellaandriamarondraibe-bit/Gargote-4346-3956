@@ -15,39 +15,86 @@ class ProductController
 
         $produitModel = $this->creerModele();
 
-        $nombreProduits = $produitModel->compter();
+        $texte = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+        $filtres = $texte === '' ? [] : ['q' => $texte];
+        $categorie = filter_var($_GET['categorie'] ?? '', FILTER_VALIDATE_INT);
+        if ($categorie > 0) {
+            $filtres['categorie'] = $categorie;
+        }
+
+        // Colonnes autorisées pour le tri.
+        $trisAutorises = [
+            'nom',
+            'categorie',
+            'prix',
+            'stock',
+            'disponibilite',
+        ];
+
+        // Récupération et validation du tri.
+        $tri = isset($_GET['tri']) && is_string($_GET['tri'])
+            ? $_GET['tri']
+            : 'nom';
+
+        if (!in_array($tri, $trisAutorises, true)) {
+            $tri = 'nom';
+        }
+
+        // Récupération et validation de l'ordre.
+        $ordre = isset($_GET['ordre']) && is_string($_GET['ordre'])
+            ? strtolower($_GET['ordre'])
+            : 'asc';
+
+        if (!in_array($ordre, ['asc', 'desc'], true)) {
+            $ordre = 'asc';
+        }
+
+        // Pagination.
+        $nombreProduits = $produitModel->compter($filtres);
         $nombrePages = max(
             1,
             (int) ceil($nombreProduits / self::PRODUITS_PAR_PAGE)
         );
 
-        $pageDemandee = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
+        $page = isset($_GET['page']) && is_numeric($_GET['page'])
+            ? (int) $_GET['page']
+            : 1;
 
-        if ($pageDemandee === false || $pageDemandee === null) {
-            $pageDemandee = 1;
-        }
-
-        $page = max(1, min($pageDemandee ?: 1, $nombrePages));
+        $page = max(1, min($page, $nombrePages));
 
         $decalage = ($page - 1) * self::PRODUITS_PAR_PAGE;
 
+        // Récupération des produits avec le tri choisi.
+        $produits = $produitModel->lister(
+            self::PRODUITS_PAR_PAGE,
+            $decalage,
+            $tri,
+            $ordre,
+            $filtres
+        );
+
+        $premierResultat = $nombreProduits > 0
+            ? $decalage + 1
+            : 0;
+
+        $dernierResultat = min(
+            $decalage + self::PRODUITS_PAR_PAGE,
+            $nombreProduits
+        );
+
         Flight::render('product/index', [
-            'produits' => $produitModel->lister(
-                self::PRODUITS_PAR_PAGE,
-                $decalage
-            ),
+            'produits' => $produits,
+            'categories' => $this->creerCategories()->lister(),
             'page' => $page,
             'nombrePages' => $nombrePages,
             'nombreProduits' => $nombreProduits,
-            'premierResultat' => $nombreProduits === 0
-                ? 0
-                : $decalage + 1,
-            'dernierResultat' => min(
-                $decalage + self::PRODUITS_PAR_PAGE,
-                $nombreProduits
-            ),
-            'flash' => $this->lireFlash(),
+            'premierResultat' => $premierResultat,
+            'dernierResultat' => $dernierResultat,
+            'flash' => $_SESSION['flash'] ?? null,
             'peutModifier' => $this->peutModifier(),
+            'filtres' => $filtres,
+            'triActuel' => $tri,
+            'ordreActuel' => $ordre,
         ]);
     }
 
@@ -283,7 +330,8 @@ class ProductController
             'prix' => $prix,
             'stock' => $stock,
             'id_categorie' => $idCategorie,
-            'disponible' => (string) ($_POST['disponible'] ?? '1') === '1' ? 1 : 0,        ];
+            'disponible' => (string) ($_POST['disponible'] ?? '1') === '1' ? 1 : 0,
+        ];
     }
 
     /**

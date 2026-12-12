@@ -2,58 +2,101 @@
 
 final class Product
 {
-    public function __construct(private PDO $db)
-    {
-    }
+    public function __construct(private PDO $db) {}
 
     /**
-     * Liste les produits avec le nom de leur catégorie.
+     * Liste les produits avec leur catégorie et un tri côté serveur.
      *
      * @return array<int, array>
      */
-    public function lister(int $limite, int $decalage): array
-    {
-        $requete = $this->db->prepare(
-            'SELECT
-                p.id_produit,
-                p.nom,
-                p.description,
-                p.prix,
-                p.stock,
-                p.disponible,
-                p.id_categorie,
-                c.nom AS categorie
-             FROM "Product" p
-             INNER JOIN "Category" c
-                ON c.id_categorie = p.id_categorie
-             WHERE p.supprime_le IS NULL
-               AND c.supprime_le IS NULL
-             ORDER BY p.nom COLLATE NOCASE ASC, p.id_produit ASC
-             LIMIT :limite OFFSET :decalage'
-        );
+    public function lister(
+        int $limite,
+        int $decalage,
+        string $tri = 'nom',
+        string $ordre = 'asc',
+        array $filtres = []
+    ): array {
+        // Liste blanche des colonnes autorisées pour le tri.
+        $colonnesAutorisees = [
+            'nom' => 'p.nom',
+            'categorie' => 'c.nom',
+            'prix' => 'p.prix',
+            'stock' => 'p.stock',
+            'disponibilite' => 'p.disponible',
+        ];
+
+        // Sécurisation du nom de colonne.
+        $colonne = $colonnesAutorisees[$tri]
+            ?? $colonnesAutorisees['nom'];
+
+        // Seuls ASC et DESC sont autorisés.
+        $sens = strtolower($ordre) === 'desc'
+            ? 'DESC'
+            : 'ASC';
+
+        [$source, $params] = $this->source($filtres);
+        $sql = '
+        SELECT
+            p.id_produit,
+            p.nom,
+            p.description,
+            p.prix,
+            p.stock,
+            p.disponible,
+            p.id_categorie,
+            c.nom AS categorie
+        ' . $source . ' ORDER BY ' . $colonne . '
+            ' . ($colonne === 'p.nom' || $colonne === 'c.nom'
+            ? 'COLLATE NOCASE'
+            : '') . '
+            ' . $sens . ',
+            p.id_produit ASC
+        LIMIT :limite OFFSET :decalage
+    ';
+
+        $requete = $this->db->prepare($sql);
+        foreach ($params as $cle => $valeur) {
+            $requete->bindValue($cle, $valeur);
+        }
 
         $requete->bindValue(':limite', $limite, PDO::PARAM_INT);
         $requete->bindValue(':decalage', $decalage, PDO::PARAM_INT);
+
         $requete->execute();
 
         return $requete->fetchAll();
     }
-
     /**
      * Compte les produits actifs.
      */
-    public function compter(): int
+    public function compter(array $filtres = []): int
     {
-        $requete = $this->db->query(
-            'SELECT COUNT(*)
-             FROM "Product" p
-             INNER JOIN "Category" c
-                ON c.id_categorie = p.id_categorie
-             WHERE p.supprime_le IS NULL
-               AND c.supprime_le IS NULL'
-        );
+        [$source, $params] = $this->source($filtres);
+        $requete = $this->db->prepare('SELECT COUNT(*) ' . $source);
+        $requete->execute($params);
 
         return (int) $requete->fetchColumn();
+    }
+
+    // Les lignes et le compteur utilisent exactement les mêmes critères.
+    private function source(array $filtres): array
+    {
+        $sql = 'FROM "Product" p
+        INNER JOIN "Category" c
+            ON c.id_categorie = p.id_categorie
+        WHERE p.supprime_le IS NULL
+          AND c.supprime_le IS NULL';
+        $params = [];
+        if (isset($filtres['categorie'])) {
+            $sql .= ' AND p.id_categorie = :categorie';
+            $params[':categorie'] = $filtres['categorie'];
+        }
+        if (isset($filtres['q'])) {
+            $sql .= ' AND (instr(lower(p.nom), lower(:q)) > 0 OR instr(lower(p.description), lower(:q)) > 0 OR instr(lower(c.nom), lower(:q)) > 0)';
+            $params[':q'] = $filtres['q'];
+        }
+
+        return [$sql, $params];
     }
 
     /**
