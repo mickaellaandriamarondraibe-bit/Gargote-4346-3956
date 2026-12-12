@@ -92,7 +92,7 @@
                             <tr>
                                 <td><a class="client-detail-link" href="/commandes/<?= $c['id_commande'] ?>">#<?= $c['id_commande'] ?></a></td>
                                 <td><?= date('d/m/Y H:i', strtotime($c['date_commande'])) ?></td>
-                                <td><?= htmlspecialchars($c['client']) ?></td>
+                                <td><span class="avatar" aria-hidden="true"><?= mb_strtoupper(mb_substr($c['client'], 0, 1)) ?></span><?= htmlspecialchars($c['client']) ?></td>
                                 <td><span class="statut statut-<?= $c['statut'] ?>"><?= htmlspecialchars($c['statut_libelle']) ?></span></td>
                                 <td><?= number_format($c['montant_total'], 0, ',', ' ') ?> Ar</td>
                             </tr>

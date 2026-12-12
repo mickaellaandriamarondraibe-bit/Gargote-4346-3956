@@ -20,6 +20,7 @@ $classeActive = static fn(string $section): string => $sectionActive === $sectio
                 <a class="nav-link<?= $classeActive('produits') ?>" href="/produits">
                     Produits
                 </a>
+                <a class="nav-link<?= $classeActive('profil') ?>" href="/profil">Mon profil</a>
                 <form class="nav-logout-form" method="post" action="/deconnexion">
                     <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">
                     <button class="nav-link nav-button" type="submit">Déconnexion</button>
