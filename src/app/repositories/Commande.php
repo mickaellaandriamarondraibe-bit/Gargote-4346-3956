@@ -85,6 +85,22 @@ class Commande
         return [$sql, $params];
     }
 
+    // Historique des statuts, du plus ancien au plus récent.
+    public function historique(int $idCommande): array
+    {
+        $requete = $this->db->prepare(
+            'SELECT h.date_changement, a.libelle AS ancien, n.libelle AS nouveau, u.nom_complet AS auteur
+             FROM "OrderStatusHistory" h
+             JOIN "Statut" a ON a.id_statut = h.id_ancien_statut
+             JOIN "Statut" n ON n.id_statut = h.id_nouveau_statut
+             LEFT JOIN "User" u ON u.id_utilisateur = h.id_utilisateur
+             WHERE h.id_commande = ?
+             ORDER BY h.date_changement, h.id_historique'
+        );
+        $requete->execute([$idCommande]);
+        return $requete->fetchAll();
+    }
+
     public function trouver(int $idCommande): ?array
     {
         $requete = $this->db->prepare(

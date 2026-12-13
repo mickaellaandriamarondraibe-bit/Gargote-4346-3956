@@ -96,17 +96,17 @@
 | Changements de rôle enregistrés                                       | [ X] | 13/12/2026 | ETU 1                                    |
 | Écran `/admin/journal` réservé à l'administrateur                 | [ X] | 13/12/2026 | ETU 1                                    |
 | Liste paginée avec filtre par action, utilisateur et date              | [ X] | 13/12/2026 | ETU 1                                    |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [X ] | 13/12/2026 | ETU 1                                   |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [X ] | 13/12/2026 | ETU 1                                    |
 
 **Liste des actions journalisées et justification de chacune :**
 
-| Action | Raison de la journaliser |
-| ------ | ------------------------ |
-| `connexion_echouee` | Repérer les tentatives pour deviner un mot de passe (on garde l'adresse saisie, jamais le mot de passe) |
-| `suppression_logique` | Savoir qui a retiré un client, un produit, une catégorie ou un ingrédient des listes |
+| Action                     | Raison de la journaliser                                                                                 |
+| -------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `connexion_echouee`      | Repérer les tentatives pour deviner un mot de passe (on garde l'adresse saisie, jamais le mot de passe) |
+| `suppression_logique`    | Savoir qui a retiré un client, un produit, une catégorie ou un ingrédient des listes                  |
 | `suppression_definitive` | Action irréversible réservée à l'administrateur : il faut garder une trace de ce qui a été effacé |
-| `changement_role` | Un rôle donne des droits : on note qui a changé quel compte, avec l'ancien et le nouveau rôle |
-| `annulation_commande` | Une commande annulée change le chiffre d'affaires : on garde qui l'a annulée |
+| `changement_role`        | Un rôle donne des droits : on note qui a changé quel compte, avec l'ancien et le nouveau rôle         |
+| `annulation_commande`    | Une commande annulée change le chiffre d'affaires : on garde qui l'a annulée                           |
 
 Toutes les écritures passent par une seule méthode, `Journal::noter()` (`app/repositories/Journal.php`). Les mots de passe et les jetons ne sont jamais passés à cette méthode.
 
@@ -114,12 +114,12 @@ Toutes les écritures passent par une seule méthode, `Journal::noter()` (`app/r
 
 ## Étape 4 : Historique des changements de statut des commandes
 
-| Fonction                                                                        | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ------------------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ]  | …   | …                                       |
-| Enregistrement automatique à chaque changement de statut                       | [ ]  | …   | …                                       |
-| Affichage chronologique dans le détail d'une commande                          | [ ]  | …   | …                                       |
-| Transitions de statut autorisées définies et contrôlées côté serveur      | [ ]  | …   | …                                       |
+| Fonction                                                                        | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ------------------------------------------------------------------------------- | ---- | ---------- | ---------------------------------------- |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ X] | 13/12/2026 | ETU 1                                    |
+| Enregistrement automatique à chaque changement de statut                       | [X ] | 13/12/2026 | ETU 1                                   |
+| Affichage chronologique dans le détail d'une commande                          | [ ]  | …         | …                                       |
+| Transitions de statut autorisées définies et contrôlées côté serveur      | [ ]  | …         | …                                       |
 
 **Transitions autorisées (à compléter) :**
 

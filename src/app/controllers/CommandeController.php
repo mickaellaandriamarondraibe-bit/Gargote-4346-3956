@@ -10,6 +10,9 @@ class CommandeController
         'cancelled' => [],
     ];
 
+    // Rôles qui peuvent changer le statut d'une commande (toutes les transitions ci-dessus).
+    private const ROLES_STATUT = ['gestionnaire', 'administrateur'];
+
     public function index(): void
     {
         if (!Autorisation::roles(['utilisateur', 'gestionnaire', 'administrateur'])) {
@@ -85,8 +88,9 @@ class CommandeController
         Flight::render('commande/show', [
             'infos' => $infos,
             'lignes' => $commande->lignesDetail((int) $id),
-            // Boutons de statut : seulement pour le gestionnaire et l'administrateur.
-            'actions' => in_array($role, ['gestionnaire', 'administrateur']) ? self::TRANSITIONS[$infos['statut']] : [],
+            'historique' => $commande->historique((int) $id),
+            // Boutons de statut : seulement pour les rôles autorisés.
+            'actions' => in_array($role, self::ROLES_STATUT, true) ? self::TRANSITIONS[$infos['statut']] : [],
             'peutModifier' => $infos['statut'] === 'draft' && in_array($role, ['utilisateur', 'gestionnaire']),
             'message' => $message,
             'jetonCsrf' => Csrf::token(),
@@ -95,7 +99,8 @@ class CommandeController
 
     public function changerStatut(string $id): void
     {
-        if (!Autorisation::roles(['gestionnaire', 'administrateur']) || !$this->verifierCsrf()) {
+        // Contrôle côté serveur : rôle autorisé, puis transition autorisée (plus bas).
+        if (!Autorisation::roles(self::ROLES_STATUT) || !$this->verifierCsrf()) {
             return;
         }
 
