@@ -114,7 +114,7 @@ class CommandeController
             $_SESSION['flash_commande'] = 'Impossible de valider une commande sans produit.';
         } elseif ($nouveau === 'cancelled') {
             $commande->changerStatut((int) $id, $nouveau);
-            $commande->noterAnnulation((int) $id, (int) $_SESSION['utilisateur']['id']);
+            Journal::noter('annulation_commande', 'Order', (int) $id, 'Commande n° ' . (int) $id . ' annulée');
             $_SESSION['flash_commande'] = 'La commande a été annulée.';
         } else {
             $commande->changerStatut((int) $id, $nouveau);
