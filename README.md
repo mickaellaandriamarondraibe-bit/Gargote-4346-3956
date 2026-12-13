@@ -26,6 +26,8 @@ php database/init.php --force
 
 La base `database/data.sqlite` est locale et n’est pas versionnée.
 
+Après une mise à jour du dépôt qui modifie `schema.sql` (par exemple l’ajout de la table `OrderStatusHistory` au niveau 3), relancez cette commande pour recréer la base. Attention : les données saisies à la main sont alors effacées.
+
 ## Lancer l’application
 
 Depuis le dossier `src` :
@@ -51,8 +53,23 @@ Le mot de passe commun est `Gargote123!`.
 - Un visiteur peut consulter l’accueil, s’inscrire et se connecter.
 - Un utilisateur connecté peut consulter, créer et modifier les clients.
 - Un gestionnaire ou administrateur peut aussi supprimer un client.
+- Seul un gestionnaire ou un administrateur peut changer le statut d’une commande.
+- Seul l’administrateur accède à l’administration (lien « Administration » du menu) : journal des actions et changement des rôles.
 
 Les formulaires qui modifient des données et la déconnexion sont protégés par un jeton CSRF.
+
+## Journal des actions et historique des commandes
+
+Ces écrans sont réservés au compte `admin@gargote.mg`. Un autre compte reçoit un refus (403).
+
+- `/admin/journal` : actions sensibles enregistrées dans la table `AuditLog`, 20 par page, avec des filtres par action, par utilisateur et par date.
+- `/admin/utilisateurs` : changement du rôle d’un compte. L’administrateur ne peut pas changer son propre rôle.
+
+Actions enregistrées dans le journal : connexion échouée (`connexion_echouee`), suppression logique (`suppression_logique`), suppression définitive (`suppression_definitive`), changement de rôle (`changement_role`) et annulation de commande (`annulation_commande`). Aucun mot de passe ni jeton n’y est écrit.
+
+Chaque changement de statut d’une commande est enregistré dans la table `OrderStatusHistory`. L’historique s’affiche, du plus ancien au plus récent, en bas du détail de la commande (`/commandes/{id}`).
+
+Pour essayer : se connecter avec un mauvais mot de passe, puis se connecter avec `admin@gargote.mg` et ouvrir **Administration** : la connexion échouée apparaît dans le journal.
 
 ## Vérifications
 
