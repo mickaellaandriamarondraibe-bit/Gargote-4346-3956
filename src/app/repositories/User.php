@@ -27,7 +27,11 @@ class UserRepository
         return $requete->fetch();
     }
 
-    public function creer(string $nom,string $email,string $motDePasseHache
+
+    public function creer(
+        string $nom,
+        string $email,
+        string $motDePasseHache
     ): void {
         $requete = $this->db->prepare(
             'INSERT INTO "User" (id_role, nom_complet, email, mot_de_passe_hache
@@ -40,5 +44,21 @@ class UserRepository
             'email' => $email,
             'mot_de_passe_hache' => $motDePasseHache
         ]);
+    }
+
+    public function modifierMotDePasse(int $idUtilisateur, string $motDePasseHache): bool
+    {
+        $requete = $this->db->prepare(
+            'UPDATE "User"
+         SET mot_de_passe_hache = :mot_de_passe_hache
+         WHERE id_utilisateur = :id_utilisateur'
+        );
+
+        $requete->execute([
+            'mot_de_passe_hache' => $motDePasseHache,
+            'id_utilisateur' => $idUtilisateur,
+        ]);
+
+        return $requete->rowCount() > 0;
     }
 }

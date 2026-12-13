@@ -12,6 +12,7 @@ DROP TABLE IF EXISTS "Category";
 DROP TABLE IF EXISTS "Customer";
 DROP TABLE IF EXISTS "User";
 DROP TABLE IF EXISTS "Role";
+DROP TABLE IF EXISTS "PasswordResetToken";
 
 PRAGMA foreign_keys = ON;
 
@@ -33,6 +34,7 @@ CREATE TABLE "User" (
         CHECK (length(mot_de_passe_hache) > 0),
     actif INTEGER NOT NULL DEFAULT 1
         CHECK (actif IN (0, 1)),
+    email_verifie_le TEXT DEFAULT NULL,
     FOREIGN KEY (id_role) REFERENCES "Role" (id_role)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
@@ -202,3 +204,21 @@ CREATE INDEX idx_order_line_produit
 CREATE INDEX idx_audit_utilisateur
     ON "AuditLog" (id_utilisateur);
 
+
+CREATE TABLE "PasswordResetToken" (
+    id_token INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utilisateur INTEGER NOT NULL,
+    token_hache TEXT NOT NULL UNIQUE,
+    cree_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expire_le TEXT NOT NULL,
+    utilise_le TEXT DEFAULT NULL,
+    FOREIGN KEY (id_utilisateur) REFERENCES "User" (id_utilisateur)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE INDEX idx_password_reset_user
+    ON "PasswordResetToken" (id_utilisateur);
+
+CREATE INDEX idx_password_reset_expiration
+    ON "PasswordResetToken" (expire_le);

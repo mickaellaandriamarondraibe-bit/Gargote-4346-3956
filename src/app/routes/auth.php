@@ -9,6 +9,11 @@ Flight::route('GET /inscription', [$authentification, 'afficherInscription']);
 Flight::route('POST /inscription', [$authentification, 'inscrire']);
 Flight::route('GET /connexion', [$authentification, 'afficherConnexion']);
 Flight::route('POST /connexion', [$authentification, 'connecter']);
+Flight::route('GET /reset', [$authentification, 'afficherReset']);
+Flight::route('POST /reset', [$authentification, 'resetMotDePasse']);
+
+Flight::route('GET /reset/@token', [$authentification, 'afficherNouveauMotDePasse']);
+Flight::route('POST /reset/@token', [$authentification, 'enregistrerNouveauMotDePasse']);
 
 Flight::route('POST /deconnexion', function () use ($authentification) {
     if (!Csrf::verifier($_POST['_csrf'] ?? null)) {

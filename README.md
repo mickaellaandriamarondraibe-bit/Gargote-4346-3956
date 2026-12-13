@@ -90,3 +90,28 @@ php -l app/routes.php
 - `src/app/views/` : pages HTML et composants partagés ;
 - `src/database/` : schéma, données de démonstration et initialisation ;
 - `src/public/` : point d’entrée, CSS, JavaScript et images.
+
+A faire: 
+on est dans l'avancement 3-1
+
+etape 1: mot de passe oublie:
+ce que j'ai deja fait:
+    - j'ai deja fait le lien "Mot de passe oublie?" dans la page connexion et j'a deja creer la page reset.php 
+ce que tu dois faire: 
+    - corrige la page reset.php 
+    - le message doit etre le meme que le compte existe ou non
+    - un jeton aleatoire, stocke hache dans une nouvelle table, avec une date d'expiration(par exemple 5 min max)
+    - un lien envoye par e-mail dans un fichier .log. Les fichier .log sont deja exclus de Git
+    - une page pour saisir le nouveua mot de passe. Le jeton ne sert qu'une fois: il est invalide apres usage
+    - une limite de demandes, par exemple 3 par adresse et par heure
+
+etape 2: verification de l'adresse e-mail:
+ce que j'ai deja fait:
+    - colonne email_verifie_le dans User
+ce que tu dois faire:
+    - un lien de verification envoye a l'inscription et un bouton pour le renvoyer
+    - un acces limite tant que l'adresse n'est pas verifiee. Choisir les fonctions tres minimes, le reste tu bloque et tu justifie pourquoi seuls les fonctions minimes sont les seules qui ne sont pas bloquees. ecrit les justifications dans le suivi Flight-Avancement3-1.md
+    -pour un changement d'adresse dans le profil: la nouvelle adresse doit etre confirmeee par le lien avant de remplacer l'ancienne, et l'ancienne reste en attendant
+
+etape 5 : fait les testes
+etape 6: ajoute une section qui explique comment l'envoi des e mails est simule: dans quel fichier lire les liens  

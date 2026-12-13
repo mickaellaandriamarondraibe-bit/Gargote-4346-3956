@@ -5,6 +5,8 @@ require_once __DIR__ . '/config/services.php';
 require_once __DIR__ . '/security/Csrf.php';
 require_once __DIR__ . '/middlewares/Autorisation.php';
 require_once __DIR__ . '/repositories/User.php';
+require_once __DIR__ . '/repositories/PasswordResetRepository.php';
+require_once __DIR__ . '/services/EmailSimulator.php';
 require_once __DIR__ . '/repositories/Client.php';
 require_once __DIR__ . '/repositories/Category.php';
 require_once __DIR__ . '/repositories/Product.php';

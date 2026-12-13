@@ -1,5 +1,6 @@
 <?php
-
+require_once __DIR__ . '/../services/EmailSimulator.php';
+require_once __DIR__ . '/../repositories/PasswordResetRepository.php';
 class Authentification
 {
     public function __construct(private UserRepository $utilisateurs) {}
@@ -95,8 +96,10 @@ class Authentification
         $motDePasse = (string) Flight::request()->data->mot_de_passe;
         $utilisateur = $this->utilisateurs->trouverParEmail($email);
 
-        if (!$utilisateur || !$utilisateur['actif'] ||
-            !password_verify($motDePasse, $utilisateur['mot_de_passe_hache'])) {
+        if (
+            !$utilisateur || !$utilisateur['actif'] ||
+            !password_verify($motDePasse, $utilisateur['mot_de_passe_hache'])
+        ) {
             Journal::noter('connexion_echouee', 'User', $utilisateur['id_utilisateur'] ?? null, 'E-mail saisi : ' . $email);
             Flight::render('auth/connexion', [
                 'email' => $email,
@@ -144,5 +147,192 @@ class Authentification
             'message' => 'Le formulaire a expiré ou n’est plus valide.'
         ]);
         return false;
+    }
+
+    public function afficherReset(): void
+    {
+        if ($this->redirigerSiConnecte()) {
+            return;
+        }
+
+        Flight::render('auth/reset', [
+            'mode' => 'demande',
+            'email' => '',
+            'erreurs' => [],
+            'succes' => false,
+            'jetonCsrf' => Csrf::token(),
+        ]);
+    }
+
+    public function resetMotDePasse(): void
+    {
+        if ($this->redirigerSiConnecte() || !$this->verifierJetonCsrf()) {
+            return;
+        }
+
+        $email = strtolower(trim((string) Flight::request()->data->email));
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            Flight::render('auth/reset', [
+                'mode' => 'demande',
+                'email' => $email,
+                'erreurs' => ['Veuillez saisir une adresse e-mail valide.'],
+                'succes' => false,
+                'jetonCsrf' => Csrf::token(),
+            ]);
+            return;
+        }
+
+        $resetRepository = new PasswordResetRepository(Flight::db());
+
+        if ($resetRepository->enregistrerDemande($email)) {
+            $utilisateur = $this->utilisateurs->trouverParEmail($email);
+
+            if ($utilisateur && $utilisateur['actif']) {
+                $token = bin2hex(random_bytes(32));
+                $tokenHache = hash('sha256', $token);
+
+                $resetRepository->creer(
+                    (int) $utilisateur['id_utilisateur'],
+                    $tokenHache
+                );
+
+                $lien = $this->urlApplication() . '/reset/' . $token;
+
+                EmailSimulator::envoyer(
+                    $email,
+                    'Réinitialisation du mot de passe',
+                    $lien
+                );
+            }
+        }
+
+        Flight::render('auth/reset', [
+            'mode' => 'demande',
+            'email' => '',
+            'erreurs' => [],
+            'succes' => true,
+            'jetonCsrf' => Csrf::token(),
+        ]);
+    }
+
+    public function afficherNouveauMotDePasse(string $token): void
+    {
+        if ($this->redirigerSiConnecte()) {
+            return;
+        }
+
+        $repository = new PasswordResetRepository(Flight::db());
+        $jeton = $repository->trouverValide(hash('sha256', $token));
+
+        if (!$jeton) {
+            Flight::response()->status(400);
+
+            Flight::render('auth/reset', [
+                'mode' => 'demande',
+                'email' => '',
+                'erreurs' => ['Ce lien est invalide ou a expiré.'],
+                'succes' => false,
+                'jetonCsrf' => Csrf::token(),
+            ]);
+            return;
+        }
+
+        Flight::render('auth/reset', [
+            'mode' => 'nouveau',
+            'token' => $token,
+            'erreurs' => [],
+            'succes' => false,
+            'jetonCsrf' => Csrf::token(),
+        ]);
+    }
+
+    public function enregistrerNouveauMotDePasse(string $token): void
+    {
+        if ($this->redirigerSiConnecte() || !$this->verifierJetonCsrf()) {
+            return;
+        }
+
+        $motDePasse = (string) Flight::request()->data->mot_de_passe;
+        $confirmation = (string) Flight::request()->data->confirmation_mot_de_passe;
+
+        $erreurs = [];
+
+        if (strlen($motDePasse) < 8) {
+            $erreurs[] = 'Le mot de passe doit contenir au moins 8 caractères.';
+        }
+
+        if ($confirmation !== $motDePasse) {
+            $erreurs[] = 'Les mots de passe ne correspondent pas.';
+        }
+
+        $repository = new PasswordResetRepository(Flight::db());
+        $jeton = $repository->trouverValide(hash('sha256', $token));
+
+        if (!$jeton) {
+            $erreurs[] = 'Ce lien est invalide ou a expiré.';
+        }
+
+        if ($erreurs !== []) {
+            Flight::response()->status(400);
+
+            Flight::render('auth/reset', [
+                'mode' => 'nouveau',
+                'token' => $token,
+                'erreurs' => $erreurs,
+                'succes' => false,
+                'jetonCsrf' => Csrf::token(),
+            ]);
+            return;
+        }
+
+        $db = Flight::db();
+
+        try {
+            $db->beginTransaction();
+
+            if (!$repository->consommer((int) $jeton['id_token'])) {
+                throw new RuntimeException('Jeton déjà utilisé ou expiré.');
+            }
+
+            $modificationReussie = $this->utilisateurs->modifierMotDePasse(
+                (int) $jeton['id_utilisateur'],
+                password_hash($motDePasse, PASSWORD_DEFAULT)
+            );
+
+            if (!$modificationReussie) {
+                throw new RuntimeException(
+                    'La modification du mot de passe a échoué.'
+                );
+            }
+
+            $db->commit();
+
+            Flight::redirect('/connexion?reset=1');
+        } catch (Throwable $erreur) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+
+            Flight::response()->status(400);
+
+            Flight::render('auth/reset', [
+                'mode' => 'nouveau',
+                'token' => $token,
+                'erreurs' => ['Impossible de réinitialiser le mot de passe. Réessayez.'],
+                'succes' => false,
+                'jetonCsrf' => Csrf::token(),
+            ]);
+        }
+    }
+
+    private function urlApplication(): string
+    {
+        $schema = (
+            !empty($_SERVER['HTTPS']) &&
+            $_SERVER['HTTPS'] !== 'off'
+        ) ? 'https' : 'http';
+
+        return $schema . '://' . $_SERVER['HTTP_HOST'];
     }
 }
