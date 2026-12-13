@@ -1597,3 +1597,21 @@ form[aria-busy="true"] button[disabled] {
     cursor: pointer;
     font-family: inherit;
 }
+
+/* Bandeau en ligne / hors ligne (texte + icône) */
+.etat-reseau {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 10px 16px;
+    text-align: center;
+    font-weight: 600;
+}
+.etat-reseau.hors-ligne {
+    color: #fff;
+    background: var(--brand-dark);
+}
+.etat-reseau.en-ligne {
+    color: var(--ink);
+    background: #e3f1e0;
+}

@@ -66,6 +66,7 @@ $echapper = static fn ($valeur): string =>
             <input type="hidden"
                    name="_csrf"
                    value="<?= $echapper($jetonCsrf) ?>">
+            <?php if ($creation): ?><?= EnvoiUnique::champ() ?><?php endif; ?>
 
             <div class="form-field">
                 <label for="nom">

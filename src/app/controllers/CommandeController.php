@@ -148,6 +148,11 @@ class CommandeController
         if (!Autorisation::roles(['utilisateur', 'gestionnaire']) || !$this->verifierCsrf()) {
             return;
         }
+        // Même formulaire renvoyé (réessai) : on montre l'élément déjà créé au lieu d'en créer un autre.
+        if ($dejaCree = EnvoiUnique::dejaTraite()) {
+            Flight::redirect($dejaCree);
+            return;
+        }
 
         $commande = new Commande(Flight::db());
         $erreurs = [];
@@ -165,6 +170,7 @@ class CommandeController
         }
 
         $idCommande = $commande->creer($idClient, (int) $_SESSION['utilisateur']['id'], $lignes);
+        EnvoiUnique::memoriser('/commandes/' . $idCommande);
         $_SESSION['flash_commande'] = 'La commande n° ' . $idCommande . ' a été créée.';
         Flight::redirect('/commandes/' . $idCommande);
     }

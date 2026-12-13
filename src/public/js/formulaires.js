@@ -82,3 +82,28 @@ window.addEventListener('pageshow', (evenement) => {
         document.querySelectorAll('form[data-envoi]').forEach(reactiver);
     }
 });
+
+// Détection de l'état en ligne ou hors ligne : un bandeau prévient l'utilisateur.
+function afficherEtatReseau() {
+    let bandeau = document.getElementById('etat-reseau');
+    if (!bandeau) {
+        bandeau = document.createElement('div');
+        bandeau.id = 'etat-reseau';
+        bandeau.setAttribute('role', 'status');
+        document.body.prepend(bandeau);
+    }
+    clearTimeout(bandeau.minuteur);
+    if (navigator.onLine) {
+        bandeau.className = 'etat-reseau en-ligne';
+        bandeau.textContent = '✓ Connexion rétablie.';
+        bandeau.minuteur = setTimeout(() => bandeau.remove(), 3000);
+    } else {
+        bandeau.className = 'etat-reseau hors-ligne';
+        bandeau.textContent = '⚠ Vous êtes hors ligne : les envois échoueront tant que le réseau n’est pas revenu.';
+    }
+}
+window.addEventListener('offline', afficherEtatReseau);
+window.addEventListener('online', afficherEtatReseau);
+if (!navigator.onLine) {
+    afficherEtatReseau();
+}

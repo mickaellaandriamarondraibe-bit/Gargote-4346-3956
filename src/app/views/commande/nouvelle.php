@@ -48,6 +48,7 @@ $action = $infos ? '/commandes/' . $infos['id_commande'] . '/modifier' : '/comma
 
         <form class="panel client-form commande-form" action="<?= $action ?>" method="post">
             <input type="hidden" name="_csrf" value="<?= htmlspecialchars($jetonCsrf) ?>">
+            <?php if (!$infos): ?><?= EnvoiUnique::champ() ?><?php endif; ?>
 
             <?php if ($infos): ?>
                 <p class="commande-infos">
