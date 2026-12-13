@@ -16,6 +16,20 @@ $action = $infos ? '/commandes/' . $infos['id_commande'] . '/modifier' : '/comma
     <?php $sectionActive = 'commandes'; require __DIR__ . '/../partials/header.php'; ?>
 
     <main class="page-shell">
+        <div class="breadcrumbs" aria-label="Fil d’Ariane">
+            <a href="/">Accueil</a>
+            <span aria-hidden="true">/</span>
+            <a href="/commandes">Commandes</a>
+            <span aria-hidden="true">/</span>
+            <?php if ($infos): ?>
+                <a href="/commandes/<?= (int) $infos['id_commande'] ?>">Commande n° <?= (int) $infos['id_commande'] ?></a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Modifier</span>
+            <?php else: ?>
+                <span aria-current="page">Nouvelle commande</span>
+            <?php endif; ?>
+        </div>
+
         <section class="page-heading">
             <div>
                 <p class="eyebrow">ESPACE DE GESTION</p>
@@ -116,12 +130,7 @@ $action = $infos ? '/commandes/' . $infos['id_commande'] . '/modifier' : '/comma
             }
         });
 
-        // Double envoi : le bouton est désactivé après le premier clic.
-        document.querySelector('.commande-form').addEventListener('submit', (evenement) => {
-            const bouton = evenement.target.querySelector('[type=submit]');
-            bouton.disabled = true;
-            bouton.textContent = 'Envoi en cours…';
-        });
+        // Double envoi : géré pour tous les formulaires par /js/formulaires.js.
     </script>
 </body>
 </html>

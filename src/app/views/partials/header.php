@@ -37,3 +37,4 @@ $classeActive = static fn(string $section): string => $sectionActive === $sectio
         </span>
     </div>
 </header>
+<script src="/js/formulaires.js" defer></script>

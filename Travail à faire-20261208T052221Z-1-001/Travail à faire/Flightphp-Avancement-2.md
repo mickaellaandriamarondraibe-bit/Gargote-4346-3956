@@ -22,13 +22,13 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [ ] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [x] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [x] Les rôles et la protection des routes fonctionnent
+- [x] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [x] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [x] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** le `README` décrit encore surtout le niveau 1 (droits sur les clients) : il faut y ajouter les produits, les commandes et le tableau de bord. Le script `tests/suppressions.php` ne se lance pas seul (il dépend de `tests/run.php`).
 
 ---
 
@@ -36,16 +36,16 @@
 
 | #  | Étape                                         | Statut   | Date de fin |
 | -- | ---------------------------------------------- | -------- | ----------- |
-| 1  | Produits et catégories                        | À faire | …          |
-| 2  | Commandes et lignes de commande                | À faire | …          |
-| 3  | Tri, recherche et filtres                      | À faire | …          |
-| 4  | Formulaires complets                           | À faire | …          |
-| 5  | Suppression logique et suppression définitive | À faire | …          |
-| 6  | Tableau de bord                                | À faire | …          |
-| 7  | Profil et paramètres                          | À faire | …          |
-| 8  | Navigation et retours à l'utilisateur         | À faire | …          |
-| 9  | Design finalisé                               | À faire | …          |
-| 10 | Jalon final et démonstration                  | À faire | …          |
+| 1  | Produits et catégories                        | Terminé | 11/12/2026 |
+| 2  | Commandes et lignes de commande                | Terminé | 11/12/2026 |
+| 3  | Tri, recherche et filtres                      | Terminé | 12/12/2026 |
+| 4  | Formulaires complets                           | Terminé | 13/12/2026 |
+| 5  | Suppression logique et suppression définitive | Terminé | 12/12/2026 |
+| 6  | Tableau de bord                                | Terminé | 11/12/2026 |
+| 7  | Profil et paramètres                          | Terminé | 12/12/2026 |
+| 8  | Navigation et retours à l'utilisateur         | Terminé | 13/12/2026 |
+| 9  | Design finalisé                               | En cours | … |
+| 10 | Jalon final et démonstration                  | En cours | … |
 
 ---
 
@@ -61,7 +61,10 @@
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+- `Product.id_categorie` est une clé étrangère `NOT NULL` vers `Category` : un produit appartient toujours à une catégorie existante.
+- Le prix est stocké en entier (ariary, sans décimales) avec `CHECK (prix >= 0)` : pas d'erreur d'arrondi et pas de prix négatif.
+- Le stock est un entier `NOT NULL DEFAULT 0` avec `CHECK (stock >= 0)` ; `disponible` est limité à 0 ou 1.
+- `UNIQUE (id_categorie, nom)` empêche deux produits du même nom dans une catégorie. Le nom n'est pas vide (`CHECK (length(trim(nom)) > 0)`) et la comparaison ignore la casse (`COLLATE NOCASE`).
 
 ---
 
@@ -104,17 +107,17 @@ un utilisateur qui ouvre la commande n° 3, créée par le gestionnaire, reçoit
 2. Le contrôleur `ProductController` vérifie que l’identifiant reçu est un entier positif et le transmet au modèle `Product`.
 3. Le modèle ajoute `AND p.id_categorie = :categorie` à la clause `WHERE` et lie l’identifiant à `:categorie` pour compter et lister les produits correspondants.
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** 10 006 produits (10 000 ajoutés par une requête `WITH RECURSIVE` dans une copie de la base). Temps de réponse de la page `/produits` mesuré avec `curl` : environ 10 ms sans filtre, 10 ms triée par prix décroissant, 24 ms avec la recherche « test 99 » (111 résultats), 8 ms pour la page 40 filtrée par catégorie et triée par stock. La pagination côté serveur évite de charger toutes les lignes.
 
 ---
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Message d'erreur affiché près du champ concerné
+- [x] Saisie conservée après une erreur
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire                                | Règles de validation                                                  | Message d'erreur affiché                                   |
 | ----------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------- |
@@ -122,7 +125,16 @@ un utilisateur qui ouvre la commande n° 3, créée par le gestionnaire, reçoit
 | Nouvelle commande / Modifier une commande | Chaque ligne : produit existant et disponible, quantité entre 1 et 99 | « Choisissez un produit et une quantité entre 1 et 99. » |
 | Nouvelle commande / Modifier une commande | Au moins un produit                                                    | « Ajoutez au moins un produit. »                          |
 | Nouvelle commande / Modifier une commande | Jeton CSRF valide                                                      | « Le formulaire a expiré. Rechargez la page. »           |
-|                                           |                                                                        |                                                             |
+| Client (création et modification)         | Nom : 2 à 100 caractères                                               | « Le nom doit contenir au moins deux caractères. » / « Le nom ne doit pas dépasser 100 caractères. » |
+| Client (création et modification)         | E-mail : format valide, 254 caractères au plus                         | « Saisissez une adresse e-mail valide. »                  |
+| Client (création et modification)         | Téléphone obligatoire, 30 caractères au plus, chiffres, espaces et + ( ) - | « Le numéro de téléphone est obligatoire. » / « Utilisez uniquement des chiffres, espaces et signes + ( ) -. » |
+| Produit (création et modification)        | Nom obligatoire, 150 caractères au plus, unique dans la catégorie (archives comprises) | « Le nom du produit est obligatoire. » / « Ce nom est déjà utilisé dans cette catégorie, y compris parmi les produits archivés. » |
+| Produit (création et modification)        | Catégorie obligatoire et existante                                     | « Sélectionnez une catégorie valide. »                    |
+| Produit (création et modification)        | Prix et stock : entiers positifs ou nuls ; description : 1000 caractères au plus | « Le prix doit être un entier positif ou nul. » / « Le stock doit être un entier positif ou nul. » |
+| Profil                                    | Nom : au moins 2 caractères ; e-mail valide et non utilisé par un autre compte | « Le nom doit contenir au moins 2 caractères. » / « Cette adresse e-mail est déjà utilisée. » |
+| Changement de mot de passe                | Ancien mot de passe correct ; nouveau : 8 caractères au moins ; confirmation identique | « L’ancien mot de passe est incorrect. » / « Les deux mots de passe ne correspondent pas. » |
+
+La protection contre le double envoi est commune à tous les formulaires `POST` (`public/js/formulaires.js`) : au premier envoi, le bouton est désactivé et affiche « Envoi en cours… ». Le jeton CSRF est aussi vérifié côté serveur.
 
 ---
 
@@ -188,15 +200,20 @@ Le nombre de commandes et le chiffre d'affaires sont calculés à partir de ces 
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Message de succès et d'erreur après chaque action
+- [x] Indicateur de chargement ou retour visuel après une action
+- [x] État « liste vide » avec consigne
+- [x] Aucune trace technique affichée à l'utilisateur
+- [x] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** listes des clients, des produits et des commandes (le tri, la recherche, le filtre et la page sont dans l'adresse, donc conservés), fiche client, fiche produit, détail d'une commande, formulaires client, produit et commande, profil et tableau de bord (période dans l'adresse).
+
+- Après un enregistrement, le serveur redirige (réponse 303) vers la fiche ou la liste : rafraîchir la page ne renvoie pas le formulaire, et le message de succès ne s'affiche qu'une fois (message flash en session).
+- Si le navigateur restaure une page après un retour arrière, les boutons désactivés pendant l'envoi sont réactivés (événement `pageshow`).
+- Fil d'Ariane ajouté sur le détail et le formulaire des commandes et sur la confirmation de suppression ; il existait déjà sur les écrans clients et produits.
+- Une erreur inattendue affiche une page 500 simple (« Un problème est survenu ») ; le détail technique est écrit dans le journal du serveur seulement. Test : une route qui lance une exception renvoie le code 500 sans message ni trace dans la page.
 
 ---
 
@@ -210,7 +227,7 @@ Le nombre de commandes et le chiffre d'affaires sont calculés à partir de ces 
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
-…
+Test auprès d'une personne extérieure au binôme pas encore réalisé : à faire avant la démonstration et à noter ici.
 
 ---
 
@@ -233,7 +250,7 @@ Le nombre de commandes et le chiffre d'affaires sont calculés à partir de ces 
 - [X] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [X] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : 8dcaa1f053299e530a670ef670bedb80ee837954**
+**Adresse du dernier commit : e2ff82b (à mettre à jour après le commit de cette fin d'avancement)**
 
 ---
 
@@ -243,15 +260,17 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 | ------ | -------------- | ------------------------- | ------------------------ | ------------------------------------- |
-| …     | …             | …                        | …                       | …                                    |
+| 8      | Claude Code (Claude Opus) | Vérifier ce qui manquait pour l'étape 8 et compléter : fil d'Ariane des commandes, protection contre le double envoi sur tous les formulaires, page d'erreur 500 | Lecture du code produit, `composer test`, test avec `curl` d'une route qui lance une exception (code 500, aucune trace affichée) | Script inline de `commande/nouvelle.php` remplacé par un script commun `formulaires.js` |
+| 3      | Claude Code (Claude Opus) | Mesurer le temps des listes avec beaucoup de produits | 10 000 produits ajoutés dans une copie de la base, temps relevés avec `curl` | Aucune modification du code de recherche |
+| 4      | Claude Code (Claude Opus) | Relever les règles de validation de chaque contrôleur pour remplir le tableau | Comparaison avec les messages affichés dans les formulaires | Tableau complété avec les messages réels |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Pour la page d'erreur 500, la première version appelait `Flight::render()` dans le gestionnaire d'erreur : la page renvoyait bien le code 500, mais le corps était vide. Repéré en testant avec `curl`. Correction : générer la page avec `Flight::view()->fetch()` puis l'écrire dans la réponse.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+Le cache « retour arrière » du navigateur (bfcache) : quand on revient sur une page, le navigateur peut la réafficher telle qu'elle était, sans la recharger, avec un bouton encore désactivé. L'événement `pageshow` avec `persisted = true` permet de détecter ce cas et de remettre la page dans son état normal.
 
 ---
 
@@ -261,7 +280,11 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 | ---- | ------ | --------- | -------------- | -------- |
-| …   | …     | …        | …             | …       |
+| 08/12/2026 | Journée | Schéma : tables `Category`, `Product`, `Order`, `OrderLine` | Écrans produits et commandes | — |
+| 10/12/2026 | Matinée | Refonte du design | Intégrer le design aux routes | Conflits de fusion avec les routes |
+| 11/12/2026 | Journée | Produits et catégories ; commandes, statuts, droits ; tableau de bord ; profil ; début du design | Tri et filtres, suppression logique | — |
+| 12/12/2026 | Journée | Tri, recherche et filtres ; suppression logique et définitive ; logo ; fin du profil ; démonstration de l'étape 10 | Étape 8, test extérieur | Fusion des filtres avec les actions de suppression des produits |
+| 13/12/2026 | Séance | Étape 4 complétée, étape 8 (fil d'Ariane, double envoi, page 500), test de volume | Test du parcours par une personne extérieure, note de recherche, `README` | — |
 
 ---
 
@@ -269,17 +292,17 @@ Une ligne par séance de travail.
 
 | Membre           | Principales contributions |
 | ---------------- | ------------------------- |
-| Membre 1 (ETU 1) | …                        |
-| Membre 2 (ETU 2) | …                        |
+| Membre 1 (ETU 1) | Schéma de la base, commandes et lignes de commande (total, statuts, droits, annulation), tableau de bord, profil et mot de passe, découpage des routes, début du design et charte |
+| Membre 2 (ETU 2) | Produits et catégories, tri, recherche et filtres, suppression logique et définitive, refonte du design, logo, démonstration de l'étape 10 |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** les règles métier sont appliquées côté serveur (prix copié dans la ligne, total recalculé, droits par rôle et par propriétaire, suppression logique) ; les listes restent rapides avec 10 000 produits ; les filtres et le tri sont conservés dans l'adresse.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** les fusions de branches (routes et design modifiés en même temps), et la règle à appliquer aux données liées lors des suppressions.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** GET pour lire et filtrer (paramètres dans l'adresse), POST pour modifier, suivi d'une redirection pour éviter le double envoi au rafraîchissement ; jeton CSRF ; requêtes préparées avec paramètres liés ; colonnes de tri choisies dans une liste autorisée ; contraintes `CHECK`, `UNIQUE` et clés étrangères dans SQLite.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** le choix entre blocage et cascade pour l'effacement définitif des données liées, et le contenu attendu de la note de recherche.

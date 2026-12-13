@@ -11,6 +11,14 @@
     <?php $sectionActive = 'commandes'; require __DIR__ . '/../partials/header.php'; require_once __DIR__ . '/../partials/vignette.php'; ?>
 
     <main class="page-shell">
+        <div class="breadcrumbs" aria-label="Fil d’Ariane">
+            <a href="/">Accueil</a>
+            <span aria-hidden="true">/</span>
+            <a href="/commandes">Commandes</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Commande n° <?= (int) $infos['id_commande'] ?></span>
+        </div>
+
         <section class="page-heading">
             <div>
                 <p class="eyebrow">ESPACE DE GESTION</p>

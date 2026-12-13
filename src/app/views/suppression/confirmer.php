@@ -9,6 +9,9 @@
 <body>
 <?php $sectionActive = 'produits'; require __DIR__ . '/../partials/header.php'; ?>
 <main class="page-shell">
+    <div class="breadcrumbs" aria-label="Fil d’Ariane">
+        <a href="/produits">Produits</a> / <a href="/suppressions">Suppressions</a> / <span aria-current="page">Confirmation</span>
+    </div>
     <section class="confirm-panel">
         <span class="confirm-icon" aria-hidden="true">!</span>
         <p class="eyebrow"><?= $titre ?> · N° <?= (int) $id ?></p>

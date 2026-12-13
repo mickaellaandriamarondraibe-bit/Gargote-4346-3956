@@ -22,4 +22,11 @@ Flight::map('notFound', function () {
     Flight::render('erreurs/404');
 });
 
+// Erreur inattendue : détail dans le journal du serveur, page simple pour l'utilisateur.
+Flight::map('error', function (Throwable $erreur) {
+    error_log($erreur->getMessage() . "\n" . $erreur->getTraceAsString());
+    $page = Flight::view()->fetch('erreurs/500');
+    Flight::response()->clearBody()->status(500)->write($page)->send();
+});
+
 require_once __DIR__ . '/routes.php';
