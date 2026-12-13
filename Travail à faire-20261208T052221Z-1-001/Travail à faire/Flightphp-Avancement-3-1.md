@@ -83,18 +83,20 @@ Le serveur vérifie sa validité et le marque comme utilisé lors de sa consomma
 
 ## Étape 2 : Vérification de l'adresse e-mail
 
-| Fonction                                                               | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-| ---------------------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ]  | …   | …                                       |
-| Lien de vérification envoyé à l'inscription                         | [ ]  | …   | …                                       |
-| Renvoi possible du lien                                                | [ ]  | …   | …                                       |
-| Accès limité tant que l'adresse n'est pas vérifiée                 | [ ]  | …   | …                                       |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement  | [ ]  | …   | …                                       |
-| Ancienne adresse conservée jusqu'à la confirmation                   | [ ]  | …   | …                                       |
+| Fonction                                                               | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ---------------------------------------------------------------------- | ---- | ---------- | ---------------------------------------- |
+| Champ de suivi de la vérification (`email_verifie_le`)                 | [x]  | 14/12/2026 | ETU 2                                    |
+| Lien de vérification envoyé à l'inscription                            | [x]  | 14/12/2026 | ETU 2                                    |
+| Renvoi possible du lien avec limitation des demandes                   | [x]  | 14/12/2026 | ETU 2                                    |
+| Accès limité tant que l'adresse n'est pas vérifiée                     | [x]  | 14/12/2026 | ETU 2                                    |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement    | [x]  | 14/12/2026 | ETU 2                                    |
+| Ancienne adresse conservée jusqu'à la confirmation                     | [x]  | 14/12/2026 | ETU 2                                    |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+Un compte dont l'adresse n'est pas vérifiée est redirigé vers l'écran de vérification avant d'accéder aux fonctions métier protégées. Il peut consulter cet écran, demander un nouvel e-mail de vérification et se déconnecter. Les comptes déjà présents dans la base avant l'activation de la fonctionnalité ont été conservés et marqués comme vérifiés lors de la migration. Pour un changement d'adresse, l'adresse actuelle reste enregistrée tant que le lien envoyé à la nouvelle adresse n'a pas été confirmé.
+
+Détails techniques : le suivi est stocké dans User.email_verifie_le. Les jetons sont conservés dans EmailVerificationToken sous forme hachée, avec une expiration et une consommation unique. L'envoi est simulé par EmailSimulator dans storage/logs/emails.log ; aucun e-mail réel n'est envoyé. La migration database/migration/20261214_email_verification.php a été exécutée avec succès le 14/12/2026.
 
 ---
 
@@ -156,6 +158,10 @@ Les transitions sont définies une seule fois dans `CommandeController` (`TRANSI
 | Plusieurs demandes rapprochées                        | Limite appliquée                         | …                  |
 | Accès au journal avec un compte non administrateur    | Refus (403)                               | Refus 403 avec le compte utilisateur sur `/admin/journal` et `/admin/utilisateurs` |
 | Changement de statut non autorisé par un utilisateur  | Refus                                     | Refus 403 quand le compte utilisateur envoie `POST /commandes/2/statut` ; aucune ligne ajoutée dans `OrderStatusHistory` |
+| Jeton de vérification expiré ou déjà consommé          | Refusé                                   | Fonctionnalité implémentée ; vérifier explicitement ces deux cas lors de la prochaine séance. |
+| Renvoi du jeton de vérification au-delà de la limite   | Refusé / temporisé                       | Limitation implémentée ; vérifier explicitement le seuil et le message de retour. |
+| Accès aux fonctions métier avec e-mail non vérifié    | Redirection vers la vérification        | Essais manuels déclarés concluants ; refaire un test systématique pour chaque rôle et chaque route protégée. |
+| Confirmation d'un changement d'adresse                | Nouvelle adresse activée seulement après confirmation | Flux essayé et jugé fonctionnel ; vérifier aussi le cas d'un lien expiré et d'une adresse déjà utilisée. |
 
 **Autres tests réalisés :**
 
@@ -187,6 +193,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | ------ | -------------- | ------------------------- | ------------------------ | ------------------------------------- |
 | 3 | Claude Code | Écrire le journal ligne par ligne : méthode `Journal::noter()`, connexions échouées, suppressions, changement de rôle, écran `/admin/journal` paginé avec filtres | Tests avec `curl` sur une copie de la base : 403 pour un utilisateur, lignes ajoutées dans `AuditLog`, filtres | Rôle « visiteur » retiré de la liste des rôles ; style de la pagination et du formulaire de rôle refait après vérification dans le navigateur |
 | 4 | Claude Code | Table `OrderStatusHistory`, enregistrement à chaque changement de statut, affichage dans le détail, rôles autorisés | Changement de statut accepté puis refusé avec `curl`, contenu de la table vérifié avec `sqlite3` | Rôles autorisés regroupés dans une seule constante `ROLES_STATUT` |
+|1-2|ChatGPT | Mettre en place la réinitialisation du mot de passe et la vérification de l'adresse e-mail : génération et validation des jetons, stockage haché, expiration, limitation des demandes, envoi simulé et restriction d'accès|
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -199,8 +206,10 @@ Pour retirer le rôle « visiteur » de la liste, l'IA a écrit `'visiteur'` ent
 Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
+
 | ---- | ------ | --------- | -------------- | -------- |
-| …   | …     | …        | …             | …       |
+
+| 13/12/2026 | 2h | Mise au point du mot de passe oublié : correction du simulateur, création de PasswordResetToken, test depuis le navigateur, contrôle du journal et du token en base. | Implémenter la vérification d'adresse e-mail ; compléter les tests d'expiration et de réutilisation du token ; améliorer la consultation des e-mails simulés (interface de test). | Au départ, table PasswordResetToken absente de la base et erreur 500 ; compteur de demandes déjà au seuil ; lien de test fictif renvoyant une 404. Problèmes identifiés et corrigés/isolés.
 
 ---
 
