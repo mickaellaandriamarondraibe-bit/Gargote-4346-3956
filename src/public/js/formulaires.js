@@ -1,36 +1,72 @@
-// Retour visuel et protection contre le double envoi pour tous les formulaires POST.
+// Envoi des formulaires POST : retour visuel, protection contre le double envoi
+// et message clair si le réseau ne répond pas.
+
+// Remet le formulaire dans son état normal (boutons actifs, texte d'origine).
+function reactiver(formulaire) {
+    delete formulaire.dataset.envoi;
+    formulaire.removeAttribute('aria-busy');
+    formulaire.querySelectorAll('button[disabled][data-texte]').forEach((bouton) => {
+        bouton.disabled = false;
+        bouton.textContent = bouton.dataset.texte;
+    });
+}
+
+// Affiche (ou remplace) le message d'erreur réseau juste au-dessus du formulaire.
+function afficherErreurReseau(formulaire) {
+    let message = formulaire.previousElementSibling;
+    if (!message || !message.classList.contains('erreur-reseau')) {
+        message = document.createElement('div');
+        message.className = 'erreur-reseau';
+        message.setAttribute('role', 'alert');
+        formulaire.before(message);
+    }
+    message.innerHTML = '<strong>⚠ Envoi impossible : pas de connexion au serveur.</strong> '
+        + 'Vérifiez votre réseau.';
+}
+
+async function envoyer(formulaire, donnees) {
+    try {
+        const reponse = await fetch(formulaire.action, { method: 'POST', body: donnees });
+        const html = await reponse.text();
+        // Cas normal : le serveur a redirigé vers la fiche ou la liste,
+        // l'adresse affichée devient celle de la page reçue.
+        if (reponse.redirected) {
+            history.replaceState(null, '', reponse.url);
+        }
+        // On affiche la page renvoyée par le serveur (fiche, liste ou formulaire avec erreurs).
+        document.open();
+        document.write(html);
+        document.close();
+    } catch (erreur) {
+        // fetch échoue seulement quand le serveur est injoignable (réseau coupé).
+        afficherErreurReseau(formulaire);
+    }
+}
+
 document.addEventListener('submit', (evenement) => {
     const formulaire = evenement.target;
     if (formulaire.method !== 'post' || evenement.defaultPrevented) {
         return;
     }
+    evenement.preventDefault();
     if (formulaire.dataset.envoi === 'en-cours') {
-        evenement.preventDefault();
         return;
     }
+    // Données lues avant de désactiver les boutons : la valeur du bouton cliqué est gardée.
+    const donnees = new FormData(formulaire, evenement.submitter);
     formulaire.dataset.envoi = 'en-cours';
     formulaire.setAttribute('aria-busy', 'true');
-    // Désactivé après le départ de l'envoi pour que la valeur du bouton soit transmise.
-    setTimeout(() => {
-        formulaire.querySelectorAll('button[type=submit], button:not([type])').forEach((bouton) => {
-            bouton.dataset.texte = bouton.textContent;
-            bouton.disabled = true;
-            bouton.textContent = 'Envoi en cours…';
-        });
+    formulaire.querySelectorAll('button[type=submit], button:not([type])').forEach((bouton) => {
+        bouton.dataset.texte = bouton.textContent;
+        bouton.disabled = true;
+        bouton.textContent = 'Envoi en cours…';
     });
+    envoyer(formulaire, donnees);
 });
 
 // Retour arrière : le navigateur peut restaurer la page avec les boutons désactivés.
 window.addEventListener('pageshow', (evenement) => {
-    if (!evenement.persisted) {
-        return;
+    if (evenement.persisted) {
+        document.querySelectorAll('form[data-envoi]').forEach(reactiver);
     }
-    document.querySelectorAll('form[data-envoi]').forEach((formulaire) => {
-        delete formulaire.dataset.envoi;
-        formulaire.removeAttribute('aria-busy');
-        formulaire.querySelectorAll('button[disabled][data-texte]').forEach((bouton) => {
-            bouton.disabled = false;
-            bouton.textContent = bouton.dataset.texte;
-        });
-    });
 });
