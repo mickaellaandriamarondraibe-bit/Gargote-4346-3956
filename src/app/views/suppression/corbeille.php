@@ -34,13 +34,22 @@
             <?php else: ?>
                 <div class="table-scroll">
                     <table>
-                        <thead><tr><th>N°</th><th>Nom</th><th>Supprimé le (UTC)</th></tr></thead>
+                        <thead><tr><th>N°</th><th>Nom</th><th>Supprimé le (UTC)</th><th>Actions</th></tr></thead>
                         <tbody>
                         <?php foreach ($elements as $ligne): ?>
                             <tr>
                                 <td><?= (int) $ligne['id'] ?></td>
                                 <td><?= htmlspecialchars($ligne['nom']) ?></td>
                                 <td><?= htmlspecialchars($ligne['supprime_le']) ?></td>
+                                <td class="corbeille-actions">
+                                    <form method="post" action="/corbeille/<?= $type ?>/<?= (int) $ligne['id'] ?>/restaurer">
+                                        <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::token()) ?>">
+                                        <button class="back-link" type="submit">Restaurer</button>
+                                    </form>
+                                    <?php if ($_SESSION['utilisateur']['role'] === 'administrateur'): ?>
+                                        <a class="text-action danger-action" href="/suppressions/<?= $type ?>/<?= (int) $ligne['id'] ?>/effacer">Effacer définitivement</a>
+                                    <?php endif; ?>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>

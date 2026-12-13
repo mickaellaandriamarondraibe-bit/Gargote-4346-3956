@@ -53,6 +53,17 @@ final class Suppression
         }
     }
 
+    // Remet un élément archivé dans les listes actives.
+    public function restaurer(string $type, int $id): void
+    {
+        [$table, $cle] = self::TABLES[$type];
+        $requete = $this->db->prepare("UPDATE $table SET supprime_le = NULL WHERE $cle = ? AND supprime_le IS NOT NULL");
+        $requete->execute([$id]);
+        if ($requete->rowCount() !== 1) {
+            throw new DomainException('Cet élément a déjà été restauré ou effacé.');
+        }
+    }
+
     private function verifierLiens(string $type, int $id, bool $definitif): void
     {
         if ($type === 'clients' && !$definitif) {

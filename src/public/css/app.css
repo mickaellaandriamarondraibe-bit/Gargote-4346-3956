@@ -1570,3 +1570,14 @@ form[aria-busy="true"] button[disabled] {
     font-weight: 600;
     color: var(--brand-dark);
 }
+
+/* Corbeille : boutons Restaurer et Effacer sur une ligne */
+.corbeille-actions {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+.corbeille-actions button {
+    cursor: pointer;
+    font-family: inherit;
+}
