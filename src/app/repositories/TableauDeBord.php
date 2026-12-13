@@ -34,6 +34,20 @@ class TableauDeBord
         )->fetchColumn();
     }
 
+    // Produits actifs dont le stock est inférieur ou égal au seuil, les plus bas en premier.
+    public function stockBas(int $seuil): array
+    {
+        $requete = $this->db->prepare(
+            'SELECT id_produit, nom, stock
+             FROM "Product"
+             WHERE supprime_le IS NULL AND stock <= ?
+             ORDER BY stock, nom'
+        );
+        $requete->execute([$seuil]);
+
+        return $requete->fetchAll();
+    }
+
     // Chiffre d'affaires de chaque jour depuis $debut : [AAAA-MM-JJ => total]
     public function chiffreAffairesParJour(string $debut): array
     {

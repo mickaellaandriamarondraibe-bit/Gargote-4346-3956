@@ -29,6 +29,17 @@
             </form>
         </section>
 
+        <?php if ($stockBas): ?>
+            <section class="panel alerte">
+                <h2>Stock bas : <?= count($stockBas) ?> produit(s) à <?= $seuilStock ?> unités ou moins</h2>
+                <ul>
+                    <?php foreach ($stockBas as $p): ?>
+                        <li><?= htmlspecialchars($p['nom']) ?> : <?= (int) $p['stock'] ?> restant(s)</li>
+                    <?php endforeach; ?>
+                </ul>
+            </section>
+        <?php endif; ?>
+
         <div class="indicateurs">
             <div class="panel indicateur">
                 <span>Commandes · <?= $periodes[$periode][1] ?></span>
