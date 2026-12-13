@@ -125,11 +125,22 @@ class Commande
         return $requete->fetchAll();
     }
 
-    public function changerStatut(int $idCommande, string $code): void
+    // Change le statut et note le changement dans l'historique (les deux ou aucun).
+    public function changerStatut(int $idCommande, string $code, int $idUtilisateur): void
     {
+        $this->db->beginTransaction();
+
+        $this->db->prepare(
+            'INSERT INTO "OrderStatusHistory" (id_commande, id_ancien_statut, id_nouveau_statut, id_utilisateur, date_changement)
+             SELECT id_commande, id_statut, (SELECT id_statut FROM "Statut" WHERE code = ?), ?, datetime(\'now\', \'localtime\')
+             FROM "Order" WHERE id_commande = ?'
+        )->execute([$code, $idUtilisateur, $idCommande]);
+
         $this->db->prepare(
             'UPDATE "Order" SET id_statut = (SELECT id_statut FROM "Statut" WHERE code = ?) WHERE id_commande = ?'
         )->execute([$code, $idCommande]);
+
+        $this->db->commit();
     }
 
     public function creer(int $idClient, int $idUtilisateur, array $lignes): int
