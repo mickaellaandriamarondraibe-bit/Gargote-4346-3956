@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
+| 1 | Corbeille et restauration | Terminé | 13/12/2026 |
 | 2 | Alertes du tableau de bord | Terminé | 13/12/2026 |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
@@ -49,19 +49,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 13/12/2026 | ETU 1 |
+| Restauration d'un élément | [x] | 13/12/2026 | ETU 1 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 13/12/2026 | ETU 1 |
+| Restauration et suppression définitive écrites dans le journal | [x] | 13/12/2026 | ETU 1 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 13/12/2026 | ETU 1 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+Une restauration ne remet que l'élément choisi : rien n'est restauré en cascade.
+
+- **Client :** ses commandes n'ont jamais été supprimées (elles gardent l'historique), donc restaurer le client suffit à tout retrouver.
+- **Catégorie :** ses produits archivés restent dans la corbeille. Chacun est restauré séparément, pour ne pas remettre en vente un produit retiré volontairement.
+- **Produit :** il ne peut être restauré que si sa catégorie est active. Sinon le message « Restaurez d'abord sa catégorie « … ». » s'affiche, pour éviter un produit actif rangé dans une catégorie invisible.
+
+Les noms des éléments archivés restent réservés (contraintes `UNIQUE`), donc une restauration ne peut pas créer de doublon. Chaque restauration est écrite dans le journal (`restauration`), comme l'effacement définitif (`suppression_definitive`).
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
+Non. Effacer définitivement ne peut pas être annulé et demande une vérification des données liées : un client ou un produit présent dans une commande ne peut pas être effacé. Un vidage automatique effacerait des éléments sans qu'une personne l'ait décidé, et sans auteur dans le journal. La corbeille d'une gargote reste petite ; l'administrateur la vide lui-même quand il le décide, et chaque effacement est journalisé.
 
 ---
 
@@ -171,6 +177,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | 2 | Claude Code | Alertes du tableau de bord ligne par ligne : stock bas (seuil 10), commandes en retard (plus de 2 heures), icône et texte, liens vers les listes filtrées | Page vérifiée sur une copie de la base : 3 produits et 2 commandes signalés ; les liens ouvrent les listes filtrées avec les mêmes éléments ; le filtre reste dans l'adresse pendant le tri | Seuil et délai regroupés dans des constantes du contrôleur ; filtres `stock_max` et `retard` ajoutés aux listes existantes |
+| 1 | Claude Code | Corbeille ligne par ligne : écran `/corbeille`, restauration, effacement définitif réservé à l'administrateur, journal, règle des données liées | Tests sur une copie de la base : restauration et effacement, refus 403 (sans jeton, utilisateur, gestionnaire qui efface), produit refusé tant que sa catégorie est archivée, lignes `restauration` dans `AuditLog` | Réutilisation de la page de confirmation d'effacement existante ; retour vers la corbeille après l'effacement |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

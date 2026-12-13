@@ -30,6 +30,49 @@ final class SuppressionController
         Flight::render('suppression/index', compact('groupes', 'message'));
     }
 
+    // Corbeille : tous les éléments archivés (supprime_le rempli), par type.
+    public function corbeille(): void
+    {
+        if (!Autorisation::roles(self::ROLES)) {
+            return;
+        }
+        $modele = new Suppression(Flight::db());
+        $groupes = [];
+        foreach (self::TITRES as $type => $titre) {
+            $groupes[] = [$type, $titre, $modele->lister($type, true)];
+        }
+        $message = $_SESSION['flash_corbeille'] ?? null;
+        unset($_SESSION['flash_corbeille']);
+        Flight::render('suppression/corbeille', compact('groupes', 'message'));
+    }
+
+    // Restaurer un élément de la corbeille (POST + jeton CSRF).
+    public function restaurer(string $type, string $id): void
+    {
+        if (!Autorisation::roles(self::ROLES)) {
+            return;
+        }
+        if (!Csrf::verifier($_POST['_csrf'] ?? null)) {
+            Flight::response()->status(403);
+            Flight::render('erreurs/403');
+            return;
+        }
+        $modele = new Suppression(Flight::db());
+        if (!isset(self::TITRES[$type]) || !($element = $modele->trouver($type, (int) $id, true))) {
+            Flight::notFound();
+            return;
+        }
+        try {
+            $modele->restaurer($type, (int) $id);
+            Journal::noter('restauration', $type, (int) $id, $element['nom']);
+            $message = $element['nom'] . ' a été restauré.';
+        } catch (DomainException $erreur) {
+            $message = 'Restauration impossible. ' . $erreur->getMessage();
+        }
+        $_SESSION['flash_corbeille'] = $message;
+        Flight::redirect('/corbeille');
+    }
+
     public function traiter(string $type, string $id, string $action): void
     {
         $definitif = $action === 'effacer';
@@ -45,7 +88,7 @@ final class SuppressionController
             return;
         }
         $produit = !$definitif && $type === 'produits';
-        $retour = $produit ? '/produits' : '/suppressions';
+        $retour = $produit ? '/produits' : ($definitif ? '/corbeille' : '/suppressions');
         if (Flight::request()->method !== 'POST') {
             $titre = self::TITRES[$type];
             Flight::render('suppression/confirmer', compact('titre', 'element', 'definitif', 'retour', 'type', 'id', 'action'));
@@ -64,7 +107,7 @@ final class SuppressionController
         } catch (DomainException $erreur) {
             $message = 'Suppression impossible. ' . $erreur->getMessage();
         }
-        $_SESSION[$produit ? 'flash_produit' : 'flash_suppression'] = $message;
+        $_SESSION[$produit ? 'flash_produit' : ($definitif ? 'flash_corbeille' : 'flash_suppression')] = $message;
         Flight::redirect($retour);
     }
 }

@@ -30,6 +30,9 @@
                 <?php if (($_SESSION['utilisateur']['role'] ?? '') === 'administrateur'): ?>
                     <a class="back-link" href="/suppressions">Gérer les suppressions</a>
                 <?php endif; ?>
+                <?php if (in_array($_SESSION['utilisateur']['role'] ?? '', ['gestionnaire', 'administrateur'], true)): ?>
+                    <a class="back-link" href="/corbeille">Corbeille</a>
+                <?php endif; ?>
                 <a class="primary-link" href="/clients/nouveau">+ <span>Nouveau client</span></a>
             </div>
         </section>
