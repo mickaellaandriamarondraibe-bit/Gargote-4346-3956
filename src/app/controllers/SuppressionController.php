@@ -64,6 +64,7 @@ final class SuppressionController
         }
         try {
             $modele->restaurer($type, (int) $id);
+            Journal::noter('restauration', $type, (int) $id, $element['nom']);
             $message = $element['nom'] . ' a été restauré.';
         } catch (DomainException $erreur) {
             $message = 'Restauration impossible. ' . $erreur->getMessage();

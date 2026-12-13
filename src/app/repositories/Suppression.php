@@ -54,8 +54,21 @@ final class Suppression
     }
 
     // Remet un élément archivé dans les listes actives.
+    // Règle des données liées : seul l'élément choisi est restauré (une catégorie ne
+    // restaure pas ses produits) ; un produit ne revient que si sa catégorie est active.
     public function restaurer(string $type, int $id): void
     {
+        if ($type === 'produits') {
+            $requete = $this->db->prepare(
+                'SELECT c.nom FROM "Product" p JOIN "Category" c ON c.id_categorie = p.id_categorie
+                 WHERE p.id_produit = ? AND c.supprime_le IS NOT NULL'
+            );
+            $requete->execute([$id]);
+            $categorie = $requete->fetchColumn();
+            if ($categorie !== false) {
+                throw new DomainException('Restaurez d’abord sa catégorie « ' . $categorie . ' ».');
+            }
+        }
         [$table, $cle] = self::TABLES[$type];
         $requete = $this->db->prepare("UPDATE $table SET supprime_le = NULL WHERE $cle = ? AND supprime_le IS NOT NULL");
         $requete->execute([$id]);
