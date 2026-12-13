@@ -38,8 +38,8 @@
 | - | -------------------------------------------------- | -------- | ----------- |
 | 1 | Mot de passe oublié                               | À faire | …          |
 | 2 | Vérification de l'adresse e-mail                  | À faire | …          |
-| 3 | Journal des actions sensibles                      | À faire | …          |
-| 4 | Historique des changements de statut des commandes | À faire | …          |
+| 3 | Journal des actions sensibles                      | Terminé  | 13/12/2026  |
+| 4 | Historique des changements de statut des commandes | Terminé  | 13/12/2026  |
 | 5 | Tests de sécurité de la partie 1                 | À faire | …          |
 | 6 | Jalon de la partie 1                               | À faire | …          |
 
@@ -117,18 +117,18 @@ Toutes les écritures passent par une seule méthode, `Journal::noter()` (`app/r
 | Fonction                                                                        | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
 | ------------------------------------------------------------------------------- | ---- | ---------- | ---------------------------------------- |
 | Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ X] | 13/12/2026 | ETU 1                                    |
-| Enregistrement automatique à chaque changement de statut                       | [X ] | 13/12/2026 | ETU 1                                   |
-| Affichage chronologique dans le détail d'une commande                          | [ ]  | …         | …                                       |
-| Transitions de statut autorisées définies et contrôlées côté serveur      | [ ]  | …         | …                                       |
+| Enregistrement automatique à chaque changement de statut                       | [X ] | 13/12/2026 | ETU 1                                    |
+| Affichage chronologique dans le détail d'une commande                          | [X ] | 13/12/2026 | ETU 1                                    |
+| Transitions de statut autorisées définies et contrôlées côté serveur            | [X]  | 13/12/2026 | ETU 1                                    |
 
 **Transitions autorisées (à compléter) :**
 
-| Statut de départ | Statuts possibles ensuite | Rôle autorisé |
-| ----------------- | ------------------------- | --------------- |
-| Brouillon (`draft`) | Validée (`validated`), seulement si la commande contient au moins un produit ; Annulée (`cancelled`) | Gestionnaire, administrateur |
-| Validée (`validated`) | Livrée (`delivered`) ; Annulée (`cancelled`) | Gestionnaire, administrateur |
-| Livrée (`delivered`) | Aucun (statut final) | — |
-| Annulée (`cancelled`) | Aucun (statut final) | — |
+| Statut de départ        | Statuts possibles ensuite                                                                                  | Rôle autorisé              |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| Brouillon (`draft`)    | Validée (`validated`), seulement si la commande contient au moins un produit ; Annulée (`cancelled`) | Gestionnaire, administrateur |
+| Validée (`validated`) | Livrée (`delivered`) ; Annulée (`cancelled`)                                                         | Gestionnaire, administrateur |
+| Livrée (`delivered`)  | Aucun (statut final)                                                                                       | —                           |
+| Annulée (`cancelled`) | Aucun (statut final)                                                                                       | —                           |
 
 Les transitions sont définies une seule fois dans `CommandeController` (`TRANSITIONS` et `ROLES_STATUT`) et vérifiées côté serveur à chaque demande : un utilisateur reçoit un refus 403, et une transition non prévue est refusée avec le message « Ce changement de statut n’est pas possible. ». Chaque changement accepté ajoute une ligne dans `OrderStatusHistory`.
 
@@ -142,10 +142,17 @@ Les transitions sont définies une seule fois dans `CommandeController` (`TRANSI
 | Jeton de réinitialisation déjà utilisé             | Refusé                                   | …                  |
 | Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | …                  |
 | Plusieurs demandes rapprochées                        | Limite appliquée                         | …                  |
-| Accès au journal avec un compte non administrateur    | Refus (403)                               | …                  |
-| Changement de statut non autorisé par un utilisateur  | Refus                                     | …                  |
+| Accès au journal avec un compte non administrateur    | Refus (403)                               | Refus 403 avec le compte utilisateur sur `/admin/journal` et `/admin/utilisateurs` |
+| Changement de statut non autorisé par un utilisateur  | Refus                                     | Refus 403 quand le compte utilisateur envoie `POST /commandes/2/statut` ; aucune ligne ajoutée dans `OrderStatusHistory` |
 
-**Autres tests réalisés :** …
+**Autres tests réalisés :**
+
+- Connexion avec un mauvais mot de passe : une ligne `connexion_echouee` apparaît dans le journal avec l'adresse saisie, sans le mot de passe.
+- Changement de rôle sans jeton CSRF : refus 403. L'administrateur ne peut pas changer son propre rôle, et le rôle « visiteur » est refusé.
+- Archivage d'un produit : une ligne `suppression_logique` apparaît dans le journal.
+- Filtres du journal par action et par date : seules les lignes correspondantes s'affichent, avec un message quand il n'y a aucun résultat.
+- Gestionnaire qui valide la commande 3 : une ligne « Brouillon → Validée » s'ajoute dans l'historique et s'affiche dans le détail de la commande.
+- Gestionnaire qui annule une commande déjà livrée : refus avec le message « Ce changement de statut n’est pas possible. », et rien n'est ajouté dans l'historique.
 
 ---
 
@@ -166,11 +173,12 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 | ------ | -------------- | ------------------------- | ------------------------ | ------------------------------------- |
-| …     | …             | …                        | …                       | …                                    |
+| 3 | Claude Code | Écrire le journal ligne par ligne : méthode `Journal::noter()`, connexions échouées, suppressions, changement de rôle, écran `/admin/journal` paginé avec filtres | Tests avec `curl` sur une copie de la base : 403 pour un utilisateur, lignes ajoutées dans `AuditLog`, filtres | Rôle « visiteur » retiré de la liste des rôles ; style de la pagination et du formulaire de rôle refait après vérification dans le navigateur |
+| 4 | Claude Code | Table `OrderStatusHistory`, enregistrement à chaque changement de statut, affichage dans le détail, rôles autorisés | Changement de statut accepté puis refusé avec `curl`, contenu de la table vérifié avec `sqlite3` | Rôles autorisés regroupés dans une seule constante `ROLES_STATUT` |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Pour retirer le rôle « visiteur » de la liste, l'IA a écrit `'visiteur'` entre apostrophes à l'intérieur d'une chaîne PHP déjà entre apostrophes. Le fichier ne se chargeait plus et la page renvoyait une erreur 500. Repéré dans le journal du serveur (« Parse error »), corrigé en échappant les apostrophes (`\'visiteur\'`), puis vérifié avec `php -l`.
 
 ---
 
