@@ -48,6 +48,23 @@ class TableauDeBord
         return $requete->fetchAll();
     }
 
+    // Commandes pas encore livrées (brouillon ou validée) passées depuis plus de $heures heures.
+    public function commandesEnRetard(int $heures): array
+    {
+        $requete = $this->db->prepare(
+            'SELECT o.id_commande, o.date_commande, c.nom_complet AS client, s.libelle AS statut_libelle
+             FROM "Order" o
+             JOIN "Customer" c ON c.id_client = o.id_client
+             JOIN "Statut" s ON s.id_statut = o.id_statut
+             WHERE s.code IN (\'draft\', \'validated\')
+               AND o.date_commande < datetime(\'now\', \'localtime\', ?)
+             ORDER BY o.date_commande'
+        );
+        $requete->execute(['-' . $heures . ' hours']);
+
+        return $requete->fetchAll();
+    }
+
     // Chiffre d'affaires de chaque jour depuis $debut : [AAAA-MM-JJ => total]
     public function chiffreAffairesParJour(string $debut): array
     {

@@ -30,13 +30,30 @@
         </section>
 
         <?php if ($stockBas): ?>
-            <section class="panel alerte">
-                <h2>Stock bas : <?= count($stockBas) ?> produit(s) à <?= $seuilStock ?> unités ou moins</h2>
-                <ul>
-                    <?php foreach ($stockBas as $p): ?>
-                        <li><?= htmlspecialchars($p['nom']) ?> : <?= (int) $p['stock'] ?> restant(s)</li>
-                    <?php endforeach; ?>
-                </ul>
+            <section class="panel alerte" role="status">
+                <span class="alerte-icone" aria-hidden="true">⚠</span>
+                <div>
+                    <h2>Alerte · Stock bas : <?= count($stockBas) ?> produit(s) à <?= $seuilStock ?> unités ou moins</h2>
+                    <ul>
+                        <?php foreach ($stockBas as $p): ?>
+                            <li><?= htmlspecialchars($p['nom']) ?> : <?= (int) $p['stock'] ?> restant(s)</li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            </section>
+        <?php endif; ?>
+
+        <?php if ($enRetard): ?>
+            <section class="panel alerte" role="status">
+                <span class="alerte-icone" aria-hidden="true">⏱</span>
+                <div>
+                    <h2>Alerte · Commandes en retard : <?= count($enRetard) ?> non livrée(s) depuis plus de <?= $delaiRetard ?> heures</h2>
+                    <ul>
+                        <?php foreach ($enRetard as $c): ?>
+                            <li>Commande n° <?= (int) $c['id_commande'] ?> · <?= htmlspecialchars($c['client']) ?> · <?= htmlspecialchars($c['statut_libelle']) ?> depuis le <?= htmlspecialchars($c['date_commande']) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
             </section>
         <?php endif; ?>
 
