@@ -46,6 +46,7 @@ $echapper = static fn (string $valeur): string => htmlspecialchars($valeur, ENT_
 
         <form class="panel client-form" action="<?= $echapper($action) ?>" method="post">
             <input type="hidden" name="_csrf" value="<?= $echapper($jetonCsrf) ?>">
+            <?php if ($creation): ?><?= EnvoiUnique::champ() ?><?php endif; ?>
             <div class="form-field">
                 <label for="nom">Nom complet <span aria-hidden="true">*</span></label>
                 <input

@@ -39,7 +39,7 @@
 | 1 | Corbeille et restauration | Terminé | 13/12/2026 |
 | 2 | Alertes du tableau de bord | Terminé | 13/12/2026 |
 | 3 | Préférences de l'utilisateur | À faire | … |
-| 4 | Gestion de la perte de connexion | À faire | … |
+| 4 | Gestion de la perte de connexion | Terminé | 13/12/2026 |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
@@ -119,19 +119,26 @@ Les deux alertes sont calculées par SQLite (`WHERE stock <= ?` et `date_command
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 13/12/2026 | ETU 1 |
+| Saisie du formulaire conservée après l'échec | [x] | 13/12/2026 | ETU 1 |
+| Bouton pour réessayer | [x] | 13/12/2026 | ETU 1 |
+| Détection de l'état en ligne ou hors ligne | [x] | 13/12/2026 | ETU 1 |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 13/12/2026 | ETU 1 |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+Test dans Chrome (mode sans interface, piloté par un script) en coupant le réseau avec la fonction « Hors ligne » des outils du navigateur (`Network.emulateNetworkConditions`), sur le formulaire « Nouveau client » :
+
+- Réseau coupé : le bandeau « ⚠ Vous êtes hors ligne… » apparaît. À l'envoi, le message « ⚠ Envoi impossible : pas de connexion au serveur… » s'affiche avec un bouton « Réessayer », la saisie reste dans les champs, le bouton « Créer le client » redevient actif et aucun client n'est créé en base.
+- « Réessayer » encore hors ligne : un seul message affiché, toujours aucun client créé.
+- Réseau rétabli : le bandeau « ✓ Connexion rétablie. » s'affiche puis disparaît ; « Réessayer » mène à la fiche du client avec « Le client a été créé. », et un seul client est ajouté.
+- Réponse perdue (simulée avec `curl` en envoyant deux fois exactement le même formulaire, même jeton `_envoi`) : le deuxième envoi redirige vers la commande (ou le client) déjà créée ; une seule ligne en base.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
+1. La demande peut arriver au serveur et la commande être créée, mais la réponse se perdre en chemin : le navigateur croit à un échec et l'utilisateur réessaie, ce qui crée une deuxième commande.
+2. Pour l'éviter, chaque formulaire de création reçoit un jeton unique (`_envoi`, classe `EnvoiUnique`) ; après la création, le serveur retient ce jeton et l'adresse de l'élément créé dans la session.
+3. Si le même jeton revient, le serveur ne crée rien et redirige vers l'élément déjà créé ; un nouveau formulaire reçoit un nouveau jeton.
 
 ---
 
@@ -177,6 +184,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | 2 | Claude Code | Alertes du tableau de bord ligne par ligne : stock bas (seuil 10), commandes en retard (plus de 2 heures), icône et texte, liens vers les listes filtrées | Page vérifiée sur une copie de la base : 3 produits et 2 commandes signalés ; les liens ouvrent les listes filtrées avec les mêmes éléments ; le filtre reste dans l'adresse pendant le tri | Seuil et délai regroupés dans des constantes du contrôleur ; filtres `stock_max` et `retard` ajoutés aux listes existantes |
+| 4 | Claude Code | Perte de connexion ligne par ligne : envoi des formulaires avec `fetch`, message et bouton « Réessayer », bandeau en ligne / hors ligne, jeton unique contre les doublons | Tests dans Chrome sans interface en coupant le réseau, et double envoi du même formulaire avec `curl` : une seule commande et un seul client en base | Message de succès qui disparaissait après la redirection corrigé (affichage direct de la page reçue) ; minuteur du bandeau annulé si le réseau recoupe |
 | 1 | Claude Code | Corbeille ligne par ligne : écran `/corbeille`, restauration, effacement définitif réservé à l'administrateur, journal, règle des données liées | Tests sur une copie de la base : restauration et effacement, refus 403 (sans jeton, utilisateur, gestionnaire qui efface), produit refusé tant que sa catégorie est archivée, lignes `restauration` dans `AuditLog` | Réutilisation de la page de confirmation d'effacement existante ; retour vers la corbeille après l'effacement |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**

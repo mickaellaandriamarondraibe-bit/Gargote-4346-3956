@@ -3,6 +3,7 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/config/services.php';
 require_once __DIR__ . '/security/Csrf.php';
+require_once __DIR__ . '/security/EnvoiUnique.php';
 require_once __DIR__ . '/middlewares/Autorisation.php';
 require_once __DIR__ . '/repositories/User.php';
 require_once __DIR__ . '/repositories/Client.php';

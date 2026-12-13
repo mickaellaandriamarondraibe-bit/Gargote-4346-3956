@@ -119,6 +119,11 @@ class ClientController
         if (!$this->verifierJetonCsrf()) {
             return;
         }
+        // Même formulaire renvoyé (réessai) : on montre l'élément déjà créé au lieu d'en créer un autre.
+        if ($dejaCree = EnvoiUnique::dejaTraite()) {
+            Flight::redirect($dejaCree);
+            return;
+        }
         $donnees = $this->donneesSoumises();
         $clientModel = $this->creerModele();
         $erreurs = $this->valider($donnees);
@@ -136,6 +141,7 @@ class ClientController
         }
 
         $idClient = $clientModel->creer($donnees);
+        EnvoiUnique::memoriser('/clients/' . $idClient);
         $this->definirFlash('Le client a été créé.');
         Flight::redirect('/clients/' . $idClient);
     }

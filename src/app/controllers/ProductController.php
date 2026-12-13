@@ -164,6 +164,11 @@ class ProductController
         if (!$this->verifierJetonCsrf()) {
             return;
         }
+        // Même formulaire renvoyé (réessai) : on montre l'élément déjà créé au lieu d'en créer un autre.
+        if ($dejaCree = EnvoiUnique::dejaTraite()) {
+            Flight::redirect($dejaCree);
+            return;
+        }
 
         $donnees = $this->donneesSoumises();
 
@@ -195,6 +200,7 @@ class ProductController
         }
 
         $idProduit = $produitModel->creer($donnees);
+        EnvoiUnique::memoriser('/produits/' . $idProduit);
 
         $this->definirFlash('Le produit a été créé.');
 
