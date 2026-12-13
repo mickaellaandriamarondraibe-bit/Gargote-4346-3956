@@ -16,6 +16,14 @@ $indice = match ($sectionActive) {
 <form class="liste-filtres" method="get" role="search">
     <input type="hidden" name="tri" value="<?= htmlspecialchars($triActuel) ?>">
     <input type="hidden" name="ordre" value="<?= htmlspecialchars($ordreActuel) ?>">
+    <?php if (isset($filtres['stock_max'])): ?>
+        <input type="hidden" name="stock_max" value="<?= (int) $filtres['stock_max'] ?>">
+        <p class="filtre-actif">Filtre actif : stock de <?= (int) $filtres['stock_max'] ?> ou moins</p>
+    <?php endif; ?>
+    <?php if (isset($filtres['retard'])): ?>
+        <input type="hidden" name="retard" value="<?= (int) $filtres['retard'] ?>">
+        <p class="filtre-actif">Filtre actif : commandes non livrées depuis plus de <?= (int) $filtres['retard'] ?> heures</p>
+    <?php endif; ?>
     <label>Rechercher
         <input type="search" name="q" placeholder="<?= $indice ?>" value="<?= htmlspecialchars($filtres['q'] ?? '') ?>">
     </label>

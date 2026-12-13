@@ -77,6 +77,11 @@ class Commande
             $sql .= ' AND date(o.date_commande) = :jour';
             $params[':jour'] = $filtres['date'];
         }
+        if (isset($filtres['retard'])) {
+            $sql .= ' AND s.code IN (\'draft\', \'validated\')
+                      AND o.date_commande < datetime(\'now\', \'localtime\', :retard)';
+            $params[':retard'] = '-' . $filtres['retard'] . ' hours';
+        }
         if (isset($filtres['q'])) {
             $sql .= ' AND (instr(lower(c.nom_complet), lower(:q)) > 0 OR instr(lower(s.libelle), lower(:q)) > 0 OR instr(lower(o.id_commande), lower(:q)) > 0)';
             $params[':q'] = $filtres['q'];

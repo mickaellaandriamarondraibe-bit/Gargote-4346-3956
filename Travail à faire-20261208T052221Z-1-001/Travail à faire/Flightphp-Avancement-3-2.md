@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
+| Membre 1 (nom, prénom) | ANDRIAMARONDRAIBE Mickaella Sambatra |
+| ETU 1 (numéro étudiant du membre 1) | ETU004346 |
 | Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| ETU 2 (numéro étudiant du membre 2) | ETU003956 |
+| Contexte choisi (gargote, papeterie, autre) | Gargote |
+| Nom du projet | Gargote-4346-3956 |
+| Adresse du dépôt Git | https://github.com/mickaellaandriamarondraibe-bit/Gargote-4346-3956 |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | À faire | … |
-| 2 | Alertes du tableau de bord | À faire | … |
+| 2 | Alertes du tableau de bord | Terminé | 13/12/2026 |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
@@ -69,22 +69,27 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 13/12/2026 | ETU 1 |
+| Alerte de commandes en retard | [x] | 13/12/2026 | ETU 1 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 13/12/2026 | ETU 1 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 13/12/2026 | ETU 1 |
+| Calcul des alertes réalisé côté base de données | [x] | 13/12/2026 | ETU 1 |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : valeur fixe de 10 unités pour tous les produits (constante `SEUIL_STOCK_BAS` dans `TableauDeBordController`). Un produit actif est signalé quand il en reste 10 ou moins. Une seule valeur suffit pour une petite gargote et reste facile à changer.
+- Critère d'une commande en retard : commande pas encore livrée (statut brouillon ou validée) passée depuis plus de 2 heures (constante `DELAI_RETARD_HEURES` dans `TableauDeBordController`). Dans une gargote, une commande qui attend plus de 2 heures n'est plus normale. Chaque alerte commence par une icône (⚠ pour le stock, ⏱ pour le retard) et par le mot « Alerte », pour ne pas dépendre de la couleur seule.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT id_produit, nom, stock
+FROM "Product"
+WHERE supprime_le IS NULL AND stock <= ?   -- ? = 10 (SEUIL_STOCK_BAS)
+ORDER BY stock, nom;
 ```
+
+Les deux alertes sont calculées par SQLite (`WHERE stock <= ?` et `date_commande < datetime('now', 'localtime', '-2 hours')`) : PHP ne fait que les afficher. Chaque alerte a un lien vers la liste filtrée : `/produits?stock_max=10` et `/commandes?retard=2`. Ces filtres utilisent la même condition SQL que l'alerte, donc la liste montre exactement les mêmes éléments. Ils restent dans l'adresse pendant le tri et la pagination, et sont rappelés par la mention « Filtre actif ».
 
 ---
 
@@ -165,7 +170,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 2 | Claude Code | Alertes du tableau de bord ligne par ligne : stock bas (seuil 10), commandes en retard (plus de 2 heures), icône et texte, liens vers les listes filtrées | Page vérifiée sur une copie de la base : 3 produits et 2 commandes signalés ; les liens ouvrent les listes filtrées avec les mêmes éléments ; le filtre reste dans l'adresse pendant le tri | Seuil et délai regroupés dans des constantes du contrôleur ; filtres `stock_max` et `retard` ajoutés aux listes existantes |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

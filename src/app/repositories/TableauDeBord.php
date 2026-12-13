@@ -34,6 +34,37 @@ class TableauDeBord
         )->fetchColumn();
     }
 
+    // Produits actifs dont le stock est inférieur ou égal au seuil, les plus bas en premier.
+    public function stockBas(int $seuil): array
+    {
+        $requete = $this->db->prepare(
+            'SELECT id_produit, nom, stock
+             FROM "Product"
+             WHERE supprime_le IS NULL AND stock <= ?
+             ORDER BY stock, nom'
+        );
+        $requete->execute([$seuil]);
+
+        return $requete->fetchAll();
+    }
+
+    // Commandes pas encore livrées (brouillon ou validée) passées depuis plus de $heures heures.
+    public function commandesEnRetard(int $heures): array
+    {
+        $requete = $this->db->prepare(
+            'SELECT o.id_commande, o.date_commande, c.nom_complet AS client, s.libelle AS statut_libelle
+             FROM "Order" o
+             JOIN "Customer" c ON c.id_client = o.id_client
+             JOIN "Statut" s ON s.id_statut = o.id_statut
+             WHERE s.code IN (\'draft\', \'validated\')
+               AND o.date_commande < datetime(\'now\', \'localtime\', ?)
+             ORDER BY o.date_commande'
+        );
+        $requete->execute(['-' . $heures . ' hours']);
+
+        return $requete->fetchAll();
+    }
+
     // Chiffre d'affaires de chaque jour depuis $debut : [AAAA-MM-JJ => total]
     public function chiffreAffairesParJour(string $debut): array
     {

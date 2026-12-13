@@ -29,6 +29,36 @@
             </form>
         </section>
 
+        <?php if ($stockBas): ?>
+            <section class="panel alerte" role="status">
+                <span class="alerte-icone" aria-hidden="true">⚠</span>
+                <div>
+                    <h2>Alerte · Stock bas : <?= count($stockBas) ?> produit(s) à <?= $seuilStock ?> unités ou moins</h2>
+                    <ul>
+                        <?php foreach ($stockBas as $p): ?>
+                            <li><?= htmlspecialchars($p['nom']) ?> : <?= (int) $p['stock'] ?> restant(s)</li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <a class="text-action" href="/produits?stock_max=<?= $seuilStock ?>">Voir ces produits dans la liste →</a>
+                </div>
+            </section>
+        <?php endif; ?>
+
+        <?php if ($enRetard): ?>
+            <section class="panel alerte" role="status">
+                <span class="alerte-icone" aria-hidden="true">⏱</span>
+                <div>
+                    <h2>Alerte · Commandes en retard : <?= count($enRetard) ?> non livrée(s) depuis plus de <?= $delaiRetard ?> heures</h2>
+                    <ul>
+                        <?php foreach ($enRetard as $c): ?>
+                            <li>Commande n° <?= (int) $c['id_commande'] ?> · <?= htmlspecialchars($c['client']) ?> · <?= htmlspecialchars($c['statut_libelle']) ?> depuis le <?= htmlspecialchars($c['date_commande']) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <a class="text-action" href="/commandes?retard=<?= $delaiRetard ?>">Voir ces commandes dans la liste →</a>
+                </div>
+            </section>
+        <?php endif; ?>
+
         <div class="indicateurs">
             <div class="panel indicateur">
                 <span>Commandes · <?= $periodes[$periode][1] ?></span>

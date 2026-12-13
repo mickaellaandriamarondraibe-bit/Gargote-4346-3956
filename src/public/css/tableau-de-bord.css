@@ -134,3 +134,30 @@ tfoot td {
     border-top: 2px solid var(--line);
     font-weight: 600;
 }
+
+/* Alertes : icône + texte « Alerte », pas seulement la couleur */
+.alerte {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    padding: 16px 20px;
+    border-left: 5px solid var(--brand);
+}
+.alerte-icone {
+    font-size: 1.6rem;
+    line-height: 1;
+}
+.alerte h2 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+}
+.alerte ul {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--muted);
+}
+.alerte .text-action {
+    display: inline-block;
+    margin-top: 8px;
+}

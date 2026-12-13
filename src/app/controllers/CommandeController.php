@@ -38,6 +38,11 @@ class CommandeController
             && checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
             $filtres['date'] = $date;
         }
+        // Lien de l'alerte de retard du tableau de bord : /commandes?retard=2 (heures)
+        $retard = filter_var($_GET['retard'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($retard !== false) {
+            $filtres['retard'] = $retard;
+        }
 
         $tri = $_GET['tri'] ?? 'date';
         if (!in_array($tri, ['numero', 'date', 'client', 'statut', 'total'], true)) {

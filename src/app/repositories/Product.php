@@ -87,6 +87,10 @@ final class Product
         WHERE p.supprime_le IS NULL
           AND c.supprime_le IS NULL';
         $params = [];
+        if (isset($filtres['stock_max'])) {
+            $sql .= ' AND p.stock <= :stock_max';
+            $params[':stock_max'] = $filtres['stock_max'];
+        }
         if (isset($filtres['categorie'])) {
             $sql .= ' AND p.id_categorie = :categorie';
             $params[':categorie'] = $filtres['categorie'];

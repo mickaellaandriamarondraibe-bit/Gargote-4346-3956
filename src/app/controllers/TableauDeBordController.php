@@ -9,6 +9,12 @@ class TableauDeBordController
         '30j' => [29, '30 derniers jours'],
     ];
 
+    // Alerte de stock bas : un produit est signalé quand il en reste 10 ou moins.
+    private const SEUIL_STOCK_BAS = 10;
+
+    // Alerte de retard : commande pas encore livrée, passée depuis plus de 2 heures.
+    private const DELAI_RETARD_HEURES = 2;
+
     public function index(): void
     {
         if (!Autorisation::roles(['gestionnaire', 'administrateur'])) {
@@ -48,6 +54,10 @@ class TableauDeBordController
             'chiffreAffaires' => $chiffreAffaires,
             'enAttente' => $tableau->commandesEnAttente(),
             'graphique' => $graphique,
+            'stockBas' => $tableau->stockBas(self::SEUIL_STOCK_BAS),
+            'seuilStock' => self::SEUIL_STOCK_BAS,
+            'enRetard' => $tableau->commandesEnRetard(self::DELAI_RETARD_HEURES),
+            'delaiRetard' => self::DELAI_RETARD_HEURES,
         ]);
     }
 }
