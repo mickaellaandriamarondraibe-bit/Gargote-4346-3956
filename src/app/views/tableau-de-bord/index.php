@@ -39,6 +39,7 @@
                             <li><?= htmlspecialchars($p['nom']) ?> : <?= (int) $p['stock'] ?> restant(s)</li>
                         <?php endforeach; ?>
                     </ul>
+                    <a class="text-action" href="/produits?stock_max=<?= $seuilStock ?>">Voir ces produits dans la liste →</a>
                 </div>
             </section>
         <?php endif; ?>
@@ -53,6 +54,7 @@
                             <li>Commande n° <?= (int) $c['id_commande'] ?> · <?= htmlspecialchars($c['client']) ?> · <?= htmlspecialchars($c['statut_libelle']) ?> depuis le <?= htmlspecialchars($c['date_commande']) ?></li>
                         <?php endforeach; ?>
                     </ul>
+                    <a class="text-action" href="/commandes?retard=<?= $delaiRetard ?>">Voir ces commandes dans la liste →</a>
                 </div>
             </section>
         <?php endif; ?>

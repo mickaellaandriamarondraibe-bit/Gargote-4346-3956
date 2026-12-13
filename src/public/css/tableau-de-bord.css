@@ -157,3 +157,7 @@ tfoot td {
     padding-left: 18px;
     color: var(--muted);
 }
+.alerte .text-action {
+    display: inline-block;
+    margin-top: 8px;
+}

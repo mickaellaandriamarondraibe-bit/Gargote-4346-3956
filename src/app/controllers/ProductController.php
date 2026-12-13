@@ -21,6 +21,11 @@ class ProductController
         if ($categorie > 0) {
             $filtres['categorie'] = $categorie;
         }
+        // Lien de l'alerte de stock bas du tableau de bord : /produits?stock_max=10
+        $stockMax = filter_var($_GET['stock_max'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+        if ($stockMax !== false) {
+            $filtres['stock_max'] = $stockMax;
+        }
 
         // Colonnes autorisées pour le tri.
         $trisAutorises = [

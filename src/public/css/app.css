@@ -1562,3 +1562,11 @@ form[aria-busy="true"] button[disabled] {
     cursor: pointer;
     font-family: inherit;
 }
+
+/* Filtre venu d'une alerte du tableau de bord */
+.filtre-actif {
+    flex-basis: 100%;
+    margin: 0;
+    font-weight: 600;
+    color: var(--brand-dark);
+}
