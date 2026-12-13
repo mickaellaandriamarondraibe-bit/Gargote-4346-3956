@@ -30,6 +30,22 @@ final class SuppressionController
         Flight::render('suppression/index', compact('groupes', 'message'));
     }
 
+    // Corbeille : tous les éléments archivés (supprime_le rempli), par type.
+    public function corbeille(): void
+    {
+        if (!Autorisation::roles(self::ROLES)) {
+            return;
+        }
+        $modele = new Suppression(Flight::db());
+        $groupes = [];
+        foreach (self::TITRES as $type => $titre) {
+            $groupes[] = [$type, $titre, $modele->lister($type, true)];
+        }
+        $message = $_SESSION['flash_corbeille'] ?? null;
+        unset($_SESSION['flash_corbeille']);
+        Flight::render('suppression/corbeille', compact('groupes', 'message'));
+    }
+
     public function traiter(string $type, string $id, string $action): void
     {
         $definitif = $action === 'effacer';
