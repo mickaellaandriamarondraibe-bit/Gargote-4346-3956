@@ -21,7 +21,12 @@ function afficherErreurReseau(formulaire) {
         formulaire.before(message);
     }
     message.innerHTML = '<strong>⚠ Envoi impossible : pas de connexion au serveur.</strong> '
-        + 'Vérifiez votre réseau.';
+        + 'Vérifiez votre réseau, vos saisies sont conservées. '
+        + '<button type="button" class="back-link">Réessayer</button>';
+    // Réessayer : renvoie le même formulaire, avec le même bouton qu'au premier essai.
+    message.querySelector('button').addEventListener('click', () => {
+        formulaire.requestSubmit(formulaire.boutonEnvoi || null);
+    });
 }
 
 async function envoyer(formulaire, donnees) {
@@ -39,6 +44,8 @@ async function envoyer(formulaire, donnees) {
         document.close();
     } catch (erreur) {
         // fetch échoue seulement quand le serveur est injoignable (réseau coupé).
+        // La page n'a pas changé : les champs gardent la saisie, on réactive les boutons.
+        reactiver(formulaire);
         afficherErreurReseau(formulaire);
     }
 }
@@ -52,6 +59,11 @@ document.addEventListener('submit', (evenement) => {
     if (formulaire.dataset.envoi === 'en-cours') {
         return;
     }
+    // Un nouvel envoi commence : on retire l'ancien message d'erreur réseau.
+    if (formulaire.previousElementSibling?.classList.contains('erreur-reseau')) {
+        formulaire.previousElementSibling.remove();
+    }
+    formulaire.boutonEnvoi = evenement.submitter;
     // Données lues avant de désactiver les boutons : la valeur du bouton cliqué est gardée.
     const donnees = new FormData(formulaire, evenement.submitter);
     formulaire.dataset.envoi = 'en-cours';
