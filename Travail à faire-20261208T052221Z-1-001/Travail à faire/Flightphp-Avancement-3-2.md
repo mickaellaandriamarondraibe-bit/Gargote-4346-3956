@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
+| Membre 1 (nom, prénom) | ANDRIAMARONDRAIBE Mickaella Sambatra |
+| ETU 1 (numéro étudiant du membre 1) | ETU004346 |
 | Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| ETU 2 (numéro étudiant du membre 2) | ETU003956 |
+| Contexte choisi (gargote, papeterie, autre) | Gargote |
+| Nom du projet | Gargote-4346-3956 |
+| Adresse du dépôt Git | https://github.com/mickaellaandriamarondraibe-bit/Gargote-4346-3956 |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | À faire | … |
-| 2 | Alertes du tableau de bord | À faire | … |
+| 2 | Alertes du tableau de bord | En cours | … |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
@@ -69,7 +69,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 13/12/2026 | ETU 1 |
 | Alerte de commandes en retard | [ ] | … | … |
 | Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
 | Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
@@ -77,13 +77,16 @@
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : valeur fixe de 10 unités pour tous les produits (constante `SEUIL_STOCK_BAS` dans `TableauDeBordController`). Un produit actif est signalé quand il en reste 10 ou moins. Une seule valeur suffit pour une petite gargote et reste facile à changer.
 - Critère d'une commande en retard : …
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT id_produit, nom, stock
+FROM "Product"
+WHERE supprime_le IS NULL AND stock <= ?   -- ? = 10 (SEUIL_STOCK_BAS)
+ORDER BY stock, nom;
 ```
 
 ---
