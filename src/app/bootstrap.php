@@ -30,4 +30,6 @@ Flight::map('error', function (Throwable $erreur) {
     Flight::response()->clearBody()->status(500)->write($page)->send();
 });
 
+Autorisation::rafraichirRole();
+
 require_once __DIR__ . '/routes.php';
