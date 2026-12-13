@@ -125,7 +125,12 @@ Toutes les écritures passent par une seule méthode, `Journal::noter()` (`app/r
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 | ----------------- | ------------------------- | --------------- |
-| …                | …                        | …              |
+| Brouillon (`draft`) | Validée (`validated`), seulement si la commande contient au moins un produit ; Annulée (`cancelled`) | Gestionnaire, administrateur |
+| Validée (`validated`) | Livrée (`delivered`) ; Annulée (`cancelled`) | Gestionnaire, administrateur |
+| Livrée (`delivered`) | Aucun (statut final) | — |
+| Annulée (`cancelled`) | Aucun (statut final) | — |
+
+Les transitions sont définies une seule fois dans `CommandeController` (`TRANSITIONS` et `ROLES_STATUT`) et vérifiées côté serveur à chaque demande : un utilisateur reçoit un refus 403, et une transition non prévue est refusée avec le message « Ce changement de statut n’est pas possible. ». Chaque changement accepté ajoute une ligne dans `OrderStatusHistory`.
 
 ---
 
