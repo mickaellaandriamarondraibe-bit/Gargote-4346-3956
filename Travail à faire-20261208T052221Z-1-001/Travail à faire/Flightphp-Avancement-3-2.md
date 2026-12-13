@@ -70,15 +70,15 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Alerte de stock bas, avec un seuil défini | [x] | 13/12/2026 | ETU 1 |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
+| Alerte de commandes en retard | [x] | 13/12/2026 | ETU 1 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 13/12/2026 | ETU 1 |
 | Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
 | Calcul des alertes réalisé côté base de données | [ ] | … | … |
 
 **Définitions retenues :**
 
 - Seuil de stock bas (valeur fixe ou propre à chaque produit) : valeur fixe de 10 unités pour tous les produits (constante `SEUIL_STOCK_BAS` dans `TableauDeBordController`). Un produit actif est signalé quand il en reste 10 ou moins. Une seule valeur suffit pour une petite gargote et reste facile à changer.
-- Critère d'une commande en retard : …
+- Critère d'une commande en retard : commande pas encore livrée (statut brouillon ou validée) passée depuis plus de 2 heures (constante `DELAI_RETARD_HEURES` dans `TableauDeBordController`). Dans une gargote, une commande qui attend plus de 2 heures n'est plus normale. Chaque alerte commence par une icône (⚠ pour le stock, ⏱ pour le retard) et par le mot « Alerte », pour ne pas dépendre de la couleur seule.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
