@@ -1,6 +1,7 @@
 <?php
 
 // Journal des actions sensibles (table AuditLog).
+// Règle : ne jamais y écrire de mot de passe ni de jeton.
 class Journal
 {
     // Ajoute une ligne. L'auteur est l'utilisateur connecté (null si personne).

@@ -70,11 +70,22 @@ $lien = static fn(int $p): string => '?' . http_build_query($filtres + ['page' =
                     </tbody>
                 </table>
             </div>
-            <nav class="pagination" aria-label="Pages">
-                <?php if ($page > 1): ?><a class="page-link" href="<?= htmlspecialchars($lien($page - 1)) ?>">← Précédent</a><?php endif; ?>
-                <span>Page <?= $page ?> sur <?= $pages ?></span>
-                <?php if ($page < $pages): ?><a class="page-link" href="<?= htmlspecialchars($lien($page + 1)) ?>">Suivant →</a><?php endif; ?>
-            </nav>
+            <div class="pagination-bar">
+                <p class="results-summary"><strong><?= $total ?></strong> action(s)</p>
+                <nav class="pagination" aria-label="Pagination du journal">
+                    <?php if ($page > 1): ?>
+                        <a class="page-link" href="<?= htmlspecialchars($lien($page - 1)) ?>">← Précédent</a>
+                    <?php else: ?>
+                        <span class="page-link disabled" aria-disabled="true">← Précédent</span>
+                    <?php endif; ?>
+                    <span class="page-indicator">Page <strong><?= $page ?></strong> sur <?= $pages ?></span>
+                    <?php if ($page < $pages): ?>
+                        <a class="page-link" href="<?= htmlspecialchars($lien($page + 1)) ?>">Suivant →</a>
+                    <?php else: ?>
+                        <span class="page-link disabled" aria-disabled="true">Suivant →</span>
+                    <?php endif; ?>
+                </nav>
+            </div>
         <?php endif; ?>
     </section>
 </main>
