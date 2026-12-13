@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | Mickaella |
+| ETU 1 (numéro étudiant du membre 1) | ETU004346 |
+| Membre 2 (user git) | BollyOlf |
+| ETU 2 (numéro étudiant du membre 2) | ETU003956 |
+| Contexte choisi (gargote, papeterie, autre) | Gargote |
+| Nom du projet | Gargote-4346-3956 |
+| Adresse du dépôt Git | https://github.com/mickaellaandriamarondraibe-bit/Gargote-4346-3956 |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -177,8 +177,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Étapes 3 et 4 : journal des actions sensibles (`AuditLog`, `/admin/journal`, changement de rôle) et historique des statuts des commandes (voir `docs/repartition-niveau3-partie1.md`) |
+| Membre 2 (ETU 2) | Étapes 1 et 2 : mot de passe oublié et vérification de l'adresse e-mail, avec l'envoi simulé des e-mails (voir `docs/repartition-niveau3-partie1.md`) |
 
 ---
 
