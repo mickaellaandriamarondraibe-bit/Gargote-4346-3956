@@ -153,4 +153,16 @@ INSERT INTO "AuditLog" (
     (2, 3, 'livraison_commande', 'Order', 1, 'Commande numéro 1 livrée', '2026-12-08 08:45:00'),
     (3, 3, 'creation_commande', 'Order', 2, 'Création de la commande numéro 2', '2026-12-08 09:10:00');
 
+-- Statuts : 1 brouillon, 2 validée, 3 livrée. Changements faits par le gestionnaire (2).
+INSERT INTO "OrderStatusHistory" (
+    id_commande,
+    id_ancien_statut,
+    id_nouveau_statut,
+    id_utilisateur,
+    date_changement
+) VALUES
+    (1, 1, 2, 2, '2026-12-08 08:35:00'),
+    (1, 2, 3, 2, '2026-12-08 08:45:00'),
+    (2, 1, 2, 2, '2026-12-08 09:20:00');
+
 COMMIT;
