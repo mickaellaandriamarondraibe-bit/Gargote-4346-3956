@@ -50,8 +50,8 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 13/12/2026 | ETU 1 |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
+| Restauration d'un élément | [x] | 13/12/2026 | ETU 1 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 13/12/2026 | ETU 1 |
 | Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
 | Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
 
