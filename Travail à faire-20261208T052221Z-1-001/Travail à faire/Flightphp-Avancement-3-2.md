@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
+| 1 | Corbeille et restauration | En cours | … |
 | 2 | Alertes du tableau de bord | Terminé | 13/12/2026 |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
@@ -49,7 +49,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 13/12/2026 | ETU 1 |
 | Restauration d'un élément | [ ] | … | … |
 | Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
 | Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
