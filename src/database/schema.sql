@@ -1,5 +1,6 @@
 PRAGMA foreign_keys = OFF;
 
+DROP TABLE IF EXISTS "OrderStatusHistory";
 DROP TABLE IF EXISTS "AuditLog";
 DROP TABLE IF EXISTS "OrderLine";
 DROP TABLE IF EXISTS "Order";
@@ -174,6 +175,23 @@ CREATE INDEX idx_order_utilisateur
 
 CREATE INDEX idx_order_statut
     ON "Order" (id_statut);
+
+-- Historique des changements de statut d'une commande (niveau 3, étape 4).
+CREATE TABLE "OrderStatusHistory" (
+    id_historique INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_commande INTEGER NOT NULL,
+    id_ancien_statut INTEGER NOT NULL,
+    id_nouveau_statut INTEGER NOT NULL,
+    id_utilisateur INTEGER,
+    date_changement TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_commande) REFERENCES "Order" (id_commande) ON DELETE CASCADE,
+    FOREIGN KEY (id_ancien_statut) REFERENCES "Statut" (id_statut),
+    FOREIGN KEY (id_nouveau_statut) REFERENCES "Statut" (id_statut),
+    FOREIGN KEY (id_utilisateur) REFERENCES "User" (id_utilisateur) ON DELETE SET NULL
+);
+
+CREATE INDEX idx_historique_commande
+    ON "OrderStatusHistory" (id_commande);
 
 CREATE INDEX idx_order_date
     ON "Order" (date_commande);

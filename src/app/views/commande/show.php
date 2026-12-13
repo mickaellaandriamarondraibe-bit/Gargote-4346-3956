@@ -84,6 +84,29 @@
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
+
+        <section class="panel">
+            <div class="panel-heading"><h2>Historique des statuts</h2></div>
+            <?php if ($historique === []): ?>
+                <p class="empty-state">Aucun changement de statut pour le moment.</p>
+            <?php else: ?>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>Date</th><th>Ancien statut</th><th>Nouveau statut</th><th>Par</th></tr></thead>
+                        <tbody>
+                        <?php foreach ($historique as $h): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($h['date_changement']) ?></td>
+                                <td><?= htmlspecialchars($h['ancien']) ?></td>
+                                <td><?= htmlspecialchars($h['nouveau']) ?></td>
+                                <td><?= htmlspecialchars($h['auteur'] ?? 'Compte supprimé') ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </section>
     </main>
 </body>
 </html>

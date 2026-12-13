@@ -85,6 +85,22 @@ class Commande
         return [$sql, $params];
     }
 
+    // Historique des statuts, du plus ancien au plus récent.
+    public function historique(int $idCommande): array
+    {
+        $requete = $this->db->prepare(
+            'SELECT h.date_changement, a.libelle AS ancien, n.libelle AS nouveau, u.nom_complet AS auteur
+             FROM "OrderStatusHistory" h
+             JOIN "Statut" a ON a.id_statut = h.id_ancien_statut
+             JOIN "Statut" n ON n.id_statut = h.id_nouveau_statut
+             LEFT JOIN "User" u ON u.id_utilisateur = h.id_utilisateur
+             WHERE h.id_commande = ?
+             ORDER BY h.date_changement, h.id_historique'
+        );
+        $requete->execute([$idCommande]);
+        return $requete->fetchAll();
+    }
+
     public function trouver(int $idCommande): ?array
     {
         $requete = $this->db->prepare(
@@ -125,11 +141,22 @@ class Commande
         return $requete->fetchAll();
     }
 
-    public function changerStatut(int $idCommande, string $code): void
+    // Change le statut et note le changement dans l'historique (les deux ou aucun).
+    public function changerStatut(int $idCommande, string $code, int $idUtilisateur): void
     {
+        $this->db->beginTransaction();
+
+        $this->db->prepare(
+            'INSERT INTO "OrderStatusHistory" (id_commande, id_ancien_statut, id_nouveau_statut, id_utilisateur, date_changement)
+             SELECT id_commande, id_statut, (SELECT id_statut FROM "Statut" WHERE code = ?), ?, datetime(\'now\', \'localtime\')
+             FROM "Order" WHERE id_commande = ?'
+        )->execute([$code, $idUtilisateur, $idCommande]);
+
         $this->db->prepare(
             'UPDATE "Order" SET id_statut = (SELECT id_statut FROM "Statut" WHERE code = ?) WHERE id_commande = ?'
         )->execute([$code, $idCommande]);
+
+        $this->db->commit();
     }
 
     public function creer(int $idClient, int $idUtilisateur, array $lignes): int
