@@ -35,7 +35,7 @@
                         <td><?= htmlspecialchars($u['nom_complet']) ?></td>
                         <td><?= htmlspecialchars($u['email']) ?></td>
                         <td>
-                            <form method="post" action="/admin/utilisateurs/<?= (int) $u['id_utilisateur'] ?>/role">
+                            <form class="role-form" method="post" action="/admin/utilisateurs/<?= (int) $u['id_utilisateur'] ?>/role">
                                 <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::token()) ?>">
                                 <select name="id_role" aria-label="Rôle de <?= htmlspecialchars($u['nom_complet']) ?>">
                                     <?php foreach ($roles as $r): ?>
@@ -44,7 +44,7 @@
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
-                                <button class="text-action" type="submit">Changer</button>
+                                <button class="back-link" type="submit">Changer</button>
                             </form>
                         </td>
                     </tr>
