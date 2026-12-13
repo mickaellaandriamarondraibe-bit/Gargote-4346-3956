@@ -20,6 +20,9 @@ $classeActive = static fn(string $section): string => $sectionActive === $sectio
                 <a class="nav-link<?= $classeActive('produits') ?>" href="/produits">
                     Produits
                 </a>
+                <?php if ($utilisateurCourant['role'] === 'administrateur'): ?>
+                    <a class="nav-link<?= $classeActive('admin') ?>" href="/admin/journal">Administration</a>
+                <?php endif; ?>
                 <a class="nav-link<?= $classeActive('profil') ?>" href="/profil">Mon profil</a>
                 <form class="nav-logout-form" method="post" action="/deconnexion">
                     <input type="hidden" name="_csrf" value="<?= htmlspecialchars(Csrf::token(), ENT_QUOTES, 'UTF-8') ?>">

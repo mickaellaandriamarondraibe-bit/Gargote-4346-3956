@@ -11,3 +11,4 @@ require __DIR__ . '/routes/suppressions.php';
 require __DIR__ . '/routes/commandes.php';
 require __DIR__ . '/routes/tableau-de-bord.php';
 require __DIR__ . '/routes/profil.php';
+require __DIR__ . '/routes/admin.php';

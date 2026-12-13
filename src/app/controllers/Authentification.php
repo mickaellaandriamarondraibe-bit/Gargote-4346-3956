@@ -97,6 +97,7 @@ class Authentification
 
         if (!$utilisateur || !$utilisateur['actif'] ||
             !password_verify($motDePasse, $utilisateur['mot_de_passe_hache'])) {
+            Journal::noter('connexion_echouee', 'User', $utilisateur['id_utilisateur'] ?? null, 'E-mail saisi : ' . $email);
             Flight::render('auth/connexion', [
                 'email' => $email,
                 'erreur' => 'E-mail ou mot de passe incorrect.',

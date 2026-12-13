@@ -234,6 +234,7 @@ class ClientController
             return;
         }
 
+        Journal::noter('suppression_logique', 'clients', $idClient);
         $this->definirFlash('Le client a été supprimé.');
         Flight::redirect('/clients');
     }

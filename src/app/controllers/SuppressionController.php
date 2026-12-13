@@ -59,6 +59,7 @@ final class SuppressionController
         }
         try {
             $modele->supprimer($type, (int) $id, $definitif);
+            Journal::noter($definitif ? 'suppression_definitive' : 'suppression_logique', $type, (int) $id, $element['nom']);
             $message = $element['nom'] . ($definitif ? ' a été effacé définitivement.' : ' a été retiré des listes actives.');
         } catch (DomainException $erreur) {
             $message = 'Suppression impossible. ' . $erreur->getMessage();
