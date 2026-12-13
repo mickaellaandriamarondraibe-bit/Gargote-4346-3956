@@ -48,24 +48,36 @@
 ## Étape 1 : Mot de passe oublié
 
 | Fonction                                                   | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+
 | ---------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-| Page de demande de réinitialisation                       | [ ]  | …   | …                                       |
-| Jeton aléatoire stocké avec une date d'expiration        | [ ]  | …   | …                                       |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ]  | …   | …                                       |
-| Page de saisie du nouveau mot de passe                     | [ ]  | …   | …                                       |
-| Jeton à usage unique, invalidé après emploi             | [ ]  | …   | …                                       |
-| Message identique que le compte existe ou non              | [ ]  | …   | …                                       |
-| Limite du nombre de demandes par adresse ou par période   | [ ]  | …   | …                                       |
+
+| Page de demande de réinitialisation                       | [x]  | 13/12/2026 | ETU 2 |
+
+| Jeton aléatoire stocké avec une date d'expiration        | [x]  | 13/12/2026 | ETU 2 |
+
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x]  | 13/12/2026 | ETU 2 |
+
+| Page de saisie du nouveau mot de passe                     | [x]  | 13/12/2026 | ETU 2 |
+
+| Jeton à usage unique, invalidé après emploi             | [x]  | 13/12/2026 | ETU 2 |
+
+| Message identique que le compte existe ou non              | [x]  | 13/12/2026 | ETU 2 |
+
+| Limite du nombre de demandes par adresse ou par période   | [x]  | 13/12/2026 | ETU 2 |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : 5 minutes. Cette durée courte réduit la fenêtre pendant laquelle un lien intercepté ou divulgué pourrait être utilisé, tout en laissant le temps à l'utilisateur de consulter le message pendant les tests.
+
+- Jeton stocké en clair ou haché, avec la raison : le jeton est généré aléatoirement puis haché en SHA-256 avant son stockage. La base ne conserve donc pas le jeton utilisable directement ; seul le lien envoyé contient le jeton brut.
+
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : envoi simulé par EmailSimulator. Les messages sont ajoutés dans storage/logs/emails.log. Aucun e-mail réel n'est envoyé. En développement, le lien est récupéré en consultant ce fichier depuis le terminal ; cette méthode est réservée au test et devra être remplacée par une boîte de réception de test (par exemple Mailpit) ou un service SMTP en production.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Le jeton doit expirer pour limiter le temps pendant lequel un lien compromis reste exploitable.
+Il doit être à usage unique afin qu'un même lien ne permette pas plusieurs changements de mot de passe.
+Le serveur vérifie sa validité et le marque comme utilisé lors de sa consommation.
 
 ---
 

@@ -222,3 +222,25 @@ CREATE INDEX idx_password_reset_user
 
 CREATE INDEX idx_password_reset_expiration
     ON "PasswordResetToken" (expire_le);
+
+CREATE TABLE IF NOT EXISTS "EmailVerificationToken" (
+    id_token INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utilisateur INTEGER NOT NULL,
+    type TEXT NOT NULL
+        CHECK (type IN ('inscription', 'changement_email')),
+    email_cible TEXT NOT NULL,
+    token_hache TEXT NOT NULL UNIQUE,
+    cree_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expire_le TEXT NOT NULL,
+    utilise_le TEXT DEFAULT NULL,
+    FOREIGN KEY (id_utilisateur)
+        REFERENCES "User" (id_utilisateur)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_email_verification_user
+ON "EmailVerificationToken" (id_utilisateur, type);
+
+CREATE INDEX IF NOT EXISTS idx_email_verification_expiration
+ON "EmailVerificationToken" (expire_le);

@@ -64,10 +64,29 @@ class Authentification
             return;
         }
 
-        $this->utilisateurs->creer(
+        $idUtilisateur = $this->utilisateurs->creer(
             $nom,
             $email,
             password_hash($motDePasse, PASSWORD_DEFAULT)
+        );
+
+        $token = bin2hex(random_bytes(32));
+
+        $repository = new EmailVerificationRepository(Flight::db());
+
+        $repository->creer(
+            $idUtilisateur,
+            'inscription',
+            $email,
+            hash('sha256', $token)
+        );
+
+        $lien = $this->urlApplication() . '/verification/confirmer/' . $token;
+
+        EmailSimulator::envoyer(
+            $email,
+            'Vérification de votre adresse e-mail',
+            $lien
         );
 
         Flight::redirect('/inscription?succes=1');
@@ -113,7 +132,8 @@ class Authentification
         $_SESSION['utilisateur'] = [
             'id' => $utilisateur['id_utilisateur'],
             'nom' => $utilisateur['nom_complet'],
-            'role' => $utilisateur['role']
+            'role' => $utilisateur['role'],
+            'email_verifie' => $utilisateur['email_verifie_le'] !== null,
         ];
 
         Flight::redirect('/');

@@ -11,6 +11,8 @@ require_once __DIR__ . '/repositories/Client.php';
 require_once __DIR__ . '/repositories/Category.php';
 require_once __DIR__ . '/repositories/Product.php';
 require_once __DIR__ . '/repositories/Journal.php';
+require_once __DIR__ . '/repositories/EmailVerificationRepository.php';
+require_once __DIR__ . '/controllers/VerificationEmailController.php';
 require_once __DIR__ . '/controllers/HomeController.php';
 require_once __DIR__ . '/controllers/Authentification.php';
 require_once __DIR__ . '/controllers/ClientController.php';

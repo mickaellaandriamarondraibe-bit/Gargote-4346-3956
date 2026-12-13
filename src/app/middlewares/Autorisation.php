@@ -10,18 +10,26 @@ class Autorisation
         if (!isset($_SESSION['utilisateur'])) {
             return;
         }
-        $requete = Flight::db()->prepare(
-            'SELECT r.nom FROM "User" u JOIN "Role" r ON r.id_role = u.id_role
-             WHERE u.id_utilisateur = ? AND u.actif = 1'
-        );
-        $requete->execute([$_SESSION['utilisateur']['id']]);
-        $role = $requete->fetchColumn();
 
-        if ($role === false) {
+        $requete = Flight::db()->prepare(
+            'SELECT r.nom, u.email_verifie_le
+         FROM "User" u
+         JOIN "Role" r ON r.id_role = u.id_role
+         WHERE u.id_utilisateur = ? AND u.actif = 1'
+        );
+
+        $requete->execute([$_SESSION['utilisateur']['id']]);
+
+        $utilisateur = $requete->fetch();
+
+        if (!$utilisateur) {
             unset($_SESSION['utilisateur']);
-        } else {
-            $_SESSION['utilisateur']['role'] = $role;
+            return;
         }
+
+        $_SESSION['utilisateur']['role'] = $utilisateur['nom'];
+        $_SESSION['utilisateur']['email_verifie'] =
+            $utilisateur['email_verifie_le'] !== null;
     }
 
     public static function roles(array $roles): bool
@@ -36,6 +44,18 @@ class Autorisation
         if (!in_array($utilisateur['role'], $roles, true)) {
             Flight::response()->status(403);
             Flight::render('erreurs/403');
+            return false;
+        }
+
+        if (
+            empty($utilisateur['email_verifie']) &&
+            !in_array(Flight::request()->url, [
+                '/verification',
+                '/verification/renvoyer',
+                '/deconnexion',
+            ], true)
+        ) {
+            Flight::redirect('/verification');
             return false;
         }
 
