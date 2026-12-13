@@ -120,8 +120,8 @@ Les deux alertes sont calculées par SQLite (`WHERE stock <= ?` et `date_command
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Message clair lorsqu'une requête échoue faute de réseau | [x] | 13/12/2026 | ETU 1 |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
+| Saisie du formulaire conservée après l'échec | [x] | 13/12/2026 | ETU 1 |
+| Bouton pour réessayer | [x] | 13/12/2026 | ETU 1 |
 | Détection de l'état en ligne ou hors ligne | [ ] | … | … |
 | Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
 
