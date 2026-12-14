@@ -16,6 +16,7 @@
   },
   "scripts": {
     "database:init": "@php database/init.php",
-    "test": "@php tests/run.php"
+    "test": "@php tests/run.php",
+    "test:parcours": "@php tests/parcours.php"
   }
 }

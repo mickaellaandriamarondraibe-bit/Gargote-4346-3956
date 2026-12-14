@@ -14,7 +14,7 @@ final class PasswordResetRepository
             'SELECT COUNT(*)
              FROM "PasswordResetRequest"
              WHERE email = :email
-               AND demande_le >= datetime("now", "-1 hour")'
+               AND demande_le >= datetime(\'now\', \'-1 hour\')'
         );
 
         $requete->execute(['email' => $email]);
@@ -47,7 +47,7 @@ final class PasswordResetRepository
              VALUES (
                 :id_utilisateur,
                 :token_hache,
-                datetime("now", "+5 minutes")
+                datetime(\'now\', \'+5 minutes\')
              )'
         );
 
@@ -64,7 +64,7 @@ final class PasswordResetRepository
              FROM "PasswordResetToken"
              WHERE token_hache = :token_hache
                AND utilise_le IS NULL
-               AND expire_le > datetime("now")
+               AND expire_le > datetime(\'now\')
              LIMIT 1'
         );
 

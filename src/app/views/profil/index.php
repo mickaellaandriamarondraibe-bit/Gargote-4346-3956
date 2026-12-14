@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= t('profil.titre') ?> - Gargote</title>
     <link rel="stylesheet" href="/css/app.css">
-    <style>.profil-mdp { margin-top: 24px; } .profil-mdp h2 { margin: 0 0 8px; }</style>
+    <style>.profil-mdp { margin-top: 24px; } .profil-mdp h2 { margin: 0 0 8px; } .profil-mdp > .subtitle { margin: 0 0 16px; }</style>
 </head>
 <body>
     <?php $sectionActive = 'profil'; require __DIR__ . '/../partials/header.php'; ?>

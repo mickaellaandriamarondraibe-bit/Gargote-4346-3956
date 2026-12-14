@@ -28,7 +28,7 @@ final class EmailVerificationRepository
             'INSERT INTO "EmailVerificationToken"
                 (id_utilisateur, type, email_cible, token_hache, expire_le)
              VALUES
-                (:id, :type, :email, :token, datetime("now", "+30 minutes"))'
+                (:id, :type, :email, :token, datetime(\'now\', \'+30 minutes\'))'
         );
 
         $requete->execute([
@@ -76,7 +76,7 @@ final class EmailVerificationRepository
             'SELECT COUNT(*)
              FROM "EmailVerificationToken"
              WHERE id_utilisateur = :id
-               AND cree_le >= datetime("now", "-1 hour")'
+               AND cree_le >= datetime(\'now\', \'-1 hour\')'
         );
 
         $requete->execute(['id' => $idUtilisateur]);
