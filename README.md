@@ -138,4 +138,7 @@ php -l app/routes.php
 - `src/app/repositories/` : accès aux données et requêtes PDO ;
 - `src/app/views/` : pages HTML et composants partagés ;
 - `src/database/` : schéma, données de démonstration et initialisation ;
-- `src/public/` : point d’entrée, CSS, JavaScript et images.
+- `src/public/` : point d’entrée, CSS, JavaScript et images ;
+- `src/app/lang/` : textes traduits (français, anglais) ;
+- `src/tests/` : tests (`composer test`, `composer test:parcours`) ;
+- `docs/` : charte graphique, maquettes et [note de recherche](docs/note-de-recherche.md).
