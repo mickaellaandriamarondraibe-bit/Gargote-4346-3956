@@ -10,10 +10,10 @@ class TableauDeBordController
     ];
 
     // Alerte de stock bas : un produit est signalé quand il en reste 10 ou moins.
-    private const SEUIL_STOCK_BAS = 10;
+    public const SEUIL_STOCK_BAS = 10;
 
     // Alerte de retard : commande pas encore livrée, passée depuis plus de 2 heures.
-    private const DELAI_RETARD_HEURES = 2;
+    public const DELAI_RETARD_HEURES = 2;
 
     public function index(): void
     {

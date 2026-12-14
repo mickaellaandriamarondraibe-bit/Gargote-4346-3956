@@ -1,5 +1,7 @@
 PRAGMA foreign_keys = OFF;
 
+DROP TABLE IF EXISTS "UserPreference";
+DROP TABLE IF EXISTS "EmailVerificationToken";
 DROP TABLE IF EXISTS "OrderStatusHistory";
 DROP TABLE IF EXISTS "AuditLog";
 DROP TABLE IF EXISTS "OrderLine";
@@ -12,6 +14,8 @@ DROP TABLE IF EXISTS "Category";
 DROP TABLE IF EXISTS "Customer";
 DROP TABLE IF EXISTS "User";
 DROP TABLE IF EXISTS "Role";
+DROP TABLE IF EXISTS "PasswordResetToken";
+DROP TABLE IF EXISTS "PasswordResetRequest";
 
 PRAGMA foreign_keys = ON;
 
@@ -33,6 +37,7 @@ CREATE TABLE "User" (
         CHECK (length(mot_de_passe_hache) > 0),
     actif INTEGER NOT NULL DEFAULT 1
         CHECK (actif IN (0, 1)),
+    email_verifie_le TEXT DEFAULT NULL,
     FOREIGN KEY (id_role) REFERENCES "Role" (id_role)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
@@ -202,3 +207,68 @@ CREATE INDEX idx_order_line_produit
 CREATE INDEX idx_audit_utilisateur
     ON "AuditLog" (id_utilisateur);
 
+-- Mot de passe oublié (niveau 3, partie 1, étape 1).
+CREATE TABLE "PasswordResetToken" (
+    id_token INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utilisateur INTEGER NOT NULL,
+    token_hache TEXT NOT NULL UNIQUE,
+    cree_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expire_le TEXT NOT NULL,
+    utilise_le TEXT DEFAULT NULL,
+    FOREIGN KEY (id_utilisateur) REFERENCES "User" (id_utilisateur)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE INDEX idx_password_reset_user
+    ON "PasswordResetToken" (id_utilisateur);
+
+CREATE INDEX idx_password_reset_expiration
+    ON "PasswordResetToken" (expire_le);
+
+-- Demandes de réinitialisation, pour limiter leur nombre (3 par adresse et par heure).
+CREATE TABLE "PasswordResetRequest" (
+    id_demande INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT COLLATE NOCASE NOT NULL,
+    demande_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_password_reset_request_email_date
+    ON "PasswordResetRequest" (email, demande_le);
+
+-- Vérification de l'adresse e-mail (niveau 3, partie 1, étape 2).
+CREATE TABLE IF NOT EXISTS "EmailVerificationToken" (
+    id_token INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utilisateur INTEGER NOT NULL,
+    type TEXT NOT NULL
+        CHECK (type IN ('inscription', 'changement_email')),
+    email_cible TEXT NOT NULL,
+    token_hache TEXT NOT NULL UNIQUE,
+    cree_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expire_le TEXT NOT NULL,
+    utilise_le TEXT DEFAULT NULL,
+    FOREIGN KEY (id_utilisateur)
+        REFERENCES "User" (id_utilisateur)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_email_verification_user
+ON "EmailVerificationToken" (id_utilisateur, type);
+
+CREATE INDEX IF NOT EXISTS idx_email_verification_expiration
+ON "EmailVerificationToken" (expire_le);
+
+-- Préférences de chaque utilisateur (niveau 3, partie 2, étape 3).
+-- Une ligne par utilisateur au plus ; sans ligne, les valeurs par défaut s'appliquent (français, notifications actives).
+CREATE TABLE "UserPreference" (
+    id_utilisateur INTEGER PRIMARY KEY,
+    langue TEXT NOT NULL DEFAULT 'fr'
+        CHECK (langue IN ('fr', 'en')),
+    notifications INTEGER NOT NULL DEFAULT 1
+        CHECK (notifications IN (0, 1)),
+    modifie_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_utilisateur) REFERENCES "User" (id_utilisateur)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);

@@ -30,12 +30,12 @@ class ProfilController
         $erreurs = [];
 
         if (mb_strlen($nom) < 2) {
-            $erreurs['nom'] = 'Le nom doit contenir au moins 2 caractères.';
+            $erreurs['nom'] = Langue::texte('profil.erreur_nom');
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $erreurs['email'] = 'L’adresse e-mail est invalide.';
+            $erreurs['email'] = Langue::texte('profil.erreur_email');
         } elseif ($profil->emailPris($email, $id)) {
-            $erreurs['email'] = 'Cette adresse e-mail est déjà utilisée.';
+            $erreurs['email'] = Langue::texte('profil.erreur_email_pris');
         }
 
         if ($erreurs !== []) {
@@ -44,9 +44,24 @@ class ProfilController
             return;
         }
 
-        $profil->modifier($id, $nom, $email);
+        // L'adresse n'est jamais remplacée ici : la nouvelle doit d'abord être confirmée
+        // par le lien envoyé (niveau 3, partie 1, étape 2). L'ancienne reste active jusque-là.
+        $emailActuel = $profil->trouver($id)['email'];
+        $profil->modifier($id, $nom, $emailActuel);
         $_SESSION['utilisateur']['nom'] = $nom; // nom à jour dans le menu
-        $_SESSION['flash_profil'] = 'Votre profil a été modifié.';
+        $_SESSION['flash_profil'] = Langue::texte('profil.modifie');
+
+        if ($email !== strtolower($emailActuel)) {
+            $jetons = new EmailVerificationRepository(Flight::db());
+            if ($jetons->demandesRecentes($id) >= 3) {
+                $_SESSION['flash_profil'] .= ' ' . Langue::texte('profil.email_limite');
+            } else {
+                (new VerificationEmailController(new UserRepository(Flight::db()), $jetons))
+                    ->envoyerJeton($id, $email, 'changement_email');
+                $_SESSION['flash_profil'] .= ' ' . Langue::texte('profil.email_a_confirmer', ['email' => $email]);
+            }
+        }
+
         Flight::redirect('/profil');
     }
 
@@ -63,12 +78,12 @@ class ProfilController
         $erreurs = [];
 
         if (!password_verify($ancien, $profil->motDePasseHache($id))) {
-            $erreurs['ancien'] = 'L’ancien mot de passe est incorrect.';
+            $erreurs['ancien'] = Langue::texte('mdp.erreur_ancien');
         }
         if (strlen($nouveau) < 8) {
-            $erreurs['nouveau'] = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
+            $erreurs['nouveau'] = Langue::texte('mdp.erreur_longueur');
         } elseif ($nouveau !== ($_POST['confirmation'] ?? '')) {
-            $erreurs['confirmation'] = 'Les deux mots de passe ne correspondent pas.';
+            $erreurs['confirmation'] = Langue::texte('mdp.erreur_confirmation');
         }
 
         if ($erreurs !== []) {
@@ -79,7 +94,32 @@ class ProfilController
         }
 
         $profil->changerMotDePasse($id, $nouveau);
-        $_SESSION['flash_profil'] = 'Votre mot de passe a été changé.';
+        $_SESSION['flash_profil'] = Langue::texte('mdp.change');
+        Flight::redirect('/profil');
+    }
+
+    // Préférences (niveau 3, partie 2, étape 3) : langue et notifications, enregistrées dans UserPreference.
+    public function enregistrerPreferences(): void
+    {
+        if (!$this->autorise()) {
+            return;
+        }
+
+        $id = (int) $_SESSION['utilisateur']['id'];
+        $langue = (string) ($_POST['langue'] ?? '');
+        // Case décochée : le navigateur n'envoie rien, donc notifications désactivées.
+        $notifications = ($_POST['notifications'] ?? '') === '1';
+
+        if (!isset(Langue::LANGUES[$langue])) {
+            Flight::response()->status(422);
+            $infos = (new Profil(Flight::db()))->trouver($id);
+            $this->afficherFormulaire($infos['nom_complet'], $infos['email'], $infos['role'], ['langue' => Langue::texte('prefs.erreur_langue')]);
+            return;
+        }
+
+        (new Preference(Flight::db()))->enregistrer($id, $langue, $notifications);
+        Langue::oublier(); // le message ci-dessous est écrit dans la nouvelle langue
+        $_SESSION['flash_profil'] = Langue::texte('prefs.enregistrees');
         Flight::redirect('/profil');
     }
 
@@ -107,6 +147,8 @@ class ProfilController
             'erreurs' => $erreurs,
             'message' => $message,
             'jetonCsrf' => Csrf::token(),
+            'preferences' => Langue::preferences(),
+            'langues' => Langue::LANGUES,
         ]);
     }
 }

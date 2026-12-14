@@ -3,3 +3,5 @@
 /.phpunit.cache/
 *.log
 .DS_Store
+
+/storage/logs/*.log

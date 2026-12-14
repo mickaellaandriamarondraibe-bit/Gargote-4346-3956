@@ -16,11 +16,13 @@ INSERT INTO "User" (
     nom_complet,
     email,
     mot_de_passe_hache,
-    actif
+    actif,
+    email_verifie_le
 ) VALUES
-    (1, 4, 'Admin Gargote', 'admin@gargote.mg', '$2y$10$8doBpd8EfrBtnkbKwzr0ouNwTnhugL35LmYSH038hNAdWODwx4h2O', 1),
-    (2, 3, 'Soa Gestionnaire', 'gestionnaire@gargote.mg', '$2y$10$8doBpd8EfrBtnkbKwzr0ouNwTnhugL35LmYSH038hNAdWODwx4h2O', 1),
-    (3, 2, 'Tiana Mpiasa', 'utilisateur@gargote.mg', '$2y$10$8doBpd8EfrBtnkbKwzr0ouNwTnhugL35LmYSH038hNAdWODwx4h2O', 1);
+    -- Comptes de démonstration : adresses déjà vérifiées, pour se connecter sans passer par le lien.
+    (1, 4, 'Admin Gargote', 'admin@gargote.mg', '$2y$10$8doBpd8EfrBtnkbKwzr0ouNwTnhugL35LmYSH038hNAdWODwx4h2O', 1, '2026-12-08 08:00:00'),
+    (2, 3, 'Soa Gestionnaire', 'gestionnaire@gargote.mg', '$2y$10$8doBpd8EfrBtnkbKwzr0ouNwTnhugL35LmYSH038hNAdWODwx4h2O', 1, '2026-12-08 08:00:00'),
+    (3, 2, 'Tiana Mpiasa', 'utilisateur@gargote.mg', '$2y$10$8doBpd8EfrBtnkbKwzr0ouNwTnhugL35LmYSH038hNAdWODwx4h2O', 1, '2026-12-08 08:00:00');
 
 INSERT INTO "Customer" (
     id_client,
@@ -164,5 +166,12 @@ INSERT INTO "OrderStatusHistory" (
     (1, 1, 2, 2, '2026-12-08 08:35:00'),
     (1, 2, 3, 2, '2026-12-08 08:45:00'),
     (2, 1, 2, 2, '2026-12-08 09:20:00');
+
+-- Préférences de démonstration : le gestionnaire lit l'application en anglais
+-- et l'utilisateur a coupé les notifications. L'administrateur n'a pas de ligne :
+-- il garde les valeurs par défaut (français, notifications actives).
+INSERT INTO "UserPreference" (id_utilisateur, langue, notifications) VALUES
+    (2, 'en', 1),
+    (3, 'fr', 0);
 
 COMMIT;

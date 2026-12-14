@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= Langue::courante() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Commandes - Gargote</title>
+    <title><?= t('commandes.titre') ?> - Gargote</title>
     <link rel="stylesheet" href="/css/app.css">
     <link rel="stylesheet" href="/css/commandes.css">
 </head>
@@ -13,9 +13,9 @@
     <main class="page-shell">
         <section class="page-heading">
             <div>
-                <p class="eyebrow">ESPACE DE GESTION</p>
-                <h1>Commandes</h1>
-                <p class="subtitle">Suivez les commandes et leur statut.</p>
+                <p class="eyebrow"><?= t('page.espace_gestion') ?></p>
+                <h1><?= t('commandes.titre') ?></h1>
+                <p class="subtitle"><?= t('commandes.sous_titre') ?></p>
             </div>
             <?php if ($peutCreer): ?>
                 <div class="heading-actions">

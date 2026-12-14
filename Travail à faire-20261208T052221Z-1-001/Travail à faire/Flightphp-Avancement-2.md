@@ -45,7 +45,7 @@
 | 7  | Profil et paramètres                          | Terminé | 12/12/2026  |
 | 8  | Navigation et retours à l'utilisateur         | Terminé | 13/12/2026  |
 | 9  | Design finalisé                               | En cours | …          |
-| 10 | Jalon final et démonstration                  | En cours | …          |
+| 10 | Jalon final et démonstration                  | Terminé | 14/12/2026  |
 
 ---
 
@@ -237,7 +237,7 @@ Test auprès d'une personne extérieure au binôme pas encore réalisé : à fai
 - [X] `README` à jour (installation, lancement, comptes de démonstration)
 - [X] `schema.sql` et `seed.sql` à jour
 - [X] Maquettes et charte ajoutées au dépôt
-- [ ] Note de recherche complète, sources incluses
+- [X] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 

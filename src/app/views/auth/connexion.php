@@ -28,6 +28,7 @@
             <div class="form-field">
                 <label for="mot_de_passe">Mot de passe</label>
                 <input id="mot_de_passe" name="mot_de_passe" type="password" autocomplete="current-password" required>
+                <a href="/reset">Mot de passe oublié?</a>
             </div>
             <div class="form-actions">
                 <a class="back-link" href="/inscription">Créer un compte</a>
