@@ -46,5 +46,35 @@ final class EmailSimulator
         }
 
         chmod($fichier, 0600);
+
+        // Mode démonstration : le message est aussi gardé dans la session de ce navigateur,
+        // pour être affiché une fois sur la page suivante (voir partials/header.php).
+        if (self::boiteDemoActive()) {
+            $_SESSION['email_simule'] = [
+                'destinataire' => $destinataire,
+                'sujet' => $sujet,
+                'lien' => $lien,
+            ];
+        }
+    }
+
+    // Vrai seulement en démonstration locale : jamais pour un visiteur venant d'une autre machine,
+    // car le lien affiché permet de changer le mot de passe du compte.
+    public static function boiteDemoActive(): bool
+    {
+        return defined('BOITE_EMAIL_DEMO') && BOITE_EMAIL_DEMO
+            && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+    }
+
+    // Dernier e-mail simulé de ce navigateur, retiré de la session une fois lu.
+    public static function prendreDernier(): ?array
+    {
+        if (!self::boiteDemoActive() || !isset($_SESSION['email_simule'])) {
+            return null;
+        }
+        $email = $_SESSION['email_simule'];
+        unset($_SESSION['email_simule']);
+
+        return $email;
     }
 }

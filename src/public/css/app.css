@@ -1645,3 +1645,33 @@ form[aria-busy="true"] button[disabled] {
 .preference-case input {
     width: auto;
 }
+
+/* Boîte e-mail simulée (démonstration en local) */
+.boite-email {
+    width: min(1120px, calc(100% - 48px));
+    margin: 16px auto 0;
+    padding: 14px 18px;
+    color: var(--ink);
+    background: #eef4ff;
+    border: 1px dashed #7a9cd6;
+    border-radius: 10px;
+}
+.boite-email h2 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+}
+.boite-email h2 small {
+    font-weight: 400;
+    color: var(--muted);
+}
+.boite-email p {
+    margin: 0 0 10px;
+}
+.boite-email .primary-link {
+    display: inline-flex;
+}
+.boite-email-note {
+    margin: 10px 0 0 !important;
+    font-size: .84rem;
+    color: var(--muted);
+}
