@@ -40,7 +40,8 @@
                 <label for="email"><?= t('profil.email') ?> <span>*</span></label>
                 <input id="email" name="email" type="email" maxlength="254" required
                     value="<?= htmlspecialchars($email) ?>"
-                    aria-invalid="<?= isset($erreurs['email']) ? 'true' : 'false' ?>">
+                    aria-invalid="<?= isset($erreurs['email']) ? 'true' : 'false' ?>" aria-describedby="email-aide">
+                <span class="field-hint" id="email-aide"><?= t('profil.email_aide') ?></span>
                 <?php if (isset($erreurs['email'])): ?>
                     <span class="field-error"><?= htmlspecialchars($erreurs['email']) ?></span>
                 <?php endif; ?>

@@ -183,7 +183,8 @@ final class VerificationEmailController
         ]);
     }
 
-    private function envoyerJeton(
+    // Aussi utilisé par le formulaire « Mon profil » quand l'adresse saisie change.
+    public function envoyerJeton(
         int $id,
         string $email,
         string $type

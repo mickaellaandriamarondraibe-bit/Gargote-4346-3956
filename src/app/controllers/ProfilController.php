@@ -44,9 +44,24 @@ class ProfilController
             return;
         }
 
-        $profil->modifier($id, $nom, $email);
+        // L'adresse n'est jamais remplacée ici : la nouvelle doit d'abord être confirmée
+        // par le lien envoyé (niveau 3, partie 1, étape 2). L'ancienne reste active jusque-là.
+        $emailActuel = $profil->trouver($id)['email'];
+        $profil->modifier($id, $nom, $emailActuel);
         $_SESSION['utilisateur']['nom'] = $nom; // nom à jour dans le menu
         $_SESSION['flash_profil'] = Langue::texte('profil.modifie');
+
+        if ($email !== strtolower($emailActuel)) {
+            $jetons = new EmailVerificationRepository(Flight::db());
+            if ($jetons->demandesRecentes($id) >= 3) {
+                $_SESSION['flash_profil'] .= ' ' . Langue::texte('profil.email_limite');
+            } else {
+                (new VerificationEmailController(new UserRepository(Flight::db()), $jetons))
+                    ->envoyerJeton($id, $email, 'changement_email');
+                $_SESSION['flash_profil'] .= ' ' . Langue::texte('profil.email_a_confirmer', ['email' => $email]);
+            }
+        }
+
         Flight::redirect('/profil');
     }
 

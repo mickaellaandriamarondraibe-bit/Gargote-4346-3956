@@ -36,8 +36,8 @@
 
 | # | Étape                                             | Statut   | Date de fin |
 | - | -------------------------------------------------- | -------- | ----------- |
-| 1 | Mot de passe oublié                               | À faire | …          |
-| 2 | Vérification de l'adresse e-mail                  | À faire | …          |
+| 1 | Mot de passe oublié                               | Terminé  | 13/12/2026  |
+| 2 | Vérification de l'adresse e-mail                  | Terminé  | 14/12/2026  |
 | 3 | Journal des actions sensibles                      | Terminé  | 13/12/2026  |
 | 4 | Historique des changements de statut des commandes | Terminé  | 13/12/2026  |
 | 5 | Tests de sécurité de la partie 1                 | À faire | …          |
@@ -48,21 +48,13 @@
 ## Étape 1 : Mot de passe oublié
 
 | Fonction                                                   | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-
 | ---------------------------------------------------------- | ---- | ---- | ---------------------------------------- |
-
 | Page de demande de réinitialisation                       | [x]  | 13/12/2026 | ETU 2 |
-
 | Jeton aléatoire stocké avec une date d'expiration        | [x]  | 13/12/2026 | ETU 2 |
-
 | Lien de réinitialisation envoyé (envoi réel ou simulé) | [x]  | 13/12/2026 | ETU 2 |
-
 | Page de saisie du nouveau mot de passe                     | [x]  | 13/12/2026 | ETU 2 |
-
 | Jeton à usage unique, invalidé après emploi             | [x]  | 13/12/2026 | ETU 2 |
-
 | Message identique que le compte existe ou non              | [x]  | 13/12/2026 | ETU 2 |
-
 | Limite du nombre de demandes par adresse ou par période   | [x]  | 13/12/2026 | ETU 2 |
 
 **Choix à justifier :**
@@ -152,16 +144,16 @@ Les transitions sont définies une seule fois dans `CommandeController` (`TRANSI
 
 | Test                                                   | Résultat attendu                         | Résultat constaté |
 | ------------------------------------------------------ | ----------------------------------------- | ------------------- |
-| Jeton de réinitialisation expiré                     | Refusé avec un message clair             | …                  |
-| Jeton de réinitialisation déjà utilisé             | Refusé                                   | …                  |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | …                  |
-| Plusieurs demandes rapprochées                        | Limite appliquée                         | …                  |
+| Jeton de réinitialisation expiré                     | Refusé avec un message clair             | Jeton passé à une date d'expiration dépassée en base : la page du lien et l'envoi du nouveau mot de passe répondent 400 avec « Ce lien est invalide ou a expiré. » |
+| Jeton de réinitialisation déjà utilisé             | Refusé                                   | Après un changement réussi (connexion avec le nouveau mot de passe OK), le même lien répond 400 « Ce lien est invalide ou a expiré. » |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Même page et même message (« Si cette adresse correspond à un compte actif… ») pour `utilisateur@gargote.mg` et `inconnu@gargote.mg` ; aucun e-mail écrit pour l'adresse inconnue |
+| Plusieurs demandes rapprochées                        | Limite appliquée                         | 5 demandes pour `admin@gargote.mg` : même message à l'écran, mais seulement 3 e-mails écrits dans `emails.log` (limite de 3 par adresse et par heure) |
 | Accès au journal avec un compte non administrateur    | Refus (403)                               | Refus 403 avec le compte utilisateur sur `/admin/journal` et `/admin/utilisateurs` |
 | Changement de statut non autorisé par un utilisateur  | Refus                                     | Refus 403 quand le compte utilisateur envoie `POST /commandes/2/statut` ; aucune ligne ajoutée dans `OrderStatusHistory` |
-| Jeton de vérification expiré ou déjà consommé          | Refusé                                   | Fonctionnalité implémentée ; vérifier explicitement ces deux cas lors de la prochaine séance. |
-| Renvoi du jeton de vérification au-delà de la limite   | Refusé / temporisé                       | Limitation implémentée ; vérifier explicitement le seuil et le message de retour. |
-| Accès aux fonctions métier avec e-mail non vérifié    | Redirection vers la vérification        | Essais manuels déclarés concluants ; refaire un test systématique pour chaque rôle et chaque route protégée. |
-| Confirmation d'un changement d'adresse                | Nouvelle adresse activée seulement après confirmation | Flux essayé et jugé fonctionnel ; vérifier aussi le cas d'un lien expiré et d'une adresse déjà utilisée. |
+| Jeton de vérification expiré ou déjà consommé          | Refusé                                   | Lien expiré : 400 « Ce lien est invalide ou a expiré. » ; lien déjà utilisé une fois : même refus (400) |
+| Renvoi du jeton de vérification au-delà de la limite   | Refusé / temporisé                       | Le 3e renvoi dans l'heure (en comptant le lien de l'inscription) affiche « Vous avez atteint la limite de demandes. Réessayez plus tard. » et aucun lien n'est créé |
+| Accès aux fonctions métier avec e-mail non vérifié    | Redirection vers la vérification        | Compte inscrit non vérifié : `/clients`, `/commandes` et `/profil` redirigent vers `/verification` ; `/tableau-de-bord` reste refusé (403, rôle utilisateur) ; après confirmation, `/clients` et `/profil` répondent 200 |
+| Confirmation d'un changement d'adresse                | Nouvelle adresse activée seulement après confirmation | L'ancienne adresse reste en base et permet de se connecter jusqu'au clic sur le lien ; ensuite la nouvelle la remplace. Adresse déjà prise : refus 400 « Cette adresse e-mail est déjà utilisée. ». Le formulaire « Mon profil » remplaçait l'adresse sans vérification : corrigé, il envoie maintenant le même lien de confirmation |
 
 **Autres tests réalisés :**
 
@@ -193,7 +185,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | ------ | -------------- | ------------------------- | ------------------------ | ------------------------------------- |
 | 3 | Claude Code | Écrire le journal ligne par ligne : méthode `Journal::noter()`, connexions échouées, suppressions, changement de rôle, écran `/admin/journal` paginé avec filtres | Tests avec `curl` sur une copie de la base : 403 pour un utilisateur, lignes ajoutées dans `AuditLog`, filtres | Rôle « visiteur » retiré de la liste des rôles ; style de la pagination et du formulaire de rôle refait après vérification dans le navigateur |
 | 4 | Claude Code | Table `OrderStatusHistory`, enregistrement à chaque changement de statut, affichage dans le détail, rôles autorisés | Changement de statut accepté puis refusé avec `curl`, contenu de la table vérifié avec `sqlite3` | Rôles autorisés regroupés dans une seule constante `ROLES_STATUT` |
-|1-2|ChatGPT | Mettre en place la réinitialisation du mot de passe et la vérification de l'adresse e-mail : génération et validation des jetons, stockage haché, expiration, limitation des demandes, envoi simulé et restriction d'accès|
+| 1-2 | ChatGPT, puis Claude Code pour les tests | Mettre en place la réinitialisation du mot de passe et la vérification de l'adresse e-mail : génération et validation des jetons, stockage haché, expiration, limitation des demandes, envoi simulé et restriction d'accès | Tests avec `curl` sur une base recréée de zéro : jeton expiré, jeton réutilisé, adresse inconnue, limite de demandes, accès avant vérification, changement d'adresse | Table `PasswordResetRequest` ajoutée à `schema.sql` (elle n'existait que dans une migration) ; comptes de démonstration marqués vérifiés dans `seed.sql` ; formulaire « Mon profil » branché sur la confirmation de la nouvelle adresse |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -206,10 +198,8 @@ Pour retirer le rôle « visiteur » de la liste, l'IA a écrit `'visiteur'` ent
 Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
-
 | ---- | ------ | --------- | -------------- | -------- |
-
-| 13/12/2026 | 2h | Mise au point du mot de passe oublié : correction du simulateur, création de PasswordResetToken, test depuis le navigateur, contrôle du journal et du token en base. | Implémenter la vérification d'adresse e-mail ; compléter les tests d'expiration et de réutilisation du token ; améliorer la consultation des e-mails simulés (interface de test). | Au départ, table PasswordResetToken absente de la base et erreur 500 ; compteur de demandes déjà au seuil ; lien de test fictif renvoyant une 404. Problèmes identifiés et corrigés/isolés.
+| 13/12/2026 | 2h | Mise au point du mot de passe oublié : correction du simulateur, création de PasswordResetToken, test depuis le navigateur, contrôle du journal et du token en base. | Implémenter la vérification d'adresse e-mail ; compléter les tests d'expiration et de réutilisation du token ; améliorer la consultation des e-mails simulés (interface de test). | Au départ, table PasswordResetToken absente de la base et erreur 500 ; compteur de demandes déjà au seuil ; lien de test fictif renvoyant une 404. Problèmes identifiés et corrigés/isolés. |
 
 ---
 
@@ -217,8 +207,8 @@ Une ligne par séance de travail.
 
 | Membre           | Principales contributions                                                                                                                                                                     |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Membre 1 (ETU 1) | Étapes 3 et 4 : journal des actions sensibles (`AuditLog`, `/admin/journal`, changement de rôle) et historique des statuts des commandes (voir `docs/repartition-niveau3-partie1.md`) |
-| Membre 2 (ETU 2) | Étapes 1 et 2 : mot de passe oublié et vérification de l'adresse e-mail, avec l'envoi simulé des e-mails (voir `docs/repartition-niveau3-partie1.md`)                                   |
+| Membre 1 (ETU 1) | Étapes 3 et 4 : journal des actions sensibles (`AuditLog`, `/admin/journal`, changement de rôle) et historique des statuts des commandes |
+| Membre 2 (ETU 2) | Étapes 1 et 2 : mot de passe oublié et vérification de l'adresse e-mail, avec l'envoi simulé des e-mails                                   |
 
 ---
 

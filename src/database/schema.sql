@@ -15,6 +15,7 @@ DROP TABLE IF EXISTS "Customer";
 DROP TABLE IF EXISTS "User";
 DROP TABLE IF EXISTS "Role";
 DROP TABLE IF EXISTS "PasswordResetToken";
+DROP TABLE IF EXISTS "PasswordResetRequest";
 
 PRAGMA foreign_keys = ON;
 
@@ -224,6 +225,16 @@ CREATE INDEX idx_password_reset_user
 
 CREATE INDEX idx_password_reset_expiration
     ON "PasswordResetToken" (expire_le);
+
+-- Demandes de réinitialisation, pour limiter leur nombre (3 par adresse et par heure).
+CREATE TABLE "PasswordResetRequest" (
+    id_demande INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT COLLATE NOCASE NOT NULL,
+    demande_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_password_reset_request_email_date
+    ON "PasswordResetRequest" (email, demande_le);
 
 -- Vérification de l'adresse e-mail (niveau 3, partie 1, étape 2).
 CREATE TABLE IF NOT EXISTS "EmailVerificationToken" (
