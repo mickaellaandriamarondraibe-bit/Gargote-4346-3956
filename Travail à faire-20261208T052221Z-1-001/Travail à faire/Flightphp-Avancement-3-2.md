@@ -49,7 +49,7 @@ Les résultats des tests de sécurité de la partie 1 sont notés dans `Flightph
 | 3 | Préférences de l'utilisateur            | Terminé | 14/12/2026  |
 | 4 | Gestion de la perte de connexion          | Terminé | 13/12/2026  |
 | 5 | Contrôle qualité final                  | Terminé | 14/12/2026  |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | …          |
+| 6 | Jalon final du niveau 3 et démonstration | Terminé | 14/12/2026  |
 
 ---
 
@@ -210,23 +210,41 @@ Détail des contrôles (14/12/2026) :
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Note de recherche complète, sources incluses
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Note de recherche complète, sources incluses
+
+Détail :
+
+- **Dépôt :** une branche par étape (`feature/etape3-avancement3-2`, `feature/etape5-6-avancement3-2`), avec un commit pour le code puis un commit « Réponse Etape X ». Aucun fichier en attente après les commits. Ni la base ni les journaux d'e-mails ne sont versionnés.
+- **`README` :** installation, recréation de la base, lancement, comptes de démonstration (adresses vérifiées), envoi simulé des e-mails, préférences, tests, fonctions non terminées.
+- **Scripts :** `schema.sql` contient toutes les tables du niveau 3 (`PasswordResetToken`, `PasswordResetRequest`, `EmailVerificationToken`, `AuditLog`, `OrderStatusHistory`, `UserPreference`) et `seed.sql` les données de démonstration. Une base neuve se crée sans erreur.
+- **Note de recherche :** [docs/note-de-recherche.md](../../docs/note-de-recherche.md). Elle donne une réponse par piste du cahier des charges (19 pistes fonctionnelles, 12 pistes de design, 3 compléments du niveau 3), avec ce que le projet en a fait et 12 sources (cours ITUniversity, W3C WCAG 2.2, Nielsen Norman Group, Material Design, Apple, OWASP). Les liens ont été vérifiés le 14/12/2026.
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
-- [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
-- [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
-- [ ] Simuler une perte de connexion pendant un envoi de formulaire
+- [x] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
+- [x] Vérifier une adresse e-mail à l'inscription
+- [x] Changer le statut d'une commande et consulter son historique
+- [x] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
+- [x] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
+- [x] Changer la langue et vérifier qu'elle est conservée après reconnexion
+- [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
+- [x] Simuler une perte de connexion pendant un envoi de formulaire
 
-**Adresse du dernier commit : …**
+Répétition faite le 14/12/2026 sur une base recréée de zéro, avec `curl` et Chrome sans interface :
+
+1. **Réinitialisation :** message neutre, lien trouvé dans `storage/logs/emails.log`, nouveau mot de passe enregistré, renvoi vers `/connexion?reset=1`.
+2. **Inscription :** le compte « Hery Demo » est renvoyé vers `/verification`. Après le lien, `/clients` s'ouvre.
+3. **Statut :** le gestionnaire valide la commande 3, et l'historique affiche « Brouillon → Validée, par Soa Gestionnaire ».
+4. **Corbeille :** la cliente Miora Randria est supprimée, retrouvée dans la corbeille, puis restaurée et de retour dans la liste.
+5. **Alerte :** le lien de l'alerte de stock bas ouvre `/produits?stock_max=10`, avec les 3 produits signalés.
+6. **Langue :** l'anglais choisi est retrouvé après déconnexion, depuis un autre navigateur (vérifié aussi par `composer test:parcours`).
+7. **Journal :** l'administrateur y retrouve `suppression_logique` puis `restauration` de la cliente n° 3, avec l'auteur et l'heure.
+8. **Perte de connexion :** réseau coupé dans Chrome pendant l'envoi du formulaire « Nouveau client ». Bandeau « Vous êtes hors ligne », message « Envoi impossible » avec « Réessayer », saisie conservée. Une fois le réseau revenu, « Réessayer » crée le client une seule fois.
+
+**Adresse du dernier commit : `4acaac7`** (note de recherche ; ce fichier est commité juste après)
 
 ---
 
@@ -241,14 +259,17 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 1      | Claude Code    | Corbeille ligne par ligne : écran `/corbeille`, restauration, effacement définitif réservé à l'administrateur, journal, règle des données liées                      | Tests sur une copie de la base : restauration et effacement, refus 403 (sans jeton, utilisateur, gestionnaire qui efface), produit refusé tant que sa catégorie est archivée, lignes `restauration` dans `AuditLog`                                             | Réutilisation de la page de confirmation d'effacement existante ; retour vers la corbeille après l'effacement                                                                                                                                   |
 | 3      | Claude Code    | Préférences : table `UserPreference`, fichiers de langue français et anglais avec la fonction `t()`, formulaire dans Mon profil, bandeau de notifications activable     | Tests avec `curl` sur une base recréée de zéro : deux « navigateurs » (fichiers de cookies séparés), langue retrouvée après reconnexion, case décochée, langue invalide (422), sans CSRF (403) ; contenu de `UserPreference` vérifié avec `sqlite3` | Préférences relues dans la base à chaque page plutôt que gardées en session ; notifications limitées aux commandes de l'utilisateur pour le rôle utilisateur ; protection ajoutée pour que la page d'erreur 500 s'affiche même sans base |
 | 5 | Claude Code | Contrôle qualité : recherche de secrets dans le dépôt et l'historique, droits de chaque route par rôle, base recréée de zéro, affichage téléphone et ordinateur, script de tests `tests/parcours.php` | Tableau des codes HTTP par rôle comparé au tableau des droits du niveau 1 ; captures Chrome relues ; `composer test` et `composer test:parcours` réussis | Attente du test d'effacement corrigée (404 pour un produit non archivé, et non 200) ; fusion de la partie 1 d'ETU 2 et correction de trois problèmes trouvés sur base neuve ; guillemets SQL corrigés |
+| 6 | Claude Code | Rédaction de la note de recherche (une réponse par piste du cahier des charges, avec sources) et répétition du scénario de démonstration sur une base neuve | Chaque affirmation « Dans le projet » comparée au code (CSS, requêtes, vues) ; liens des sources ouverts un par un (tous en 200) ; scénario rejoué avec `curl` et Chrome sans interface (réseau coupé) | Affirmations inexactes retirées : tri par cartes et persona présentés comme faits, échelle d'espacement « 8, 16, 24 px » qui n'existe pas dans le CSS ; titres des articles corrigés d'après les pages réelles |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Dans `app/i18n/Langue.php`, l'IA avait écrit un commentaire d'une ligne contenant un exemple d'utilisation : `// Raccourci pour les vues : <?= t('menu.clients') ?>`. En PHP, `?>` ferme le bloc de code même à l'intérieur d'un commentaire `//`. Tout ce qui suivait aurait été affiché comme du texte en haut de chaque page, et la fonction `t()` n'aurait pas existé. Repéré à la relecture du fichier avant le premier test, puis corrigé en retirant `<?=` et `?>` du commentaire et vérifié avec `php -l`.
+
+Autre cas : dans le script de tests, l'IA attendait le code 200 quand l'administrateur ouvre l'effacement définitif d'un produit actif. Le test a échoué avec 404. L'application avait raison : on ne peut effacer définitivement qu'un élément déjà archivé. C'est l'attente du test qui a été corrigée.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+L'empoisonnement du lien de réinitialisation. Le lien envoyé par e-mail est construit avec l'adresse du site lue dans la requête (en-tête `Host`). Or cet en-tête est écrit par le navigateur, donc une personne malveillante peut le falsifier. Elle demande alors une réinitialisation pour le compte de quelqu'un d'autre en mettant son propre site dans `Host`. La victime reçoit un vrai e-mail, mais le lien pointe vers le site de l'attaquant, qui récupère le jeton quand elle clique. Pour l'éviter, l'adresse du site doit venir de la configuration du serveur, jamais de la requête. Chez nous les e-mails sont simulés et restent sur le serveur, mais il faudra corriger ce point avant un envoi réel.
 
 ---
 
@@ -258,7 +279,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 | ---- | ------ | --------- | -------------- | -------- |
-| …   | …     | …        | …             | …       |
+| 13/12/2026 | Séance | Étapes 1, 2 et 4 : corbeille et restauration, alertes du tableau de bord, perte de connexion (bandeau, « Réessayer », jeton contre les doublons) | Préférences, contrôle qualité, jalon final | Message de succès perdu après l'envoi par `fetch` (corrigé) |
+| 14/12/2026 | Séance | Étape 3 (préférences, langue, notifications) ; fusion de la partie 1 d'ETU 2 et trois corrections ; étape 5 (droits de toutes les routes, secrets, base neuve, affichage téléphone et ordinateur, `tests/parcours.php`) ; note de recherche ; répétition du scénario de démonstration | Test du parcours par une personne extérieure ; fusion dans `main` | Conflit de fusion dans `schema.sql` ; table manquante et comptes de démonstration bloqués sur une base neuve (corrigés) |
 
 ---
 
@@ -266,19 +288,29 @@ Une ligne par séance de travail.
 
 | Membre           | Principales contributions                                                                                                  |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Membre 1 (ETU 1) | …                                                                                                                         |
-| Membre 2 (ETU 2) | Étape 3 : préférences de l'utilisateur (table `UserPreference`, langue français / anglais, notifications activables) |
+| Membre 1 (ETU 1) | Étapes 1, 2 et 4 : corbeille et restauration, alertes du tableau de bord, gestion de la perte de connexion ; étape 5 (contrôle qualité, `tests/parcours.php`) et note de recherche |
+| Membre 2 (ETU 2) | Étape 3 : préférences de l'utilisateur (table `UserPreference`, langue français / anglais, notifications activables) ; corrections de la partie 1 après fusion (table des demandes, comptes de démonstration vérifiés, changement d'adresse depuis le profil) |
 
 ---
 
 ## Bilan final du projet
 
-**Points réussis :** …
+**Points réussis :** toutes les fonctions des trois niveaux sont en place et se montrent sans erreur sur une base neuve. Les droits sont vérifiés côté serveur sur chacune des 47 routes, et contrôlés automatiquement (101 vérifications dans `composer test:parcours`). Les jetons (réinitialisation, vérification, CSRF, envoi unique) sont aléatoires, hachés quand ils sont stockés, et à usage unique. Les préférences suivent l'utilisateur d'un navigateur à l'autre. Une coupure réseau ne fait pas perdre la saisie et ne crée pas de doublon.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** fusionner des branches qui modifient les mêmes fichiers (`schema.sql`, `bootstrap.php`, le profil), surtout quand une branche reste longtemps à part. Penser à tester sur une base recréée de zéro, et pas seulement sur sa base de travail : trois problèmes de la partie 1 ne se voyaient qu'ainsi. Choisir les règles métier : données liées à la suppression, transitions de statut, accès avant vérification de l'adresse.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :**
+- une route par écran, et des droits vérifiés à chaque route ;
+- GET pour lire et filtrer, POST suivi d'une redirection pour modifier ;
+- jeton CSRF dans chaque formulaire ;
+- codes HTTP qui ont un sens (403, 404, 422) ;
+- requêtes préparées, contraintes `CHECK`, `UNIQUE` et clés étrangères, `INSERT … ON CONFLICT DO UPDATE` pour ne jamais créer deux lignes ;
+- calculs faits par la base (alertes, totaux) plutôt qu'en PHP ;
+- différence entre ce que le navigateur envoie (modifiable par n'importe qui, comme un champ « rôle » ou l'en-tête `Host`) et ce que le serveur sait.
 
-**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** …
+**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** au niveau 1, nous écrivions surtout le code nous-mêmes à partir du cours. Au niveau 2, l'IA a servi pour des tâches précises (vérifier une étape, mesurer les performances, relever les règles de validation). Au niveau 3, nous avons travaillé ligne par ligne du suivi, en demandant à chaque fois une preuve par un test (`curl`, Chrome sans interface, `sqlite3`) avant de cocher une case, puis un commit par étape. Nous avons appris à ne pas croire une réponse sans la tester : l'IA s'est trompée plusieurs fois (commentaire PHP qui ferme le code, attente de test fausse), et c'est le test ou la relecture qui l'a montré.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :**
+- faut-il un vrai envoi d'e-mails (SMTP ou boîte de test comme Mailpit) pour la démonstration, ou l'envoi simulé suffit-il ?
+- quelle part de l'interface doit être traduite pour valider « au moins deux langues pour les libellés principaux » ?
+- comment faire évoluer le schéma d'une base qui contient déjà des données, sans la recréer (migrations) ?
