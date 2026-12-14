@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 13/12/2026 |
 | 2 | Alertes du tableau de bord | Terminé | 13/12/2026 |
-| 3 | Préférences de l'utilisateur | À faire | … |
+| 3 | Préférences de l'utilisateur | Terminé | 14/12/2026 |
 | 4 | Gestion de la perte de connexion | Terminé | 13/12/2026 |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
@@ -103,15 +103,36 @@ Les deux alertes sont calculées par SQLite (`WHERE stock <= ?` et `date_command
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 14/12/2026 | ETU 2 |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 14/12/2026 | ETU 2 |
+| Activation et désactivation des notifications | [x] | 14/12/2026 | ETU 2 |
+| Préférences enregistrées côté serveur | [x] | 14/12/2026 | ETU 2 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 14/12/2026 | ETU 2 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Un fichier de langue par langue : `app/lang/fr.php` et `app/lang/en.php`. Chacun renvoie un tableau PHP « clé => texte », avec les mêmes clés dans les deux fichiers (par exemple `'menu.clients' => 'Clients'` en français et `'Customers'` en anglais). Les vues n'écrivent plus le texte mais la clé : `<?= t('menu.clients') ?>`.
+
+- **Pourquoi des fichiers séparés :** pour ajouter une langue, il suffit de copier `fr.php` et de traduire les textes, sans toucher aux vues. Les textes d'une langue sont tous au même endroit, faciles à relire.
+- **Pourquoi un tableau PHP plutôt qu'une table en base :** les libellés changent avec le code, pas avec les données. Ils sont donc suivis dans Git avec le code et ne demandent aucune requête.
+- **Clé oubliée :** si une clé manque en anglais, le texte français s'affiche (puis la clé elle-même), jamais une page cassée.
+- **Sécurité :** `t()` échappe le texte avant de l'afficher, comme `htmlspecialchars`.
+
+Textes traduits : le menu (toutes les pages), les notifications, les titres des pages Clients, Produits, Commandes et Tableau de bord, et toute la page Mon profil (libellés, boutons, messages d'erreur et de réussite). La balise `<html lang>` suit la langue choisie.
+
+Fonctionnement des préférences :
+
+- **Table `UserPreference` :** une ligne par utilisateur au plus (`id_utilisateur` est la clé primaire), avec `langue` (`fr` ou `en`) et `notifications` (0 ou 1), toutes deux contrôlées par un `CHECK`. Sans ligne, les valeurs par défaut s'appliquent : français et notifications actives. L'enregistrement utilise `INSERT … ON CONFLICT DO UPDATE` et ne peut donc jamais créer de doublon.
+- **Formulaire :** dans Mon profil, avec une liste des langues et une case « Afficher les notifications ». Il est protégé par le jeton CSRF, et une langue hors de la liste est refusée (422).
+- **Lecture des préférences :** elles sont relues dans la base à chaque page (`Langue::preferences()`), pas gardées dans la session. Elles sont donc les mêmes sur tous les navigateurs, et un changement fait ailleurs s'applique sans reconnexion.
+- **Notifications :** un bandeau sous le menu reprend les alertes du tableau de bord, avec les mêmes seuils et les mêmes requêtes : stock bas pour le gestionnaire et l'administrateur, commandes en retard (seulement les siennes pour un utilisateur). Chaque alerte a une icône, un texte et un lien vers la liste filtrée. Si la case est décochée, rien n'est calculé ni affiché.
+
+Tests (sur une copie de la base, recréée avec `init.php`, avec `curl` et un fichier de cookies par « navigateur ») :
+
+- **Comptes du seed :** le gestionnaire voit le menu en anglais (« Customers », « Orders ») et deux notifications. L'utilisateur, qui a coupé les notifications, n'en voit aucune. L'administrateur, sans ligne en base, voit l'application en français avec les notifications.
+- **Changement de préférences puis autre navigateur :** l'utilisateur choisit English et coche les notifications, puis se déconnecte. Une connexion avec un nouveau fichier de cookies affiche directement la page en anglais avec sa notification de retard (1 commande, la sienne). Le lien de la notification ouvre la même commande.
+- **Case décochée :** plus aucune notification.
+- **Refus :** une langue inconnue (`de`) est refusée (422 avec « Choisissez une langue de la liste. »). Un envoi sans jeton CSRF reçoit 403, et un visiteur non connecté est renvoyé vers `/connexion`.
 
 ---
 
@@ -186,6 +207,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | 2 | Claude Code | Alertes du tableau de bord ligne par ligne : stock bas (seuil 10), commandes en retard (plus de 2 heures), icône et texte, liens vers les listes filtrées | Page vérifiée sur une copie de la base : 3 produits et 2 commandes signalés ; les liens ouvrent les listes filtrées avec les mêmes éléments ; le filtre reste dans l'adresse pendant le tri | Seuil et délai regroupés dans des constantes du contrôleur ; filtres `stock_max` et `retard` ajoutés aux listes existantes |
 | 4 | Claude Code | Perte de connexion ligne par ligne : envoi des formulaires avec `fetch`, message et bouton « Réessayer », bandeau en ligne / hors ligne, jeton unique contre les doublons | Tests dans Chrome sans interface en coupant le réseau, et double envoi du même formulaire avec `curl` : une seule commande et un seul client en base | Message de succès qui disparaissait après la redirection corrigé (affichage direct de la page reçue) ; minuteur du bandeau annulé si le réseau recoupe |
 | 1 | Claude Code | Corbeille ligne par ligne : écran `/corbeille`, restauration, effacement définitif réservé à l'administrateur, journal, règle des données liées | Tests sur une copie de la base : restauration et effacement, refus 403 (sans jeton, utilisateur, gestionnaire qui efface), produit refusé tant que sa catégorie est archivée, lignes `restauration` dans `AuditLog` | Réutilisation de la page de confirmation d'effacement existante ; retour vers la corbeille après l'effacement |
+| 3 | Claude Code | Préférences : table `UserPreference`, fichiers de langue français et anglais avec la fonction `t()`, formulaire dans Mon profil, bandeau de notifications activable | Tests avec `curl` sur une base recréée de zéro : deux « navigateurs » (fichiers de cookies séparés), langue retrouvée après reconnexion, case décochée, langue invalide (422), sans CSRF (403) ; contenu de `UserPreference` vérifié avec `sqlite3` | Préférences relues dans la base à chaque page plutôt que gardées en session ; notifications limitées aux commandes de l'utilisateur pour le rôle utilisateur ; protection ajoutée pour que la page d'erreur 500 s'affiche même sans base |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -212,7 +234,7 @@ Une ligne par séance de travail.
 | Membre | Principales contributions |
 |---|---|
 | Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 2 (ETU 2) | Étape 3 : préférences de l'utilisateur (table `UserPreference`, langue français / anglais, notifications activables) |
 
 ---
 
