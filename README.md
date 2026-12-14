@@ -75,11 +75,12 @@ Pour essayer : se connecter avec un mauvais mot de passe, puis se connecter avec
 
 ## Mot de passe oublié et vérification de l’adresse e-mail
 
-**Les e-mails ne sont pas envoyés réellement : ils sont simulés.** Chaque message (destinataire, sujet, lien) est ajouté à la fin du fichier `src/storage/logs/emails.log`. Ce fichier n’est pas versionné et aucun identifiant de messagerie n’est nécessaire. Pour récupérer le dernier lien, depuis le dossier `src` :
+**Les e-mails ne sont pas envoyés réellement : ils sont simulés.** Aucun identifiant de messagerie n’est nécessaire.
 
-```sh
-tail -n 4 storage/logs/emails.log
-```
+- **Sur la page :** quand l’application est ouverte depuis la machine qui la fait tourner (`http://127.0.0.1:8000` ou `http://localhost:8000`), l’e-mail qui vient d’être envoyé s’affiche juste sous le menu, dans un encadré « Boîte e-mail simulée », avec un bouton « Ouvrir le lien reçu ». Il s’affiche une seule fois, et seulement dans le navigateur qui a fait la demande.
+- **Dans un fichier :** chaque message (destinataire, sujet, lien) est aussi ajouté à la fin de `src/storage/logs/emails.log`, qui n’est pas versionné. Depuis le dossier `src` : `tail -n 4 storage/logs/emails.log`.
+
+L’encadré n’apparaît jamais pour un visiteur venant d’une autre machine, car le lien permet de changer le mot de passe du compte. Pour le couper aussi en local : `GARGOTE_EMAILS_VISIBLES=0 php -S 127.0.0.1:8000 -t public public/router.php`.
 
 - **Mot de passe oublié :** lien « Mot de passe oublié » sur la page de connexion (`/reset`). Le message affiché est le même que l’adresse existe ou non. Le lien est valable 5 minutes et ne sert qu’une fois. 3 demandes au plus par adresse et par heure.
 - **Vérification de l’adresse :** un lien est envoyé à l’inscription. Tant qu’il n’a pas été suivi, le compte ne voit que `/verification`, où il peut renvoyer le lien (3 fois par heure). Le lien est valable 30 minutes et ne sert qu’une fois.

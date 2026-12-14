@@ -3,6 +3,7 @@ $utilisateurCourant = $_SESSION['utilisateur'] ?? null;
 $sectionActive = $sectionActive ?? '';
 $classeActive = static fn(string $section): string => $sectionActive === $section ? ' active' : '';
 $notifications = Notifications::pourUtilisateurCourant();
+$emailSimule = class_exists('EmailSimulator') ? EmailSimulator::prendreDernier() : null;
 ?>
 <header class="site-header">
     <div class="header-inner">
@@ -50,6 +51,17 @@ $notifications = Notifications::pourUtilisateurCourant();
                 <a href="<?= htmlspecialchars($lien, ENT_QUOTES, 'UTF-8') ?>"><?= t('notif.voir') ?> →</a>
             </p>
         <?php endforeach; ?>
+    </section>
+<?php endif; ?>
+<?php if ($emailSimule): ?>
+    <section class="boite-email" aria-labelledby="boite-email-titre">
+        <h2 id="boite-email-titre"><span aria-hidden="true">📬</span> Boîte e-mail simulée <small>(démonstration en local)</small></h2>
+        <p>
+            À : <strong><?= htmlspecialchars($emailSimule['destinataire'], ENT_QUOTES, 'UTF-8') ?></strong><br>
+            Sujet : <?= htmlspecialchars($emailSimule['sujet'], ENT_QUOTES, 'UTF-8') ?>
+        </p>
+        <a class="primary-link" href="<?= htmlspecialchars($emailSimule['lien'], ENT_QUOTES, 'UTF-8') ?>">Ouvrir le lien reçu</a>
+        <p class="boite-email-note">Aucun e-mail réel n'est envoyé. Cet encadré n'apparaît que sur la machine qui fait tourner l'application.</p>
     </section>
 <?php endif; ?>
 <script src="/js/formulaires.js" defer></script>
