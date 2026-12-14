@@ -71,6 +71,18 @@ Chaque changement de statut d’une commande est enregistré dans la table `Orde
 
 Pour essayer : se connecter avec un mauvais mot de passe, puis se connecter avec `admin@gargote.mg` et ouvrir **Administration** : la connexion échouée apparaît dans le journal.
 
+## Préférences (langue et notifications)
+
+Dans **Mon profil**, chaque compte choisit la langue de l’interface (français ou anglais) et active ou coupe les notifications. Les préférences sont enregistrées dans la table `UserPreference`, donc on les retrouve depuis n’importe quel navigateur. Sans préférence enregistrée, l’application est en français avec les notifications actives.
+
+- Les textes traduits sont dans `app/lang/fr.php` et `app/lang/en.php` (une clé = un texte). Dans les vues, on écrit `t('clé')`.
+- Les notifications s’affichent sous le menu : stock bas et commandes en retard pour le gestionnaire et l’administrateur, commandes en retard de l’utilisateur pour un compte utilisateur.
+
+Comptes de démonstration : le gestionnaire est en anglais, l’utilisateur a coupé les notifications, l’administrateur garde les valeurs par défaut.
+
+Base déjà créée avant cette fonction : ajouter la table sans tout recréer avec
+`sqlite3 database/data.sqlite < <(sed -n '/CREATE TABLE "UserPreference"/,/^);/p' database/schema.sql)`, ou recréer la base avec `php database/init.php --force`.
+
 ## Vérifications
 
 ```sh

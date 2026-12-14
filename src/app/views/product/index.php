@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= Langue::courante() ?>">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Produits - Gargote</title>
+    <title><?= t('produits.titre') ?> - Gargote</title>
     <link rel="stylesheet" href="/css/app.css">
 </head>
 
@@ -20,9 +20,9 @@
 
         <section class="page-heading" aria-labelledby="page-title">
             <div>
-                <p class="eyebrow">ESPACE DE GESTION</p>
-                <h1 id="page-title">Produits</h1>
-                <p class="subtitle">Consultez les produits et leurs catégories.</p>
+                <p class="eyebrow"><?= t('page.espace_gestion') ?></p>
+                <h1 id="page-title"><?= t('produits.titre') ?></h1>
+                <p class="subtitle"><?= t('produits.sous_titre') ?></p>
             </div>
 
             <div class="heading-actions">

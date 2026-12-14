@@ -1615,3 +1615,33 @@ form[aria-busy="true"] button[disabled] {
     color: var(--ink);
     background: #e3f1e0;
 }
+
+/* Notifications sous le menu (préférences, niveau 3 partie 2 étape 3) : icône + texte, pas la couleur seule */
+.notifications {
+    width: min(1120px, calc(100% - 48px));
+    margin: 16px auto 0;
+}
+.notification {
+    margin: 0 0 8px;
+    padding: 10px 14px;
+    color: var(--ink);
+    background: #fff6e0;
+    border: 1px solid #e9c783;
+    border-left: 5px solid #d08a00;
+    border-radius: 8px;
+    font-weight: 600;
+}
+.notification a {
+    margin-left: 6px;
+    color: var(--brand-dark);
+}
+
+/* Formulaire des préférences dans le profil */
+.preference-case {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.preference-case input {
+    width: auto;
+}

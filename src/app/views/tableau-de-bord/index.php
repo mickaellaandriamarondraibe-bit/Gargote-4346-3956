@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= Langue::courante() ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tableau de bord - Gargote</title>
+    <title><?= t('tdb.titre') ?> - Gargote</title>
     <link rel="stylesheet" href="/css/app.css">
     <link rel="stylesheet" href="/css/commandes.css">
     <link rel="stylesheet" href="/css/tableau-de-bord.css">
@@ -14,9 +14,9 @@
     <main class="page-shell">
         <section class="page-heading">
             <div>
-                <p class="eyebrow">ESPACE DE GESTION</p>
-                <h1>Tableau de bord</h1>
-                <p class="subtitle">L'activité de la période en un coup d'œil.</p>
+                <p class="eyebrow"><?= t('page.espace_gestion') ?></p>
+                <h1><?= t('tdb.titre') ?></h1>
+                <p class="subtitle"><?= t('tdb.sous_titre') ?></p>
             </div>
             <form class="heading-actions periode-form" method="get" action="/tableau-de-bord">
                 <label for="periode">Période</label>

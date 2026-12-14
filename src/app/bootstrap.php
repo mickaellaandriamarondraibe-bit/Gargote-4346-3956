@@ -14,6 +14,9 @@ require_once __DIR__ . '/controllers/HomeController.php';
 require_once __DIR__ . '/controllers/Authentification.php';
 require_once __DIR__ . '/controllers/ClientController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
+require_once __DIR__ . '/repositories/Preference.php';
+require_once __DIR__ . '/i18n/Langue.php';
+require_once __DIR__ . '/services/Notifications.php';
 
 // Dossier contenant les vues.
 Flight::set('flight.views.path', __DIR__ . '/views');

@@ -1,5 +1,6 @@
 PRAGMA foreign_keys = OFF;
 
+DROP TABLE IF EXISTS "UserPreference";
 DROP TABLE IF EXISTS "OrderStatusHistory";
 DROP TABLE IF EXISTS "AuditLog";
 DROP TABLE IF EXISTS "OrderLine";
@@ -202,3 +203,16 @@ CREATE INDEX idx_order_line_produit
 CREATE INDEX idx_audit_utilisateur
     ON "AuditLog" (id_utilisateur);
 
+-- Préférences de chaque utilisateur (niveau 3, partie 2, étape 3).
+-- Une ligne par utilisateur au plus ; sans ligne, les valeurs par défaut s'appliquent (français, notifications actives).
+CREATE TABLE "UserPreference" (
+    id_utilisateur INTEGER PRIMARY KEY,
+    langue TEXT NOT NULL DEFAULT 'fr'
+        CHECK (langue IN ('fr', 'en')),
+    notifications INTEGER NOT NULL DEFAULT 1
+        CHECK (notifications IN (0, 1)),
+    modifie_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_utilisateur) REFERENCES "User" (id_utilisateur)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);

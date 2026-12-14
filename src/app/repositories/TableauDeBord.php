@@ -49,7 +49,8 @@ class TableauDeBord
     }
 
     // Commandes pas encore livrées (brouillon ou validée) passées depuis plus de $heures heures.
-    public function commandesEnRetard(int $heures): array
+    // Avec $idUtilisateur : seulement les commandes créées par cet utilisateur.
+    public function commandesEnRetard(int $heures, ?int $idUtilisateur = null): array
     {
         $requete = $this->db->prepare(
             'SELECT o.id_commande, o.date_commande, c.nom_complet AS client, s.libelle AS statut_libelle
@@ -58,9 +59,10 @@ class TableauDeBord
              JOIN "Statut" s ON s.id_statut = o.id_statut
              WHERE s.code IN (\'draft\', \'validated\')
                AND o.date_commande < datetime(\'now\', \'localtime\', ?)
+               AND (? IS NULL OR o.id_utilisateur = ?)
              ORDER BY o.date_commande'
         );
-        $requete->execute(['-' . $heures . ' hours']);
+        $requete->execute(['-' . $heures . ' hours', $idUtilisateur, $idUtilisateur]);
 
         return $requete->fetchAll();
     }

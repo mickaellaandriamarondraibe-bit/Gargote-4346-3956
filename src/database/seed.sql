@@ -165,4 +165,11 @@ INSERT INTO "OrderStatusHistory" (
     (1, 2, 3, 2, '2026-12-08 08:45:00'),
     (2, 1, 2, 2, '2026-12-08 09:20:00');
 
+-- Préférences de démonstration : le gestionnaire lit l'application en anglais
+-- et l'utilisateur a coupé les notifications. L'administrateur n'a pas de ligne :
+-- il garde les valeurs par défaut (français, notifications actives).
+INSERT INTO "UserPreference" (id_utilisateur, langue, notifications) VALUES
+    (2, 'en', 1),
+    (3, 'fr', 0);
+
 COMMIT;

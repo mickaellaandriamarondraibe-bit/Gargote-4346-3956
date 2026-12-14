@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= Langue::courante() ?>">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clients - Gargote</title>
+    <title><?= t('clients.titre') ?> - Gargote</title>
     <link rel="stylesheet" href="/css/app.css">
 </head>
 
@@ -21,9 +21,9 @@
 
         <section class="page-heading" aria-labelledby="page-title">
             <div>
-                <p class="eyebrow">ESPACE DE GESTION</p>
-                <h1 id="page-title">Clients</h1>
-                <p class="subtitle">Retrouvez les coordonnées de votre clientèle.</p>
+                <p class="eyebrow"><?= t('page.espace_gestion') ?></p>
+                <h1 id="page-title"><?= t('clients.titre') ?></h1>
+                <p class="subtitle"><?= t('clients.sous_titre') ?></p>
             </div>
             <div class="heading-actions">
                 <span class="count-badge"><?= (int) $nombreClients ?> client<?= $nombreClients === 1 ? '' : 's' ?></span>
