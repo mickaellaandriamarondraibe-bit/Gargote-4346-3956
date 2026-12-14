@@ -6,15 +6,15 @@
 
 ## Identité du binôme
 
-| Champ | Valeur |
-|---|---|
-| Membre 1 (nom, prénom) | ANDRIAMARONDRAIBE Mickaella Sambatra |
-| ETU 1 (numéro étudiant du membre 1) | ETU004346 |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | ETU003956 |
-| Contexte choisi (gargote, papeterie, autre) | Gargote |
-| Nom du projet | Gargote-4346-3956 |
-| Adresse du dépôt Git | https://github.com/mickaellaandriamarondraibe-bit/Gargote-4346-3956 |
+| Champ                                       | Valeur                                                              |
+| ------------------------------------------- | ------------------------------------------------------------------- |
+| Membre 1 (nom, prénom)                     | ANDRIAMARONDRAIBE Mickaella Sambatra                                |
+| ETU 1 (numéro étudiant du membre 1)       | ETU004346                                                           |
+| Membre 2 (nom, prénom)                     | ANDRIAMIARAMANANA Florencia Agnes Dalilah                           |
+| ETU 2 (numéro étudiant du membre 2)       | ETU003956                                                           |
+| Contexte choisi (gargote, papeterie, autre) | Gargote                                                             |
+| Nom du projet                               | Gargote-4346-3956                                                   |
+| Adresse du dépôt Git                      | https://github.com/mickaellaandriamarondraibe-bit/Gargote-4346-3956 |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,38 +22,46 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
-- [ ] Les tests de sécurité de la partie 1 sont réussis
+- [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [x] Vérification de l'adresse e-mail fonctionnelle
+- [x] Journal des actions sensibles consultable par l'administrateur
+- [x] Historique des changements de statut visible dans le détail d'une commande
+- [x] Les tests de sécurité de la partie 1 sont réussis
 
-**Points de la partie 1 encore fragiles à corriger avant de continuer :** …
+**Points de la partie 1 encore fragiles à corriger avant de continuer :**
+
+Le mot de passe oublié et la vérification de l'e-mail (ETU 2) étaient restés sur la branche `feature/etape1-avancement3-1`. Ils ont été fusionnés le 14/12/2026, puis testés sur une base recréée de zéro. Trois problèmes trouvés à ce moment ont été corrigés :
+
+1. La table `PasswordResetRequest`, qui sert à limiter les demandes, n'existait que dans un fichier de migration : sur une base neuve, la page « Mot de passe oublié » plantait.
+2. Les comptes de démonstration du `seed.sql` n'avaient pas d'adresse vérifiée : ils restaient bloqués sur `/verification`.
+3. Le formulaire « Mon profil » remplaçait l'adresse e-mail directement, sans lien de confirmation. Il envoie maintenant le même lien que `/verification`, et l'ancienne adresse reste active jusqu'à la confirmation.
+
+Les résultats des tests de sécurité de la partie 1 sont notés dans `Flightphp-Avancement-3-1.md` (étape 5).
 
 ---
 
 ## Vue d'ensemble
 
-| # | Étape | Statut | Date de fin |
-|---|---|---|---|
-| 1 | Corbeille et restauration | Terminé | 13/12/2026 |
-| 2 | Alertes du tableau de bord | Terminé | 13/12/2026 |
-| 3 | Préférences de l'utilisateur | Terminé | 14/12/2026 |
-| 4 | Gestion de la perte de connexion | Terminé | 13/12/2026 |
-| 5 | Contrôle qualité final | À faire | … |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
+| # | Étape                                    | Statut   | Date de fin |
+| - | ----------------------------------------- | -------- | ----------- |
+| 1 | Corbeille et restauration                 | Terminé | 13/12/2026  |
+| 2 | Alertes du tableau de bord                | Terminé | 13/12/2026  |
+| 3 | Préférences de l'utilisateur            | Terminé | 14/12/2026  |
+| 4 | Gestion de la perte de connexion          | Terminé | 13/12/2026  |
+| 5 | Contrôle qualité final                  | Terminé | 14/12/2026  |
+| 6 | Jalon final du niveau 3 et démonstration | À faire | …          |
 
 ---
 
 ## Étape 1 : Corbeille et restauration
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 13/12/2026 | ETU 1 |
-| Restauration d'un élément | [x] | 13/12/2026 | ETU 1 |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 13/12/2026 | ETU 1 |
-| Restauration et suppression définitive écrites dans le journal | [x] | 13/12/2026 | ETU 1 |
-| Règle appliquée aux données liées lors d'une restauration | [x] | 13/12/2026 | ETU 1 |
+| Fonction                                                                    | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------------------------------------------- | ---- | ---------- | ---------------------------------------- |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli)          | [x]  | 13/12/2026 | ETU 1                                    |
+| Restauration d'un élément                                                 | [x]  | 13/12/2026 | ETU 1                                    |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x]  | 13/12/2026 | ETU 1                                    |
+| Restauration et suppression définitive écrites dans le journal            | [x]  | 13/12/2026 | ETU 1                                    |
+| Règle appliquée aux données liées lors d'une restauration               | [x]  | 13/12/2026 | ETU 1                                    |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
@@ -73,13 +81,13 @@ Non. Effacer définitivement ne peut pas être annulé et demande une vérificat
 
 ## Étape 2 : Alertes du tableau de bord
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [x] | 13/12/2026 | ETU 1 |
-| Alerte de commandes en retard | [x] | 13/12/2026 | ETU 1 |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 13/12/2026 | ETU 1 |
-| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 13/12/2026 | ETU 1 |
-| Calcul des alertes réalisé côté base de données | [x] | 13/12/2026 | ETU 1 |
+| Fonction                                                             | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| -------------------------------------------------------------------- | ---- | ---------- | ---------------------------------------- |
+| Alerte de stock bas, avec un seuil défini                           | [x]  | 13/12/2026 | ETU 1                                    |
+| Alerte de commandes en retard                                        | [x]  | 13/12/2026 | ETU 1                                    |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x]  | 13/12/2026 | ETU 1                                    |
+| Lien de chaque alerte vers la liste filtrée correspondante          | [x]  | 13/12/2026 | ETU 1                                    |
+| Calcul des alertes réalisé côté base de données                 | [x]  | 13/12/2026 | ETU 1                                    |
 
 **Définitions retenues :**
 
@@ -101,13 +109,13 @@ Les deux alertes sont calculées par SQLite (`WHERE stock <= ?` et `date_command
 
 ## Étape 3 : Préférences de l'utilisateur
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 14/12/2026 | ETU 2 |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 14/12/2026 | ETU 2 |
-| Activation et désactivation des notifications | [x] | 14/12/2026 | ETU 2 |
-| Préférences enregistrées côté serveur | [x] | 14/12/2026 | ETU 2 |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 14/12/2026 | ETU 2 |
+| Fonction                                                                                | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| --------------------------------------------------------------------------------------- | ---- | ---------- | ---------------------------------------- |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma            | [x]  | 14/12/2026 | ETU 2                                    |
+| Choix de la langue (au moins deux langues pour les libellés principaux)                | [x]  | 14/12/2026 | ETU 2                                    |
+| Activation et désactivation des notifications                                          | [x]  | 14/12/2026 | ETU 2                                    |
+| Préférences enregistrées côté serveur                                              | [x]  | 14/12/2026 | ETU 2                                    |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x]  | 14/12/2026 | ETU 2                                    |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
@@ -138,13 +146,13 @@ Tests (sur une copie de la base, recréée avec `init.php`, avec `curl` et un fi
 
 ## Étape 4 : Gestion de la perte de connexion
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
-|---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [x] | 13/12/2026 | ETU 1 |
-| Saisie du formulaire conservée après l'échec | [x] | 13/12/2026 | ETU 1 |
-| Bouton pour réessayer | [x] | 13/12/2026 | ETU 1 |
-| Détection de l'état en ligne ou hors ligne | [x] | 13/12/2026 | ETU 1 |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 13/12/2026 | ETU 1 |
+| Fonction                                                   | Fait | Date       | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| ---------------------------------------------------------- | ---- | ---------- | ---------------------------------------- |
+| Message clair lorsqu'une requête échoue faute de réseau | [x]  | 13/12/2026 | ETU 1                                    |
+| Saisie du formulaire conservée après l'échec            | [x]  | 13/12/2026 | ETU 1                                    |
+| Bouton pour réessayer                                     | [x]  | 13/12/2026 | ETU 1                                    |
+| Détection de l'état en ligne ou hors ligne               | [x]  | 13/12/2026 | ETU 1                                    |
+| Aucun doublon créé lorsque l'utilisateur réessaie       | [x]  | 13/12/2026 | ETU 1                                    |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
@@ -165,14 +173,38 @@ Test dans Chrome (mode sans interface, piloté par un script) en coupant le rés
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
-- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
-- [ ] (Optionnel) Tests automatisés sur les parcours critiques
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [x] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] (Optionnel) Tests automatisés sur les parcours critiques
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+Détail des contrôles (14/12/2026) :
+
+- **Secrets :** recherche dans les fichiers suivis et dans tout l'historique (`git grep`, `git log -p`) : aucun mot de passe réel, aucune clé, aucun identifiant de messagerie. Les e-mails sont simulés et ne demandent aucun identifiant. Le seul mot de passe présent est celui des comptes de démonstration (`Gargote123!`), stocké haché dans `seed.sql` et donné volontairement dans le `README`. Les lignes `api_key` de l'historique viennent du squelette Flight : ce sont des noms de variables, sans valeur. `data.sqlite`, `*.log` et `storage/logs/` sont ignorés par Git.
+- **Droits :** 47 routes relevées dans `app/routes/`. Chaque écran a été essayé avec les quatre profils (visiteur, utilisateur, gestionnaire, administrateur). Les résultats correspondent au tableau des droits du niveau 1 :
+  - corbeille et suppressions refusées à l'utilisateur (403) ;
+  - effacement définitif refusé au gestionnaire (403) ;
+  - journal et rôles réservés à l'administrateur ;
+  - commande d'un autre utilisateur refusée (403) ;
+  - identifiant inexistant : 404.
+
+  Tous les formulaires (`POST`) sans jeton CSRF reçoivent 403, préférences et e-mail compris. Ces contrôles sont rejoués automatiquement par `composer test:parcours`.
+- **Base recréée de zéro :** `php database/init.php` sur un dossier vide : « Base créée », 16 tables, `PRAGMA foreign_key_check` sans erreur. `composer test` réussi.
+- **Téléphone et ordinateur :** 10 écrans principaux ouverts dans Chrome à 390 px (téléphone) et 1280 px (ordinateur), avec le compte administrateur (français) et le compte gestionnaire (anglais). Aucune page ne dépasse la largeur de l'écran. Captures relues : menu sur deux lignes, notifications et formulaires lisibles.
+- **`README` :** nouvelles sections « Mot de passe oublié et vérification de l'adresse e-mail » (envoi simulé, où trouver le lien) et « Fonctions non terminées et limites connues ».
+- **Tests automatisés :** `tests/parcours.php` (`composer test:parcours`) lance le serveur PHP sur une base temporaire et fait 101 vérifications à travers HTTP : droits de chaque écran par rôle, refus sans jeton CSRF, actions interdites, champ « rôle » ignoré dans le profil, message neutre du mot de passe oublié, lien inventé refusé, préférences retrouvées depuis un autre navigateur, langue hors liste refusée.
+- **Corrigé pendant le contrôle :** les requêtes du mot de passe oublié et de la vérification écrivaient les textes SQL entre guillemets doubles (`datetime("now")`). SQLite ne l'accepte que par tolérance, et certaines versions le refusent : remplacés par des apostrophes.
+
+**Faiblesses connues du projet, expliquées honnêtement :**
+
+- **E-mails simulés :** les liens sont écrits dans `storage/logs/emails.log`, rien n'est envoyé. Avant un envoi réel, il faudra aussi construire les liens à partir d'une adresse fixe configurée, pas de l'en-tête `Host` de la requête : sinon une personne pourrait forger cet en-tête pour qu'un lien de réinitialisation pointe vers son propre site. Avec l'envoi simulé, ce risque n'existe pas, car le lien ne quitte pas le serveur.
+- **Traduction partielle :** l'anglais couvre le menu, les notifications, les titres des listes et la page Mon profil. Les formulaires, les fiches et les pages de connexion restent en français.
+- **Pas de système de migrations :** une évolution du schéma demande de recréer la base (`init.php --force`), ce qui efface les données saisies. Acceptable pour un projet de démonstration, pas pour une vraie gargote.
+- **Historique Git :** `data.sqlite` a été versionné par erreur du 08 au 11/12 (données de démonstration seulement, retiré ensuite). Une vidéo de 51 Mo se trouve dans `public/videos/` : elle alourdit le dépôt et elle est accessible publiquement par le serveur.
+- **Test extérieur :** le parcours n'a toujours pas été testé par une personne extérieure au binôme.
+- **Branches fusionnées tard :** la partie 1 d'ETU 2 est restée sur une branche non fusionnée et testée seulement sur une base existante. Les trois problèmes listés dans les prérequis ne sont apparus qu'au test sur une base neuve. Leçon : toujours recréer la base avant de fusionner.
 
 ---
 
@@ -202,12 +234,13 @@ Test dans Chrome (mode sans interface, piloté par un script) en coupant le rés
 
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
 
-| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-|---|---|---|---|---|
-| 2 | Claude Code | Alertes du tableau de bord ligne par ligne : stock bas (seuil 10), commandes en retard (plus de 2 heures), icône et texte, liens vers les listes filtrées | Page vérifiée sur une copie de la base : 3 produits et 2 commandes signalés ; les liens ouvrent les listes filtrées avec les mêmes éléments ; le filtre reste dans l'adresse pendant le tri | Seuil et délai regroupés dans des constantes du contrôleur ; filtres `stock_max` et `retard` ajoutés aux listes existantes |
-| 4 | Claude Code | Perte de connexion ligne par ligne : envoi des formulaires avec `fetch`, message et bouton « Réessayer », bandeau en ligne / hors ligne, jeton unique contre les doublons | Tests dans Chrome sans interface en coupant le réseau, et double envoi du même formulaire avec `curl` : une seule commande et un seul client en base | Message de succès qui disparaissait après la redirection corrigé (affichage direct de la page reçue) ; minuteur du bandeau annulé si le réseau recoupe |
-| 1 | Claude Code | Corbeille ligne par ligne : écran `/corbeille`, restauration, effacement définitif réservé à l'administrateur, journal, règle des données liées | Tests sur une copie de la base : restauration et effacement, refus 403 (sans jeton, utilisateur, gestionnaire qui efface), produit refusé tant que sa catégorie est archivée, lignes `restauration` dans `AuditLog` | Réutilisation de la page de confirmation d'effacement existante ; retour vers la corbeille après l'effacement |
-| 3 | Claude Code | Préférences : table `UserPreference`, fichiers de langue français et anglais avec la fonction `t()`, formulaire dans Mon profil, bandeau de notifications activable | Tests avec `curl` sur une base recréée de zéro : deux « navigateurs » (fichiers de cookies séparés), langue retrouvée après reconnexion, case décochée, langue invalide (422), sans CSRF (403) ; contenu de `UserPreference` vérifié avec `sqlite3` | Préférences relues dans la base à chaque page plutôt que gardées en session ; notifications limitées aux commandes de l'utilisateur pour le rôle utilisateur ; protection ajoutée pour que la page d'erreur 500 s'affiche même sans base |
+| Étape | Outil utilisé | Demande faite (résumée)                                                                                                                                                      | Vérification effectuée                                                                                                                                                                                                                                               | Modifications apportées au résultat                                                                                                                                                                                                             |
+| ------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2      | Claude Code    | Alertes du tableau de bord ligne par ligne : stock bas (seuil 10), commandes en retard (plus de 2 heures), icône et texte, liens vers les listes filtrées                    | Page vérifiée sur une copie de la base : 3 produits et 2 commandes signalés ; les liens ouvrent les listes filtrées avec les mêmes éléments ; le filtre reste dans l'adresse pendant le tri                                                                     | Seuil et délai regroupés dans des constantes du contrôleur ; filtres `stock_max` et `retard` ajoutés aux listes existantes                                                                                                                |
+| 4      | Claude Code    | Perte de connexion ligne par ligne : envoi des formulaires avec `fetch`, message et bouton « Réessayer », bandeau en ligne / hors ligne, jeton unique contre les doublons | Tests dans Chrome sans interface en coupant le réseau, et double envoi du même formulaire avec `curl` : une seule commande et un seul client en base                                                                                                               | Message de succès qui disparaissait après la redirection corrigé (affichage direct de la page reçue) ; minuteur du bandeau annulé si le réseau recoupe                                                                                      |
+| 1      | Claude Code    | Corbeille ligne par ligne : écran `/corbeille`, restauration, effacement définitif réservé à l'administrateur, journal, règle des données liées                      | Tests sur une copie de la base : restauration et effacement, refus 403 (sans jeton, utilisateur, gestionnaire qui efface), produit refusé tant que sa catégorie est archivée, lignes `restauration` dans `AuditLog`                                             | Réutilisation de la page de confirmation d'effacement existante ; retour vers la corbeille après l'effacement                                                                                                                                   |
+| 3      | Claude Code    | Préférences : table `UserPreference`, fichiers de langue français et anglais avec la fonction `t()`, formulaire dans Mon profil, bandeau de notifications activable     | Tests avec `curl` sur une base recréée de zéro : deux « navigateurs » (fichiers de cookies séparés), langue retrouvée après reconnexion, case décochée, langue invalide (422), sans CSRF (403) ; contenu de `UserPreference` vérifié avec `sqlite3` | Préférences relues dans la base à chaque page plutôt que gardées en session ; notifications limitées aux commandes de l'utilisateur pour le rôle utilisateur ; protection ajoutée pour que la page d'erreur 500 s'affiche même sans base |
+| 5 | Claude Code | Contrôle qualité : recherche de secrets dans le dépôt et l'historique, droits de chaque route par rôle, base recréée de zéro, affichage téléphone et ordinateur, script de tests `tests/parcours.php` | Tableau des codes HTTP par rôle comparé au tableau des droits du niveau 1 ; captures Chrome relues ; `composer test` et `composer test:parcours` réussis | Attente du test d'effacement corrigée (404 pour un produit non archivé, et non 200) ; fusion de la partie 1 d'ETU 2 et correction de trois problèmes trouvés sur base neuve ; guillemets SQL corrigés |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -224,16 +257,16 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
-|---|---|---|---|---|
-| … | … | … | … | … |
+| ---- | ------ | --------- | -------------- | -------- |
+| …   | …     | …        | …             | …       |
 
 ---
 
 ## Répartition du travail pour la partie 2
 
-| Membre | Principales contributions |
-|---|---|
-| Membre 1 (ETU 1) | … |
+| Membre           | Principales contributions                                                                                                  |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Membre 1 (ETU 1) | …                                                                                                                         |
 | Membre 2 (ETU 2) | Étape 3 : préférences de l'utilisateur (table `UserPreference`, langue français / anglais, notifications activables) |
 
 ---
