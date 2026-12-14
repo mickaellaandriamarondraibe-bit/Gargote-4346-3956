@@ -31,7 +31,7 @@
 | 6 | Première entité de bout en bout (clients)           | Terminé | 08/12/26         |
 | 7 | Authentification et rôles                            | Terminé | 09/12/26         |
 | 8 | Maquettes et retours visuels                          | Terminé | 11/12/26         |
-| 9 | Jalon de fin de séance                               | À faire | …               |
+| 9 | Jalon de fin de séance                               | Terminé | 14/12/2026       |
 
 ---
 
@@ -204,8 +204,7 @@ Un visiteur ouvrant `/clients` est redirigé vers `/connexion`. Avec un compte `
 - [X] Base SQLite créée par script
 - [X] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : [df4b9c8](vscode-file://vscode-app/usr/share/code/resources/app/out/vs/code/electron-browser/workbench/workbench.html "Open Commit")
-**
+**Adresse du dernier commit : `df4b9c8`** (« Final commit », 11/12/2026)
 
 ---
 
