@@ -44,7 +44,7 @@
 | 6  | Tableau de bord                                | Terminé | 11/12/2026  |
 | 7  | Profil et paramètres                          | Terminé | 12/12/2026  |
 | 8  | Navigation et retours à l'utilisateur         | Terminé | 13/12/2026  |
-| 9  | Design finalisé                               | En cours | …          |
+| 9  | Design finalisé                               | Terminé | 14/12/2026  |
 | 10 | Jalon final et démonstration                  | Terminé | 14/12/2026  |
 
 ---
