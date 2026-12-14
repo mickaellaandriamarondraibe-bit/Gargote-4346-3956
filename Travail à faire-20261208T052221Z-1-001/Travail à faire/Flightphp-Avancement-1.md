@@ -214,10 +214,10 @@ Une ligne par séance de travail.
 
 | Date     | Durée          | Réalisé                                                                       | Reste à faire                    | Blocages |
 | -------- | --------------- | ------------------------------------------------------------------------------- | --------------------------------- | -------- |
-| 08/12/26 | Non renseignée | Mise en place de FlightPHP, du modèle SQLite et des données de démonstration | Première entité métier         | Aucun    |
-| 08/12/26 | Non renseignée | CRUD clients, pagination, validation et suppression logique                     | Authentification et rôles        | Aucun    |
-| 09/12/26 | Non renseignée | Inscription, connexion, sessions et contrôle des rôles                        | Harmonisation visuelle            | Aucun    |
-| 11/12/26 | Non renseignée | Fusion du design, sécurisation CSRF, droits clients, documentation et tests    | Étape 9 sur une branche dédiée | Aucun    |
+| 08/12/26 | 30 min | Mise en place de FlightPHP, du modèle SQLite et des données de démonstration | Première entité métier         | Aucun    |
+| 08/12/26 | 2h | CRUD clients, pagination, validation et suppression logique                     | Authentification et rôles        | Aucun    |
+| 09/12/26 | 1h | Inscription, connexion, sessions et contrôle des rôles                        | Harmonisation visuelle            | Aucun    |
+| 11/12/26 | 2h | Fusion du design, sécurisation CSRF, droits clients, documentation et tests    | Étape 9 sur une branche dédiée | Aucun    |
 
 ---
 
